@@ -34,8 +34,9 @@ class CardImageTest(unittest.TestCase):
         self.assertIsNone(hooks._card_image(None))
 
 
-class BylineReviewerTest(unittest.TestCase):
-    """The reviewer Papyrus records at publish (`reviewedBy: {name, at}` on the entry's data) is named in the byline; nothing else changes."""
+class BylineRuleTest(unittest.TestCase):
+    """The byline is "By various bots", plus " and <name>" for each person named as an author (or an editor who approved it). A review stamp (`reviewedBy`) never
+    changes it: naming the reviewer once turned Ryan's own stories into "By various bots, reviewed by Ryan Porter"."""
 
     @classmethod
     def setUpClass(cls):
@@ -56,37 +57,34 @@ class BylineReviewerTest(unittest.TestCase):
             data["reviewedBy"] = {"name": reviewed_by, "at": "2026-11-22T10:00:00Z"}
         return self.hooks._byline(SimpleNamespace(type=type, authors=list(authors), data=data))
 
-    def test_an_unreviewed_story_is_by_various_bots_as_before(self):
+    def test_a_story_with_no_named_person_is_by_various_bots(self):
         self.assertEqual(self.byline(), "By various bots")
+        self.assertEqual(self.byline(authors=["AI"]), "By various bots")
+
+    def test_a_named_author_joins_the_bots(self):
+        self.assertEqual(self.byline(authors=["Ryan Porter"]), "By various bots and Ryan Porter")
         self.assertEqual(self.byline(approved_by="Ada Reader"), "By various bots and Ada Reader")
 
-    def test_a_reviewed_story_names_its_reviewer_after_the_authors(self):
-        self.assertEqual(self.byline(reviewed_by="Ana Reviewer"), "By various bots, reviewed by Ana Reviewer")
-        self.assertEqual(self.byline(approved_by="Ada Reader", reviewed_by="Ana Reviewer"), "By various bots and Ada Reader, reviewed by Ana Reviewer")
-        self.assertEqual(self.byline(authors=["Ryan Porter"], reviewed_by="Ana Reviewer"), "By various bots and Ryan Porter, reviewed by Ana Reviewer")
+    def test_the_author_who_also_reviewed_the_story_stays_in_the_byline(self):
+        self.assertEqual(self.byline(authors=["Ryan Porter"], reviewed_by="Ryan Porter"), "By various bots and Ryan Porter")
 
-    def test_a_reviewer_already_in_the_byline_is_named_once(self):
-        self.assertEqual(self.byline(approved_by="Ada Reader", reviewed_by="Ada Reader"), "By various bots, reviewed by Ada Reader")
-        self.assertEqual(self.byline(authors=["Sam Rivera"], drafted_by="person", reviewed_by="Sam Rivera"), "By Sam Rivera")
+    def test_a_reviewer_never_appears_in_the_byline(self):
+        self.assertEqual(self.byline(reviewed_by="Ana Reviewer"), "By various bots")
+        self.assertEqual(self.byline(authors=["Ryan Porter"], reviewed_by="Ana Reviewer"), "By various bots and Ryan Porter")
+        self.assertEqual(self.byline(approved_by="Ada Reader", reviewed_by="Ada Reader"), "By various bots and Ada Reader")
+        self.assertEqual(self.byline(authors=["Sam Rivera"], drafted_by="person", reviewed_by="Ana Reviewer"), "By Sam Rivera")
 
-    def test_a_story_a_person_wrote_names_its_reviewer_too(self):
-        self.assertEqual(self.byline(authors=["Sam Rivera"], drafted_by="person"), "By Sam Rivera")
-        self.assertEqual(self.byline(authors=["Sam Rivera"], drafted_by="person", reviewed_by="Ana Reviewer"), "By Sam Rivera, reviewed by Ana Reviewer")
-
-    def test_a_post_has_a_byline_only_when_a_person_reviewed_it(self):
+    def test_a_post_never_has_a_byline(self):
         self.assertEqual(self.byline(type="post"), "")
         self.assertEqual(self.byline(type="post", authors=["Sam Rivera"]), "")
-        self.assertEqual(self.byline(type="post", reviewed_by="Ana Reviewer"), "Reviewed by Ana Reviewer")
-
-    def test_a_reviewer_with_no_name_is_no_reviewer(self):
-        self.assertEqual(self.byline(reviewed_by=""), "By various bots")
-        self.assertEqual(self.byline(type="post", reviewed_by="  "), "")
+        self.assertEqual(self.byline(type="post", reviewed_by="Ana Reviewer"), "")
 
     def test_the_markdown_twin_and_core_byline_use_the_same_rule(self):
         from types import SimpleNamespace
 
-        entry = SimpleNamespace(type="post", authors=[], data={"reviewedBy": {"name": "Ana Reviewer", "at": "2026-11-22T10:00:00Z"}})
+        entry = SimpleNamespace(type="article", authors=["Ryan Porter"], data={"drafting": {"by": "AI"}, "reviewedBy": {"name": "Ryan Porter", "at": "2026-11-29T10:00:00Z"}})
         self.assertEqual(self.hooks.byline(entry), self.hooks._byline(entry))
+        self.assertEqual(self.hooks.byline(entry), "By various bots and Ryan Porter")
 
 
 class RepositoryContractTest(unittest.TestCase):
