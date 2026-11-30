@@ -348,12 +348,22 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body p, .mom-article-body ul, .mom-article-body ol { margin: 0 0 var(--space-4); }
 .mom-article-body a { color: var(--brand-text); text-underline-offset: 3px; }
 .mom-article-body .mom-pull-quote { margin: var(--space-8) 0; }
-.mom-article-body .markus-two-up[data-ratio="1:1"]:has(> .markus-column > .markus-pull-quote--quiet) {
+.mom-article-body .markus-two-up[data-ratio="1:1"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: var(--space-4);
   margin: var(--space-6) 0;
 }
+/* A side-by-side box of plain paragraphs, such as two statements compared, shows each side as its own panel, stacking on narrow screens */
+.mom-article-body .markus-two-up[data-ratio="1:1"] > .markus-column:not(:has(> .markus-pull-quote)) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.mom-article-body .markus-two-up[data-ratio="1:1"] > .markus-column:not(:has(> .markus-pull-quote)) > :last-child { margin-bottom: 0; }
 .mom-article-body .markus-column:has(> .markus-pull-quote--quiet) {
   display: flex;
   min-width: 0;
