@@ -30,7 +30,16 @@
     "prospectusAccountsApiStageArn": "arn:aws:execute-api:us-east-1:712236451410:bnh9mctvo9/api",
     "cliRemoteLogin": true,
     "consoleOrigin": "https://newsroom.machines-on-machines.anth.us",
-    "cliOnFederationClient": true
+    "cliOnFederationClient": true,
+    "mcp": {
+      "enabled": true,
+      "oauthClients": {
+        "antigravity": [
+          "https://antigravity.google/oauth-callback"
+        ]
+      },
+      "referenceSingleTenant": true
+    }
   },
   "github": {
     "owner": "AnthusAI",
