@@ -25,17 +25,17 @@ Where the skill and this guide disagree, this guide wins. The rules below are th
 | The skill says | Here |
 | --- | --- |
 | Self-contained HTML is the deliverable, and export is manual | The deliverable is a Day and a Night PNG, from `tools/render_figures.py` |
-| Canvas `doc-inline` 960×600, kept wide with a scroll wrapper | Canvas 680 wide and any height to 1100, never scrolled; illustrations 960×540 |
-| Node names 12px, sublabels 9px, eyebrows 7 to 8px | Nothing under 26px on a 680 canvas (13px on a phone) |
+| Canvas `doc-inline` 960×600, kept wide with a scroll wrapper | Canvas 960 wide and any height to 1400, never scrolled; illustrations 960×540 |
+| Node names 12px, sublabels 9px, eyebrows 7 to 8px | Nothing under 19px on the 960 canvas (12px in an article at 630px) |
 | Three families: serif, sans, mono | Anton and Archivo only. The serif title and callout and every mono role are retired |
 | Accent is a hue on one or two nodes, with a tinted fill and a colored stroke | One inverted ink tile per figure, no hue, no stroke |
-| Node boxes have 1px strokes, `rule` hairlines, radius 6 | No outlines or hairlines. Containers separate by fill, radius 12 or 16 |
-| `stroke-thin` 0.8, `stroke-default` 1, `stroke-strong` 1.2 | 4px minimum, 6 for connectors, 8 for series, 12 for a fixed line, 16 for a wall |
+| Node boxes have 1px strokes, `rule` hairlines, radius 6 | Containers separate by fill, radius 8 to 16. Only a document, page or transcript box is outlined, 2px in `{outline}`. Gridlines 1.5px in `{grid}`. No dividers |
+| `stroke-thin` 0.8, `stroke-default` 1, `stroke-strong` 1.2 | 1.5 for gridlines, 2 for outlines, 3 for connectors and axes, 4 for series, 7 for a fixed line, 10 for a wall |
 | Arrow labels, all caps, on masks | Labels sit beside the line in sentence case. Masks are never needed |
 | Legend strip with a hairline | A key row with no line, and only when direct labels can't do it |
-| Series palette | Removed. Series differ by label, line style, pattern and end shape |
-| Horizontal timeline with labels alternating above and below | Top to bottom, one equal row per time unit |
-| 9 nodes, 12 arrows, 2 callouts, 2 accents | 9 named things, 6 connectors, no callouts, 1 focal mark, and 14 labels in total |
+| Series palette | Three tones (`{ink}`, `{machine-mark}`, `{human-mark}`), each paired with a label, line style, pattern or point shape |
+| Horizontal timeline with labels alternating above and below | Top to bottom, one equal row per time unit; panels and charts run left to right |
+| 9 nodes, 12 arrows, 2 callouts, 2 accents | 4 panels, 24 named things, 12 connectors, 1 focal mark, and 40 labels and notes in total |
 | Dotted paper, sketchy and terminal variants, motion | Not used. Figures are static |
 | Paper should be warm, keep the serif | Not applied; the brand's cool paper and two families stand |
 
@@ -125,7 +125,7 @@ Figure sources use these names, written `{{role}}`. The renderer fills in the va
 
 ### Contrast contract
 
-Text needs 4.5:1 against the fill behind it, or 3:1 when it is 24px or larger on a phone. Lines and marks need 3:1. The renderer measures every text element in both themes. The pairs used in figures measure:
+Text needs 4.5:1 against the fill behind it, or 3:1 when it is 24px or larger in an article. Lines and marks need 3:1. The renderer measures every text element in both themes. The pairs used in figures measure:
 
 {contrast_table(mapping, colors)}
 
@@ -133,13 +133,13 @@ Tints and the hatch are near the ground in lightness on purpose, so they never c
 
 ### Series palette
 
-None. See "Telling series apart".
+`{{ink}}`, then `{{machine-mark}}`, then `{{human-mark}}`, never alone. See "Telling series apart".
 
 ## Typography
 
 {typography_table(mapping, tokens)}
 
-Sizes are on a 680px canvas, which a phone shows at 343px.
+Sizes are on the 960px canvas, which an article shows at about 630px and a phone at 343px.
 
 ### Font source
 
@@ -151,12 +151,12 @@ A web-font link is for the skill's own HTML. Published figures are PNGs with the
 
 | Token | Value | Use |
 |---|---|---|
-| `stroke-thin` | `4` | The thinnest line allowed |
-| `stroke-default` | `6` | Connectors, rails, axes, rings |
-| `stroke-strong` | `8` | Chart series. A fixed-value line is 12, a wall bar is 16 |
-| `radius-sm` | `12` | Tiles and stamps |
+| `stroke-thin` | `1.5` | Gridlines and ticks, the thinnest line allowed. Outlines are 2 |
+| `stroke-default` | `3` | Connectors, rails, axes, rings |
+| `stroke-strong` | `4` | Chart series. A fixed-value line is 7, a wall bar is 10 |
+| `radius-sm` | `8` | Tiles and stamps; 10 for boxes |
 | `radius-md` | `16` | Tiles that hold other tiles |
-| `radius-lg` | `22` | The figure's ground |
+| `radius-lg` | `24` | The figure's ground |
 | `grid` | `4` | Geometry sits on this grid |
 
 ## Node type → treatment

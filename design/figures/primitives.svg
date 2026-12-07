@@ -1,28 +1,58 @@
 <defs xmlns="http://www.w3.org/2000/svg">
-  <!-- Glyphs draw in the color set on their <use> element: color="{machine-mark}". -->
+  <!-- Glyphs are outlined icons drawn in the color set on their <use> element: color="{machine-mark}". Draw them 28 to 40px wide. -->
   <symbol id="machine" viewBox="0 0 60 60">
-    <rect x="17" y="3" width="26" height="26" rx="5" fill="currentColor"/>
-    <rect x="8" y="33" width="44" height="24" rx="6" fill="currentColor"/>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="30" y1="6" x2="30" y2="15"/>
+      <circle cx="30" cy="5" r="2.5" fill="currentColor" stroke="none"/>
+      <rect x="9" y="15" width="42" height="38" rx="8"/>
+      <line x1="9" y1="34" x2="51" y2="34"/>
+      <circle cx="22" cy="43" r="1.6" fill="currentColor"/>
+      <circle cx="30" cy="43" r="1.6" fill="currentColor"/>
+      <circle cx="38" cy="43" r="1.6" fill="currentColor"/>
+      <circle cx="22" cy="25" r="1.6" fill="currentColor"/>
+      <circle cx="38" cy="25" r="1.6" fill="currentColor"/>
+    </g>
   </symbol>
   <symbol id="person" viewBox="0 0 60 60">
-    <circle cx="30" cy="16" r="13" fill="currentColor"/>
-    <rect x="8" y="33" width="44" height="24" rx="12" fill="currentColor"/>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="30" cy="30" r="25"/>
+      <circle cx="30" cy="24" r="8.5"/>
+      <path d="M14.5 48.5c3.5-6.5 9-10 15.5-10s12 3.5 15.5 10"/>
+    </g>
   </symbol>
   <symbol id="file" viewBox="0 0 60 60">
-    <path d="M12 3h24l14 14v40H12z" fill="currentColor"/>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 4h22l13 13v39H13z"/>
+      <path d="M35 4v13h13"/>
+      <line x1="21" y1="32" x2="40" y2="32"/>
+      <line x1="21" y1="40" x2="40" y2="40"/>
+      <line x1="21" y1="48" x2="34" y2="48"/>
+    </g>
   </symbol>
   <symbol id="globe" viewBox="0 0 60 60">
-    <circle cx="30" cy="30" r="26" fill="currentColor"/>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="30" cy="30" r="25"/>
+      <ellipse cx="30" cy="30" rx="11" ry="25"/>
+      <line x1="5" y1="30" x2="55" y2="30"/>
+    </g>
   </symbol>
-  <marker id="arrow-head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse">
-    <path d="M0 0L10 5L0 10z" fill="context-stroke"/>
+  <symbol id="check" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="26" fill="{inset}" stroke="currentColor" stroke-width="5"/>
+    <path d="M18 31l8 8 16-17" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cross" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="26" fill="{inset}" stroke="currentColor" stroke-width="5"/>
+    <path d="M21 21l18 18M39 21L21 39" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+  </symbol>
+  <marker id="arrow-head" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+    <path d="M2 1.5L10 6L2 10.5" fill="none" stroke="context-stroke" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-  <pattern id="hatch-pattern" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <rect width="20" height="20" fill="{inset}"/>
-    <rect width="8" height="20" fill="{hatch}"/>
+  <pattern id="hatch-pattern" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="12" height="12" fill="{inset}"/>
+    <rect width="4" height="12" fill="{hatch}"/>
   </pattern>
-  <pattern id="dots-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
-    <rect width="20" height="20" fill="{inset}"/>
-    <circle cx="10" cy="10" r="4" fill="{ink-muted}"/>
+  <pattern id="dots-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
+    <rect width="12" height="12" fill="{inset}"/>
+    <circle cx="6" cy="6" r="2.2" fill="{ink-muted}"/>
   </pattern>
 </defs>

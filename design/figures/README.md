@@ -28,7 +28,7 @@ The pieces stay apart so another Papyrus publication could later keep `rules.md`
 
    | Drawing | Copy |
    | --- | --- |
-   | Numbered steps | `search-nobody-sees` |
+   | Numbered steps, or panels with detail inside | `search-nobody-sees` |
    | Timeline | `wiped-board` |
    | Layers, walls, things in between | `walls-and-gaps` |
    | Chart or forecast | `wall-and-climb` |
@@ -38,19 +38,20 @@ The pieces stay apart so another Papyrus publication could later keep `rules.md`
 4. **Write `figure.json` first.** Fill in `audience`, `shows`, `complements` and `surrounding_text` before you draw. If you can't, don't draw.
 5. **Draw `figure.svg`**, with these conventions:
    - Colors are `{role}` names from `mapping.json` `figure_roles`, such as `fill="{inset}"`. Never a raw color.
-   - Type is `class="t-label"` and so on, never a font attribute.
+   - Type is `class="t-label"` and so on, never a font attribute. Use `t-detail` for ticks, keys and notes.
+   - Gridlines are `stroke="{grid}"`, outlines `stroke="{outline}" stroke-width="2"`.
    - The first children of the `<svg>` are `<title>`, `<desc>`, then the line `<!--primitives-->`.
    - One `<text>` per line, placed by hand on the canvas. Geometry goes on a 4px grid.
-   - Glyphs: `<use href="#machine" x="" y="" width="40" height="40" color="{machine-mark}"/>`.
-   - Arrowheads: `marker-end="url(#arrow-head)"`. They take the line's color. Stop the line 8px short of its target.
+   - Glyphs: `<use href="#machine" x="" y="" width="28" height="28" color="{machine-mark}"/>`. Glyphs are outlined icons; draw them 26 to 40px wide..
+   - Arrowheads: `marker-end="url(#arrow-head)"`. They take the line's color. Stop the line 6px short of its target.
 6. **Render and check:**
 
    ```bash
    python3 tools/render_figures.py design/figures/gallery/<slug>
    ```
 
-   This checks the source, then opens the figure in a real browser, in both themes, and fails on type below the phone floor, text past the margin or hanging over its fill, overlapping labels, low contrast, thin lines, a second focal mark, a missing stamp, navy outside an illustration, and raw colors. It writes `<slug>.png` and `<slug>.dark.png`. Fix every `PROBLEM`, and read every `note`.
-7. **Look at it.** The tool can't judge whether it makes sense. View both PNGs at 343px wide, and once in grayscale. Check that rings don't touch letters.
+   This checks the source, then opens the figure in a real browser, in both themes, and fails on type below the article floor (12px at 630px wide), text past the margin or hanging over its fill, overlapping labels, low contrast, lines under 1.5px, a second focal mark, a missing stamp, navy outside an illustration, and raw colors. It writes `<slug>.png` and `<slug>.dark.png`. Fix every `PROBLEM`, and read every `note`.
+7. **Look at it.** The tool can't judge whether it makes sense. View both PNGs at 630px wide (every word must read), at 343px (the point must read before zooming), and once in grayscale. Check that rings don't touch letters.
 8. **Hand it to a person.** Show both pictures. When they approve, set `approved_by` in `figure.json` to their name.
 9. **Put it in the Story.** Copy both PNGs into the draft's pictures folder and print the line for the draft:
 

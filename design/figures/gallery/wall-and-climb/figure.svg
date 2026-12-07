@@ -1,25 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="620" viewBox="0 0 680 620" role="img" aria-labelledby="wall-and-climb-title wall-and-climb-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" role="img" aria-labelledby="wall-and-climb-title wall-and-climb-desc">
 <title id="wall-and-climb-title">The wall and the climb</title>
-<desc id="wall-and-climb-desc">An illustrative forecast, not data: what a system built today anticipated stays flat while what models can work out keeps rising over five years.</desc>
+<desc id="wall-and-climb-desc">A forecast, not data: a flat line for what a system built today anticipated and a rising dashed line for what models can work out, with the gap between them widening at each release.</desc>
 <!--primitives-->
-<rect width="680" height="620" rx="22" fill="{ground}"/>
-
-<rect x="24" y="24" width="372" height="48" rx="12" fill="{hatch}"/>
-<text x="44" y="58" class="t-stamp" fill="{ink}">FORECAST, NOT DATA</text>
-
-<rect x="24" y="88" width="632" height="440" rx="16" fill="url(#hatch-pattern)"/>
-
-<line x1="56" y1="416" x2="624" y2="416" stroke="{ink}" stroke-width="12"/>
-<path d="M56 416C260 412 430 330 612 130" fill="none" stroke="{ink}" stroke-width="8" stroke-dasharray="22 14" marker-end="url(#arrow-head)"/>
-
-<rect x="56" y="120" width="268" height="88" rx="12" fill="{focal}" data-focal="true"/>
-<text x="76" y="156" class="t-label" fill="{on-focal}">What models</text>
-<text x="76" y="190" class="t-label" fill="{on-focal}">can work out</text>
-
-<rect x="300" y="436" width="340" height="76" rx="12" fill="{inset}"/>
-<text x="316" y="466" class="t-label" fill="{ink}">What a system built</text>
-<text x="316" y="498" class="t-label" fill="{ink}">today anticipated</text>
-
-<text x="24" y="580" class="t-label" fill="{ink}">Today</text>
-<text x="656" y="580" text-anchor="end" class="t-label" fill="{ink}">Five years out</text>
+<rect width="960" height="680" rx="24" fill="{ground}"/>
+<rect x="32" y="32" width="270" height="36" rx="8" fill="{hatch}"/>
+<text x="48" y="57" class="t-stamp" fill="{ink}">FORECAST, NOT DATA</text>
+<rect x="32" y="88" width="896" height="560" rx="16" fill="{inset}"/>
+<rect x="72" y="128" width="816" height="392" rx="8" fill="url(#hatch-pattern)"/>
+<line x1="700" y1="319" x2="700" y2="416" stroke="{ink-muted}" stroke-width="3" marker-start="url(#arrow-head)" marker-end="url(#arrow-head)"/>
+<line x1="72" y1="430" x2="888" y2="430" stroke="{ink}" stroke-width="7"/>
+<path d="M72 430C430 428 660 380 868 176" fill="none" stroke="{ink}" stroke-width="4" stroke-dasharray="10 7" marker-end="url(#arrow-head)"/>
+<circle cx="430" cy="402" r="9" fill="{inset}" stroke="{ink}" stroke-width="3"/>
+<circle cx="644" cy="334" r="9" fill="{inset}" stroke="{ink}" stroke-width="3"/>
+<circle cx="792" cy="243" r="9" fill="{inset}" stroke="{ink}" stroke-width="3"/>
+<rect x="96" y="152" width="224" height="88" rx="10" fill="{focal}" data-focal="true"/>
+<text x="116" y="188" class="t-label" fill="{on-focal}">What models</text>
+<text x="116" y="218" class="t-label" fill="{on-focal}">can work out</text>
+<rect x="716" y="340" width="172" height="80" rx="10" fill="{inset}"/>
+<text x="732" y="372" class="t-label" fill="{ink}">The gap a wall</text>
+<text x="732" y="402" class="t-label" fill="{ink}">has to cover</text>
+<rect x="96" y="446" width="360" height="56" rx="10" fill="{inset}"/>
+<text x="116" y="482" class="t-label" fill="{ink}">What a wall built now expects</text>
+<line x1="72" y1="520" x2="888" y2="520" stroke="{ink-muted}" stroke-width="3"/>
+<text x="72" y="556" class="t-detail" fill="{ink-muted}">Today</text>
+<text x="480" y="556" text-anchor="middle" class="t-detail" fill="{ink-muted}">Time, with no scale</text>
+<text x="888" y="556" text-anchor="end" class="t-detail" fill="{ink-muted}">Five years out</text>
+<line x1="72" y1="608" x2="112" y2="608" stroke="{ink}" stroke-width="7"/>
+<text x="124" y="615" class="t-detail" fill="{ink-muted}">Fixed when built</text>
+<line x1="300" y1="608" x2="340" y2="608" stroke="{ink}" stroke-width="4" stroke-dasharray="10 7"/>
+<text x="352" y="615" class="t-detail" fill="{ink-muted}">Projected</text>
+<circle cx="520" cy="608" r="9" fill="{inset}" stroke="{ink}" stroke-width="3"/>
+<text x="540" y="615" class="t-detail" fill="{ink-muted}">A new model ships</text>
 </svg>
