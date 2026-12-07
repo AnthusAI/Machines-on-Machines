@@ -68,9 +68,14 @@ class FigureSources(unittest.TestCase):
             for label in re.findall(r"<text[^>]*>([^<]*)</text>", figure_source(slug)):
                 self.assertLessEqual(len(label), LABEL_LIMIT_CHARACTERS, f"{slug}: {label}")
 
-    def test_no_figure_outlines_a_tile(self):
+    def test_outlines_are_drawn_only_in_the_outline_role(self):
         for slug in GALLERY_FIGURES:
-            self.assertNotRegex(figure_source(slug), r"<rect[^>]*stroke=", slug)
+            for stroke in re.findall(r'<rect[^>]*\sstroke="([^"]+)"', figure_source(slug)):
+                self.assertEqual(stroke, "{outline}", slug)
+
+    def test_a_tile_outlined_in_ink_is_refused(self):
+        source = figure_source("search-nobody-sees").replace('stroke="{outline}"', 'stroke="{ink}"', 1)
+        self.assertTrue(any("outlined" in problem for problem in source_problems(source, figure_metadata("search-nobody-sees"), load_mapping())))
 
 
 class FigurePictures(unittest.TestCase):
@@ -164,16 +169,22 @@ class FigureTokens(unittest.TestCase):
 
     def test_the_stylesheet_carries_the_figure_sizes(self):
         stylesheet = (REPOSITORY_ROOT / "design" / "system" / "tokens.css").read_text()
-        self.assertIn("--figure-phone-text-min: 13px;", stylesheet)
+        self.assertIn("--figure-article-text-min: 12px;", stylesheet)
+        self.assertIn("--figure-grid:", stylesheet)
         self.assertIn("--figure-hatch:", stylesheet)
 
-    def test_the_type_floor_matches_the_phone_floor(self):
+    def test_every_type_role_reads_at_article_width_and_clears_the_phone_floor(self):
         mapping = load_mapping()
         canvas = mapping["canvas"]
         styles = {style["name"]: style for group in load_tokens(mapping)["type"]["groups"] for style in group["styles"]}
         for style_name in mapping["type_roles"].values():
-            displayed = float(styles[style_name]["fontSize"].removesuffix("px")) * canvas["phone_width"] / canvas["diagram_width"]
-            self.assertGreaterEqual(displayed, canvas["phone_text_min"], style_name)
+            canvas_size = float(styles[style_name]["fontSize"].removesuffix("px"))
+            self.assertGreaterEqual(canvas_size * canvas["article_width"] / canvas["diagram_width"], canvas["article_text_min"], style_name)
+            self.assertGreaterEqual(canvas_size * canvas["phone_width"] / canvas["diagram_width"], canvas["phone_text_min"], style_name)
+
+    def test_one_canvas_width_serves_diagrams_charts_and_illustrations(self):
+        canvas = load_mapping()["canvas"]
+        self.assertEqual(canvas["diagram_width"], canvas["illustration_width"])
 
 
 class FigureStyleGuide(unittest.TestCase):
