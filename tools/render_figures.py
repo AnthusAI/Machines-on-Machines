@@ -123,6 +123,10 @@ def source_problems(figure_source: str, metadata: dict, mapping: dict) -> list[s
         problems.append("no opacity; every color is a solid role")
     if kind != "illustration" and "rotate(" in figure_source:
         problems.append("nothing tilts in a diagram or chart")
+    for rectangle_stroke in re.findall(r'<rect[^>]*\sstroke="([^"]+)"', figure_source):
+        if rectangle_stroke != "{outline}":
+            problems.append("only a document, page or transcript box is outlined, and only in {outline}")
+            break
     focal_count = len(re.findall(r'data-focal="true"', figure_source))
     if focal_count > 1:
         problems.append(f"{focal_count} focal marks; one is the limit")
@@ -199,26 +203,32 @@ def rendered_problems(measurements: dict, canvas_width: int, canvas_height: floa
     problems, warnings = [], []
     canvas = mapping["canvas"]
     phone_scale = canvas["phone_width"] / canvas_width
+    article_scale = canvas["article_width"] / canvas_width
     margin = canvas["margin"]
     texts = measurements["texts"]
     for text in texts:
         if text["fontFamily"] not in {font["family"] for font in mapping["fonts"].values()}:
             problems.append(f'{theme_id}: "{text["text"]}" is not in a brand font ({text["fontFamily"]})')
         phone_size = text["fontSize"] * phone_scale
-        if phone_size < canvas["phone_text_min"] - 0.05:
+        article_size = text["fontSize"] * article_scale
+        if article_size < canvas["article_text_min"] - 0.05:
+            problems.append(f'{theme_id}: "{text["text"]}" is {article_size:.1f}px in an article; the floor is {canvas["article_text_min"]}px')
+        elif phone_size < canvas["phone_text_min"] - 0.05:
             problems.append(f'{theme_id}: "{text["text"]}" is {phone_size:.1f}px on a phone; the floor is {canvas["phone_text_min"]}px')
         if not text["textRole"].startswith("t-"):
             problems.append(f'{theme_id}: "{text["text"]}" has no t-<role> class')
         characters = len(text["text"])
-        if characters > LABEL_LIMIT_CHARACTERS:
-            problems.append(f'"{text["text"]}" is {characters} characters; the limit is {LABEL_LIMIT_CHARACTERS}. Break it onto a second line or cut it')
-        elif characters > LABEL_TARGET_CHARACTERS:
-            warnings.append(f'"{text["text"]}" is {characters} characters; aim for {LABEL_TARGET_CHARACTERS}')
+        label_limit = canvas.get("label_limit_characters", LABEL_LIMIT_CHARACTERS)
+        label_target = canvas.get("label_target_characters", LABEL_TARGET_CHARACTERS)
+        if characters > label_limit:
+            problems.append(f'"{text["text"]}" is {characters} characters; the limit is {label_limit}. Break it onto a second line or cut it')
+        elif characters > label_target:
+            warnings.append(f'"{text["text"]}" is {characters} characters; aim for {label_target}')
         if text["left"] < margin - 0.5 or text["right"] > canvas_width - margin + 0.5 or text["top"] < 0 or text["bottom"] > canvas_height:
             problems.append(f'{theme_id}: "{text["text"]}" crosses the {margin}px margin')
         if text["ground"] != text["groundLeft"] or text["ground"] != text["groundRight"]:
             problems.append(f'{theme_id}: "{text["text"]}" hangs over the edge of the shape behind it')
-        minimum_ratio = 3.0 if phone_size >= 24 else 4.5
+        minimum_ratio = 3.0 if article_size >= 24 else 4.5
         for ground in (text["ground"], text["groundLeft"], text["groundRight"]):
             if ground is None or text["fill"] is None:
                 problems.append(f'{theme_id}: "{text["text"]}" has no solid fill behind it')
@@ -233,7 +243,7 @@ def rendered_problems(measurements: dict, canvas_width: int, canvas_height: floa
             overlap_height = min(first["bottom"], second["bottom"]) - max(first["top"], second["top"])
             if overlap_width > 1 and overlap_height > (first["bottom"] - first["top"]) * 0.45:
                 problems.append(f'{theme_id}: "{first["text"]}" overlaps "{second["text"]}"')
-    minimum_line = canvas["phone_line_min"] / phone_scale
+    minimum_line = canvas["line_min"]
     for line in measurements["lines"]:
         if line["width"] and line["width"] < minimum_line - 0.05:
             problems.append(f'{theme_id}: a {line["tag"]} is {line["width"]}px; the thinnest allowed here is {minimum_line:.1f}px')

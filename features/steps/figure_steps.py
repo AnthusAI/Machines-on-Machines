@@ -48,6 +48,7 @@ def step_break_source(context, figure, change):
         "navy in it": lambda text: text.replace('fill="{ground}"', 'fill="{brand}"'),
         "a second focal mark": lambda text: text.replace('fill="{ground}"', 'fill="{ground}" data-focal="true"'),
         "its stamp removed": lambda text: text.replace(LABELS["forecast"], "THE CLIMB"),
+        "a box outlined in ink": lambda text: text.replace('stroke="{outline}"', 'stroke="{ink}"', 1),
     }
     context.figure_problems = source_problems(changes[change](source), metadata_of(figure), load_mapping())
 
@@ -122,3 +123,14 @@ def step_caption_optional(context):
 @then('the "{figure}" figure has no imagined-scene caption')
 def step_no_imagined_scene(context, figure):
     assert "imagined scene" not in image_directive(metadata_of(figure)).lower()
+
+
+@then("every figure type role is at least 12px at article width")
+def step_article_floor(context):
+    mapping = load_mapping()
+    canvas = mapping["canvas"]
+    tokens = json.loads((REPOSITORY_ROOT / mapping["tokens_file"]).read_text())
+    styles = {style["name"]: style for group in tokens["type"]["groups"] for style in group["styles"]}
+    for style_name in mapping["type_roles"].values():
+        article_size = float(styles[style_name]["fontSize"].removesuffix("px")) * canvas["article_width"] / canvas["diagram_width"]
+        assert article_size >= canvas["article_text_min"], f"{style_name} is {article_size:.1f}px at article width"

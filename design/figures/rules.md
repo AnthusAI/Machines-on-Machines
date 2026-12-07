@@ -1,8 +1,8 @@
 # Figure rules
 
-These rules say how a Papyrus publication draws diagrams, charts and editorial illustrations. They name **roles**, never colors or fonts. A publication supplies the values in its own mapping file (here, `mapping.json`). Sizes are for a 680px canvas unless stated.
+These rules say how a Papyrus publication draws diagrams, charts and editorial illustrations. They name **roles**, never colors or fonts. A publication supplies the values in its own mapping file (here, `mapping.json`). Sizes are for the 960px canvas unless stated.
 
-The reader is an educated person with no background in the subject, possibly in their 80s, on a phone, in light or dark mode, and possibly colorblind.
+The reader is an educated person with no background in the subject, in light or dark mode, and possibly colorblind. Most read on a wide screen, where an inline figure shows at about 630px; on a phone it shows at 343px and the reader pinches to read the detail. A figure may carry as much detail as the reader needs, as long as every word reads at article width and the point reads on a phone before zooming.
 
 ## 1. Decide whether to draw
 
@@ -25,10 +25,12 @@ Each figure answers one question. A person confirms each figure before it is pub
 | One thing connected to several | Tiles on a rail | Top to bottom, the one thing first, a vertical rail joining the rest |
 | What happened when | Timeline | Top to bottom, one equal row per time unit, empty units left in |
 | What stands between things | Layers | Top to bottom, walls as bars across the canvas |
-| A change in amount | Line or bar chart | A plain title, an axis line with ticks and units, direct labels, up to three series |
+| A process with parts | Panels | Two to four panels side by side, each with a numeral and a heading; a full-width panel below for the result |
+| A change in amount | Line or bar chart | A plain title, an axis line with ticks and units, soft gridlines, data points, direct labels, up to four series |
+| Shares of a whole | Treemap or stacked bar | Tiles sized by value, each labelled with its value and name |
 | A place or a moment | Illustration | Flat side view, 16:9 |
 
-Phones are portrait, so run time and flow **top to bottom**, with labels to the right of the shape they name. Left-to-right chains don't fit labels at this size.
+Panels and charts run left to right across the canvas. Inside a panel, run time and flow **top to bottom**, with labels to the right of the shape they name. Show the inside of things where it helps: a mock page with faint lines for its text, a transcript as a stack of turns, a grid of many alike.
 
 ## 3. The shape vocabulary
 
@@ -36,15 +38,19 @@ Shapes and lines have fixed meanings. Don't use them for anything else, and don'
 
 | Shape | Means | Primitive |
 | --- | --- | --- |
-| Rounded tile | A thing, place, step or event | `<rect rx="12">`, `rx="16"` when it holds other tiles |
-| Round head on shoulders | A person | `<use href="#person">` |
-| Square head on shoulders | A machine or AI agent | `<use href="#machine">` |
+| Rounded tile | A thing, place, step or event | `<rect rx="8">` to `rx="10"`; `rx="16"` for a panel that holds other tiles |
+| Outlined box | A document, page, record or transcript | `<rect rx="10" stroke="{outline}" stroke-width="2">` on `{ground}` or `{inset}` |
+| Faint bars | Text in a mock page, not meant to be read | `<rect height="8" rx="4" fill="{grid}">` |
+| Head and shoulders in a ring | A person | `<use href="#person">`, 26 to 40px |
+| Robot head | A machine or AI agent | `<use href="#machine">`, 26 to 40px |
 | Page with a cut corner | Files or private data | `<use href="#file">` |
-| Disc | The outside world, the internet | `<use href="#globe">` |
+| Globe | The outside world, the internet | `<use href="#globe">` |
+| Check or cross badge | Passed or failed, appropriate or not | `<use href="#check">` or `<use href="#cross">`, 20 to 28px, always beside a word or a key that says which |
 | Row of identical tiles | Many alike | Repeat the tile |
 | Inverted tile | The one thing to look at | See section 5 |
-| Bar with a break | A wall and its gap | `<rect height="16">` either side of a break of at least 64px |
-| Ring | Look closely here | `<circle fill="none" stroke-width="6">`; it never crosses a letter |
+| Bar with a break | A wall and its gap | `<rect height="10">` either side of a break of at least 48px |
+| Ring | Look closely here | `<circle fill="none" stroke-width="3">`; it never crosses a letter |
+| Dot on a line | A measured value | `<circle r="6">` in the series color; a hollow dot with a 3px stroke for a marked event |
 | Numeral | Order of steps | `t-numeral` |
 | Stamp | Could be mistaken for a record of fact, and isn't | Tile in `{hatch}` with `t-stamp` text |
 
@@ -54,16 +60,19 @@ Shapes and lines have fixed meanings. Don't use them for anything else, and don'
 | Solid without arrowhead | These are connected; or a time rail or axis |
 | Dashed with arrowhead | Unseen, or not yet real. Always say which in a label or the caption |
 | Thick solid, no arrowhead | Fixed: a chart series that does not change |
+| Arrowheads at both ends | A distance or a gap between two things |
+| Thin solid, `{grid}` | A gridline or tick: where to read a value, never data |
 
 Connectors are straight and run horizontally or vertically. Only chart series may curve or slant. Draw connectors before the shapes they join, and keep labels off them.
 
 ## 4. Lines and containers
 
-- **Containers separate by fill.** Never outline a tile, draw a divider, or use a gridline. Layer `{ground}`, then `{inset}`, then tiles.
-- **Lines exist only where they carry meaning**: a flow, a time rail, an axis, a wall, a data series, a ring.
-- **Minimum weight is 4px** (2px on a phone). Connectors and rails are 6px, chart series 8px, fixed-value series 12px, walls 16px.
-- Lines use `{ink}` or `{ink-muted}` at full strength. There's no opacity anywhere.
-- Dashes are `stroke-dasharray="22 14"`. A third chart series uses `"1 18"` with `stroke-linecap="round"`.
+- **Containers separate by fill first.** Layer `{ground}`, then `{inset}` panels, then tiles. Outline only a box that stands for a document, page, record or transcript, in `{outline}` at 2px. Never draw a divider.
+- **Lines exist only where they carry meaning**: a flow, a time rail, an axis, a gridline, a wall, a data series, a ring, an outline.
+- **Weights** on the 960px canvas: gridlines and ticks 1.5px (the minimum), outlines 2px, connectors, axes and rails 3px, chart series 4px, fixed-value series 7px, walls 10px.
+- Gridlines and ticks use `{grid}`; outlines use `{outline}`; everything else uses `{ink}` or `{ink-muted}` at full strength. There's no opacity anywhere.
+- Dashes are `stroke-dasharray="10 7"`. A third chart series uses `"0.5 9"` with `stroke-linecap="round"`.
+- Stop a connector 6px short of its target; the open arrowhead takes the line's color.
 
 ## 5. The focal mark
 
@@ -88,29 +97,30 @@ No other hue is ever added. `{brand}` belongs to the publication's own furniture
 
 ## 7. Telling series apart
 
-Never use color to tell things apart. Use these, in this order:
+Never use color alone to tell things apart. Series may differ in tone (`{ink}`, `{machine-mark}`, `{human-mark}`), but each also differs by one of these, in this order:
 
 1. **Direct labels** on a tile beside the series. No legend if labels fit.
 2. **Line style**: thick solid, then dashed, then dotted.
 3. **Pattern** on bars and areas: solid `{ink-muted}`, `url(#hatch-pattern)`, `url(#dots-pattern)`.
-4. **Shape** at the end of a line: arrowhead, or a 24px circle or square.
+4. **Shape** of the points: a filled dot, a hollow dot, a square.
 
-At most three series. A key is a row at the bottom of the canvas with no border; it explains shapes and never adds new information.
+At most four series. A key is a row at the top or bottom of the chart with no border; it explains shapes and never adds new information.
 
 ## 8. Words and type
 
 Set type only with these classes. Each is a role in the mapping. Sizes scale with canvas width.
 
-| Class | Use | Size | Phone size |
-| --- | --- | --- | --- |
-| `t-numeral` | Step numbers | 56 | 28 |
-| `t-head` | Dates, column heads | 36, uppercase | 18 |
-| `t-statement` | Names, one-line steps | 30, heavy | 15 |
-| `t-label` | Everything else; the smallest type | 26 | 13 |
-| `t-stamp` | Stamps | 26, uppercase, tracked | 13 |
+| Class | Use | Size | In an article | On a phone |
+| --- | --- | --- | --- | --- |
+| `t-numeral` | Step numbers, the one big figure in a panel | 40 | 26 | 14 |
+| `t-head` | Dates, column heads | 26, uppercase | 17 | 9 |
+| `t-statement` | Panel headings, names, one-line steps | 26, heavy | 17 | 9 |
+| `t-label` | Labels, values, series names, notes | 22 | 14 | 8 |
+| `t-detail` | Ticks, axis titles, sublabels, keys; the smallest type | 19 | 12.5 | 7 |
+| `t-stamp` | Stamps | 19, uppercase, tracked | 12.5 | 7 |
 
-- **Nothing is smaller than 13px on a 343px phone.** There's no exception for ticks, sources or keys. A label that won't fit gets cut or moved, never shrunk.
-- A label is about 25 characters, 30 at most. Split longer text over two `<text>` lines, 32px apart.
+- **Nothing is smaller than 12px in an article** (19px on the canvas). On a phone the detail reads with a pinch; the headings and the focal mark must read without one.
+- A line of text is about 25 characters, 30 at most. Split longer text over two or three `<text>` lines, 30px apart for `t-label` and 26px for `t-detail`. A note in a panel may run to three lines.
 - Write sentence case, in plain words a lay reader knows. Spell out abbreviations.
 - Text sits on one solid fill. Don't let text cross an edge, a line or a pattern.
 - A diagram or an illustration carries no title, caption or source inside it. These go in the `::image{}` line. The exception is a stamp.
@@ -122,16 +132,17 @@ Set type only with these classes. Each is a role in the mapping. Sizes scale wit
 | Limit | Value |
 | --- | --- |
 | Questions answered | 1 |
-| Named things (repeated tiles count once) | 9 |
-| Labels | 14 |
-| Connectors | 6 |
+| Panels | 4 |
+| Named things (repeated tiles count once) | 24 |
+| Labels and notes | 40 |
+| Connectors | 12 |
 | Focal marks | 1 |
-| Chart series | 3 |
-| Bars | 6 |
-| Steps | 4 |
-| Height of a 680px figure | 1100px, one phone screen |
+| Chart series | 4 |
+| Bars or tiles in a chart | 20 |
+| Steps | 6 |
+| Height of a figure | 1400px |
 
-**Split into two figures** when any limit is passed, when a reader must scroll to see all of it, or when the caption needs "and" to say what it shows. Splitting beats shrinking. Before finishing, try removing each shape, line and label. If the figure still works, leave it out.
+**Split into two figures** when any limit is passed, or when the caption needs "and" to say what it shows. Detail is welcome when it shows how a thing works; it is clutter when it repeats a label or decorates. Before finishing, try removing each shape, line and label. If the figure still works, leave it out.
 
 ## 10. Forecasts and invented scenarios
 
@@ -146,7 +157,7 @@ A forecast or invented scenario must never look like data or a documented event.
 
 An illustration is for a place or a moment, not an explanation. It shares its language with the placeholder art: flat shapes, large discs, generous corners.
 
-- **Canvas**: 960×540 (16:9), full bleed, no rounded ground.
+- **Canvas**: 960×540 (16:9), full bleed, no rounded ground. The shared 960px width keeps diagrams and illustrations at one scale.
 - **View**: flat side elevation. No perspective, no ground shadow, no gradient, no texture, no outlines.
 - **Shapes**: rectangles with corners of at least 12px, discs and simple curves. People are silhouettes with no faces; use the person glyph's proportions.
 - **One large disc** cropped by the canvas edge, as in the placeholder art's `eclipse` and `moon` compositions.
@@ -175,7 +186,7 @@ An illustration is for a place or a moment, not an explanation. It shares its la
 1. The acceptance criteria were written first and the figure meets them.
 2. `surrounding_text` holds the same information as the picture.
 3. The tool reports `ok` with no problems. Read its notes.
-4. View both pictures at 343px wide. Can you read every word? Do they make sense with color removed?
+4. View both pictures at 630px wide: can you read every word? Then at 343px: does the point come across before zooming? Do they make sense with color removed?
 5. One focal mark or none.
 6. Forecast or invented? Stamped.
 7. Ask a person to confirm, then fill in `approved_by`.

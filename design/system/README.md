@@ -77,12 +77,12 @@ The brand is bold but secondary: it never sits above the first piece of content.
 Diagrams, charts and illustrations follow their own written system in `design/figures/` in the site repository. Start with `design/figures/README.md`; the full rules are in `design/figures/rules.md`. The worked figures are under Assets, in the Figures group. In brief:
 
 - **Draw only when it helps**, and write the acceptance criteria first: who it's for, what it shows, how it complements the text. The text around a figure conveys the same information.
-- **Lines carry meaning or don't exist.** Containers separate by fill. The thinnest line is 4px on a 680px canvas, 2px on a phone.
+- **Lines carry meaning or don't exist.** Containers separate by fill; only a document, page or transcript box is outlined, 2px in `figure-structure`. Gridlines are 1.5px in `figure-grid`, the thinnest line on the 960px canvas.
 - **One focal mark:** an inverted `ink` tile with `paper` on it. It works by lightness, so no hue is added. `brand` navy stays out of diagrams and charts.
-- **Machine and human tints** mean what they mean everywhere, and always travel with a square-headed or round-headed glyph, or a word. Places, data and ideas are neutral.
-- **Series differ by label, line style, pattern and end shape**, never by color.
-- **Type:** Anton and Archivo only, with nothing under 13px at a 343px phone width, which is 26px on the 680px canvas. Labels run about 25 characters.
-- **Limits:** one question, 9 named things, 14 labels, one phone screen tall. Past that, split the figure.
+- **Machine and human tints** mean what they mean everywhere, and always travel with the robot or person glyph, or a word. Places, data and ideas are neutral.
+- **Series differ by label, line style, pattern and point shape**, never by color alone.
+- **Type:** Anton and Archivo only, on one 960px canvas, with nothing under 12px at the 630px article width (19px on the canvas). On a phone the reader pinches to read the detail. Lines of text run about 25 characters.
+- **Detail is welcome** when it shows how a thing works: up to four panels, 24 named things, 40 labels and notes, 1400px tall. Past that, split the figure.
 - **Forecasts and scenarios that could pass for fact are stamped** and never look like data: a forecast has a hatched ground and no numbers. General points and scene-setting illustrations carry no stamp.
 - **Illustrations** are flat side views at 16:9 (`--ratio-media`) in the language of `PlaceholderArt`. Their tints are paint, not provenance. No generated imagery unless an editor asks.
 - **Output:** a Day PNG and a `.dark` PNG from one source, with type in the pixels, so no web font is needed. `tools/render_figures.py` checks and exports them. Every figure has alt text, and a person confirms it before publishing. Figures name a source when they state facts, and never say who drew or approved them.
