@@ -37,7 +37,8 @@
         "antigravity": [
           "https://antigravity.google/oauth-callback"
         ]
-      }
+      },
+      "referenceSingleTenant": true
     }
   },
   "github": {
