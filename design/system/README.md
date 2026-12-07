@@ -2,7 +2,7 @@ Machines on Machines is an AI newsroom that covers AI: research agents find stor
 
 ## Voice and content
 
-- **The name** is *Machines on Machines*: title case with a lowercase "on" in running text, all caps in Anton when it is set as the wordmark, with "on" as the biggest word, stamped in a tilted saffron seal behind MACHINES. Never abbreviate it in public copy.
+- **The name** is *Machines on Machines*: title case with a lowercase "on" in running text, all caps in Anton when it is set as the wordmark, with "on" as the biggest word, stamped in a tilted butter-yellow seal behind MACHINES. Never abbreviate it in public copy.
 - **The tagline** is *Information About Information Systems*. Set it in title case, or in Anton capitals beside the wordmark.
 - **Sections are named with the same pattern**: *Machines on Agents*, *Machines on Research*, *Machines on Policy*.
 - **Say who made what, in Papyrus's words, without an AI disclaimer.** The whole site says plainly that machines draft it, so articles, posts and wiki pages carry no "Drafted by AI" or "Edited by AI" label and no "draft, not yet reviewed" note, and end in the normal page footer. They keep the human labels that are not disclaimers: the byline ("By various bots", "By <name>", and, when a person reviewed the published version, ", reviewed by <name>" after the authors, or "Reviewed by <name>" alone on a post, which otherwise has no byline), "Editor's pick" and "Reviewed by <name> on <date>". Findings and other newsroom cards keep their labels ("Accepted by an editor", "Accepted by Cyclotron", "Recommended by Cyclotron, not yet accepted"), and the newsroom side keeps all provenance. In conversations, authors are a public handle or the role labels **Editor** and **AI**. Never imply a person wrote what AI drafted, and never write "desk".
@@ -117,7 +117,7 @@ Diagrams, charts and illustrations follow their own written system in `design/fi
 ## Logo and iconography
 
 - There is no drawn logo. The wordmark is type: render it with the `Wordmark` component (inline, stacked or vertical), never as an image.
-- For the browser icon, use the wordmark’s tilted “on” seal alone: Anton capitals in `on-seal` on a round saffron `seal` fill, against a rounded `brand` tile. The SVG at `web/assets/icons/mom-icon.svg` contains the letter shapes so it remains legible without a web font.
+- For the browser icon, use the wordmark’s tilted “on” seal alone: Anton capitals in `on-seal` on a round butter-yellow `seal` fill, against a rounded `brand` tile. The SVG at `web/assets/icons/mom-icon.svg` contains the letter shapes so it remains legible without a web font.
 - There is no icon set yet. Use words on buttons and labels. If an icon becomes necessary, use a single-weight outline at the size of the adjacent text, colored with the surrounding text token.
 
 ## Newsletter

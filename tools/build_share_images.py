@@ -1,4 +1,4 @@
-"""Draw the default share picture of each language: the wordmark in white capitals with the middle word in the saffron seal, on navy, 1200x630.
+"""Draw the default share picture of each language: the wordmark in white capitals with the middle word in the butter-yellow seal, on navy, 1200x630.
 
 The picture is made from the same words and the same stylesheet as the site's wordmark (`web/strings/<tag>.json` `brand.lead` and `brand.on`,
 `design/system/tokens.css` and `components/bundle.css`), so a language's lockup cannot drift from the site's. Headless Chrome draws it; the result is
