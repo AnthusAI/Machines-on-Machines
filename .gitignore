@@ -17,6 +17,7 @@ next-env.d.ts
 .amplify/
 # >>> papyrus-app sync (generated route shims)
 /app/%5F_preview/\[\[...path\]\]/route.ts
+/app/.well-known/oauth-authorization-server/route.ts
 /app/.well-known/papyrus-cli.json/route.ts
 /app/.well-known/papyrus-site.json/route.ts
 /app/\[year\]/\[month\]/\[day\]/\[articleSlug\]/page.tsx
@@ -33,6 +34,11 @@ next-env.d.ts
 /app/api/cyclotron/priming-proof/route.ts
 /app/api/local-preview/derive/route.ts
 /app/api/local-preview/media/route.ts
+/app/api/mcp/oauth/authorize/route.ts
+/app/api/mcp/oauth/resource/route.ts
+/app/api/mcp/oauth/revoke/route.ts
+/app/api/mcp/oauth/token/route.ts
+/app/api/mcp/route.ts
 /app/api/media/\[...path\]/route.ts
 /app/api/newsletter/confirm/route.ts
 /app/api/newsletter/preferences/route.ts
@@ -73,8 +79,10 @@ next-env.d.ts
 /app/cli/enroll/route.ts
 /app/cyclotron/page.tsx
 /app/layout.tsx
+/app/mcp/authorize/route.ts
 /app/newsroom/\[section\]/\[...selection\]/page.tsx
 /app/newsroom/\[section\]/page.tsx
+/app/newsroom/announcements/\[delivery\]/page.tsx
 /app/newsroom/articles/\[id\]/page.tsx
 /app/newsroom/articles/page.tsx
 /app/newsroom/forum/\[threadId\]/page.tsx
