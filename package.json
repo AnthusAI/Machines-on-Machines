@@ -9,7 +9,7 @@
     "test": "python3 -m unittest discover -s tests"
   },
   "dependencies": {
-    "@anthusai/papyrus": "5.174.5",
+    "@anthusai/papyrus": "5.174.6",
     "@aws-amplify/backend": "^1.22.0",
     "@aws-amplify/backend-cli": "^1.8.2",
     "@aws-amplify/seed": "^1.1.2",
