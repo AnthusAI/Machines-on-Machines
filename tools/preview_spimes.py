@@ -54,14 +54,15 @@ class PublishedFixtureSource(DirectoryContentSource):
         for row in records.values():
             row["lineageId"] = row["slug"]
             row["publishedAt"] = PUBLISHED
-            row["versionNumber"] = 4
+            row["versionNumber"] = 7
         return records
 
     def load_spime(self, summary):
         protected = summary.type == "post"
         events = [
             {"kind": "correction", "occurredAt": CORRECTION, "operationId": "budget-correction", "visibility": "public",
-             "publishedVersionId": "v4", "previousPublishedVersionId": "v1", "affectedVersionIds": ["v1"], "affectedVersionNumbers": [1],
+             "publishedVersionId": "draft-13", "previousPublishedVersionId": "draft-12", "affectedVersionIds": ["draft-12"],
+             "affectedPublishedVersionNumbers": [6], "previousSnapshotId": "approved-budget-before", "publishedSnapshotId": "approved-budget-after",
              "provenance": {"actorKind": "agent", "executionMode": "autonomous", "agentVendor": "Example newsroom",
                             "agentProduct": "Copy editor", "modelName": "Correction reviewer", "modelVersionStatus": "unavailable"},
              "publicReason": "The earlier story misplaced a decimal point in the amount approved by the council.",
@@ -70,15 +71,19 @@ class PublishedFixtureSource(DirectoryContentSource):
         ]
         if protected:
             events.append({"kind": "suppression", "occurredAt": "2026-12-08T15:00:00.000Z", "operationId": "hold",
-                           "visibility": "private", "suppressedVersionIds": ["v1"], "suppressedAssetIds": ["Earlier"]})
+                           "visibility": "private", "suppressedVersionIds": ["draft-12"], "suppressedAssetIds": ["Earlier"]})
 
-        def load_version(version_id):
-            current = version_id == "v4"
-            amount, image = ("$150,000", "corrected") if current else ("$1.5 million", "earlier")
-            row = {"versionNumber": 4 if current else 1, "title": summary.title, "bodyMarkus": story_body(amount, image)}
+        snapshots = {
+            ("draft-12", "approved-budget-before"): (6, "$1.5 million", "earlier"),
+            ("draft-13", "approved-budget-after"): (7, "$150,000", "corrected"),
+        }
+
+        def load_snapshot(version_id, snapshot_id):
+            version, amount, image = snapshots[version_id, snapshot_id]
+            row = {"versionNumber": version, "title": summary.title, "bodyMarkus": story_body(amount, image)}
             media = {f"assets/{image}.webp": budget_picture(amount, image.capitalize())}
             return published_spime_version(row, media=media)
-        return build_public_spime(summary, events, rollout_at=ROLLOUT, load_version=load_version)
+        return build_public_spime(summary, events, rollout_at=ROLLOUT, load_snapshot=load_snapshot)
 
     def site_index(self):
         from dataclasses import replace

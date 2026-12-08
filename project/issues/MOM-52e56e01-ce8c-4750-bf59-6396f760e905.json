@@ -34,10 +34,22 @@
         "model": "gpt-6",
         "name": "spimes"
       }
+    },
+    {
+      "id": "1c3e079d-36d7-4d72-9949-64bcbb2f48de",
+      "author": "ryan",
+      "text": "The controlled reader article now renders the sixth and seventh published versions from immutable snapshots whose editorial records were drafts 12 and 13. The withheld post keeps Version 6 and its dated correction link. Both LAN previews passed an HTTP page check and expose no private draft number.",
+      "created_at": "2026-12-08T19:20:59.410703Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
     }
   ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-08T19:16:40.943504Z",
+  "updated_at": "2026-12-08T19:20:59.411302Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

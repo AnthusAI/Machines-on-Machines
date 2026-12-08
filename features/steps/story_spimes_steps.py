@@ -37,6 +37,9 @@ def diff(context):
     for page in context.spime_pages:
         assert page.xpath('//details[@open]//details[@id="spime-budget-correction" and not(@open)]')
     page = context.spime_pages[0]
+    detail = page.xpath('//details[@id="spime-budget-correction"]')[0].text_content()
+    assert "Before · Version 6" in detail and "After · Version 7" in detail
+    assert "Version 12" not in detail and "Version 13" not in detail
     assert page.xpath('//section[@class="spime-before"]//strong[text()="$1.5 million"]')
     assert page.xpath('//section[@class="spime-after"]//strong[text()="$150,000"]')
     assert len(page.xpath('//div[@class="spime-comparison"]//img[starts-with(@src,"data:image/webp;base64,")]')) == 2
@@ -50,7 +53,7 @@ def post(context):
 @then("the correction still has its dated link and the former amount and picture are withheld")
 def withdrawn(context):
     assert 'href="#spime-budget-correction"' in context.spime_post
-    for text in ("Historical material withheld.", "December 8, 2026"):
+    for text in ("Historical material withheld.", "December 8, 2026", "Version 6"):
         assert text in context.spime_post
     for text in ("$1.5 million", "data:image/webp", "Earlier budget notice"):
         assert text not in context.spime_post
