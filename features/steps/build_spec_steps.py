@@ -46,4 +46,4 @@ def step_site_environment(context, path, first, second, value):
 def step_schedule_names_brand(context, brand):
     site = json.loads((REPOSITORY_ROOT / "infra" / "site.json").read_text())
     assert site["brand"] == brand
-    assert f"papyrus agents schedules --site {brand}" in (REPOSITORY_ROOT / "amplify.yml").read_text()
+    assert f"papyrus procedures sync-schedules --brand {brand}" in (REPOSITORY_ROOT / "amplify.yml").read_text()
