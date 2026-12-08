@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "b5f383b3-8401-4164-8239-42173dd2e892",
+  "issue_id": "MOM-cb88e60a-10f1-428d-8c88-1d16c58b354d",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-08T17:38:39.848Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Deploy and verify the additive story activity schema",
+    "description": "Pin and verify the approved stable Papyrus schema release. Release one carries schema only; public hooks remain local.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
+    "labels": []
+  }
+}

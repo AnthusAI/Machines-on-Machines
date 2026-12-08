@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "0ddaa6e9-7833-4c03-bf8a-897a612ca5c2",
+  "issue_id": "MOM-52e56e01-ce8c-4750-bf59-6396f760e905",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-08T17:38:39.836Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Review the public spime on local article and post pages",
+    "description": "Enable Papyrus story_spime and story_updated_date hooks locally on both public story types. Verify fixture and read-only production preview before Ryan approves the feature release.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
+    "labels": []
+  }
+}
