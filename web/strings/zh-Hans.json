@@ -143,6 +143,7 @@
   "chrome.conversation.other": "{n} 个对话",
   "chrome.board.one": "{n} 个板块",
   "chrome.board.other": "{n} 个板块",
+  "spime.editor": "编辑者：{actor}",
   "spime.heading": "报道修订记录",
   "spime.first_publication": "首次发表",
   "spime.revision_published": "修订版已发表",

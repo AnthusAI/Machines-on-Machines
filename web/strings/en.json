@@ -163,6 +163,7 @@
   "chrome.conversation.other": "{n} conversations",
   "chrome.board.one": "{n} board",
   "chrome.board.other": "{n} boards",
+  "spime.editor": "Edited by {actor}",
   "spime.heading": "Story history",
   "spime.first_publication": "First published",
   "spime.revision_published": "Revision published",
