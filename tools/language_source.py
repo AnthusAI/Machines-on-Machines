@@ -63,7 +63,7 @@ class LanguageDirectorySource(DirectoryContentSource):
 
 
 def project_language_site(content: Path, static: Path, knowledge: Path, out: Path, languages: dict) -> None:
-    """Project the directory as a multilingual site into `out`, as `papyrus system pages project --all --from-dir` does for a one-language site."""
+    """Project the directory as a multilingual site into `out`, as `papyrus --auth iam system pages project --all --from-dir` does for a one-language site."""
     environment = {**os.environ, SITE_STATIC_DIRECTORY_ENV: str(static)}
     renditions = None
     settings = settings_from_static_directory(static)

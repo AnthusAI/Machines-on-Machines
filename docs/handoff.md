@@ -49,7 +49,7 @@ Setup (see the Papyrus repository's `docs/home-page.md`):
 2. **Theme.** Ship `design/system/tokens.css` and `components/bundle.css` as site stylesheets, and port the components to `web/hooks.py` with the same markup and `mom-` classes: `masthead`/`nav.brandHtml` for the wordmark, `card` for story, reference and thread cards (including `PlaceholderArt`'s seeded choice), `page_body`/`main` for the sticker and spine, `block` or `::band` for loop bands, `item_decorator` for provenance chips.
 3. **Pages.** Home (B1), section index, article, wiki term, the wire (all accepted references), Conversations, Proposals.
 4. **Fixtures and preview.** Sample content and `_data/home-page/*.json` under `tests/fixtures/` so every component renders locally:
-   `papyrus system pages project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/out`
+   `papyrus --auth iam system pages project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/out`
 5. **Tests.** Gherkin scenarios in `features/` for the home page slots, placeholder art, the attribution wording and both themes.
 
 ## Data migration from p.apyr.us
