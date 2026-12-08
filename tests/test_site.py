@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import re
 import shutil
@@ -220,8 +221,8 @@ class RepositoryContractTest(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (Path(sys.executable).parent / "papyrus").exists() or shutil.which("papyrus"),
-    "the papyrus command from papyrus-newsroom is not installed",
+    importlib.util.find_spec("papyrus") is not None,
+    "the papyrus-newsroom package is not installed",
 )
 class ProjectedSiteTest(unittest.TestCase):
     @classmethod

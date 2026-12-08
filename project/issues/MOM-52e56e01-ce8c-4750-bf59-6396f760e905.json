@@ -10,9 +10,34 @@
   "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e44a2d39-9a8b-4ca6-9be7-7c5f3fcafeb7",
+      "author": "ryan",
+      "text": "Testing the local reader with the real site checkout and an empty provenance environment exposed deterministic CI and fixture commands that still use the AI-facing CLI. Updating their local feature integration so projection and deployment utilities can run without claiming a person or inventing a model. The 5.176.0 schema release uses the established production commands and passed these same site tests.",
+      "created_at": "2026-12-08T19:10:12.936656Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "1c1d5ca4-f3c8-44eb-9240-cb14ab5d8527",
+      "author": "ryan",
+      "text": "The site now runs deterministic fixture projection and design-system synchronization through the engine build runner. Regenerated amplify.yml using a locally packaged feature engine. An isolated CI environment with no AI declaration or AWS credentials passed all 361 site unit tests and 607 scenarios. The feature remains local and will pin matching public packages only at its own release.",
+      "created_at": "2026-12-08T19:16:40.943012Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    }
+  ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-08T17:41:14.790847Z",
+  "updated_at": "2026-12-08T19:16:40.943504Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

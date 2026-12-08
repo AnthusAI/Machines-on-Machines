@@ -12,10 +12,10 @@ backend:
         - uv venv --python 3.12 .venv
         - uv pip install --python .venv "papyrus-newsroom[markus]==5.176.0"
         - export PATH="$PWD/.venv/bin:$PATH"
-        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam papyrus procedures seed-required
-        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam papyrus procedures apply-definitions
-        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam papyrus procedures sync-schedules --brand machines-on-machines
-        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam papyrus procedures write-listeners
+        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam python -m papyrus.site_build seed-required
+        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam python -m papyrus.site_build apply-definitions
+        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam python -m papyrus.site_build sync-schedules --brand machines-on-machines
+        - PAPYRUS_ROOT="$PWD" PAPYRUS_GRAPHQL_AUTH=iam python -m papyrus.site_build write-listeners
         - npx papyrus-app alexa-sync || echo "alexa-sync did not complete; the site deploy continues"
 frontend:
   phases:
