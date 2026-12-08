@@ -38,7 +38,8 @@
           "https://antigravity.google/oauth-callback"
         ]
       },
-      "referenceSingleTenant": true
+      "referenceSingleTenant": true,
+      "renewableStaff": true
     }
   },
   "github": {
