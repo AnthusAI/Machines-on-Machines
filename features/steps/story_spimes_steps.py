@@ -50,9 +50,9 @@ def post(context):
     context.spime_post = (context.spime_site / "posts/the-budget-notice/index.html").read_text()
 
 
-@then("the correction still has its dated link and the former amount and picture are withheld")
+@then("the dated correction remains visible and the former amount and picture are withheld")
 def withdrawn(context):
-    assert 'href="#spime-budget-correction"' in context.spime_post
+    assert 'href="#spime-budget-correction"' not in context.spime_post
     for text in ("Historical material withheld.", "December 8, 2026", "Version 6"):
         assert text in context.spime_post
     for text in ("$1.5 million", "data:image/webp", "Earlier budget notice"):

@@ -151,6 +151,9 @@
   "spime.correction": "更正",
   "spime.public_metadata_changed": "报道信息已更新",
   "spime.withdrawal": "撤回",
+  "spime.byline": "署名",
+  "spime.section": "栏目",
+  "spime.tags": "标签",
   "spime.before": "更改前",
   "spime.after": "更改后",
   "spime.version": "第 {number} 版",
@@ -166,7 +169,6 @@
   "spime.modelUnavailable": "模型版本未公开",
   "spime.evidence": "公开证据",
   "spime.approval": "由{name}批准",
-  "spime.permalink": "此项更改的链接",
   "spime.versionAffected": "涉及版本：{versions}",
   "spime.unavailableVersion": "历史版本暂不可用。"
 }

@@ -8,4 +8,4 @@ Feature: A story on Machines on Machines explains its published corrections
   Scenario: A corrected post protects withdrawn material
     Given a local Machines on Machines edition with a corrected article and a corrected post
     When a reader opens the post whose source material was suppressed
-    Then the correction still has its dated link and the former amount and picture are withheld
+    Then the dated correction remains visible and the former amount and picture are withheld

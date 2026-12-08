@@ -171,6 +171,9 @@
   "spime.correction": "Correction",
   "spime.public_metadata_changed": "Story details updated",
   "spime.withdrawal": "Withdrawal",
+  "spime.byline": "Byline",
+  "spime.section": "Section",
+  "spime.tags": "Tags",
   "spime.before": "Before",
   "spime.after": "After",
   "spime.version": "Version {number}",
@@ -186,7 +189,6 @@
   "spime.modelUnavailable": "Model version unavailable",
   "spime.evidence": "Public evidence",
   "spime.approval": "Approved by {name}",
-  "spime.permalink": "Link to this change",
   "spime.versionAffected": "Affected: {versions}",
   "spime.unavailableVersion": "Historical version unavailable."
 }

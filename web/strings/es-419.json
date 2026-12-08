@@ -151,6 +151,9 @@
   "spime.correction": "Corrección",
   "spime.public_metadata_changed": "Datos de la noticia actualizados",
   "spime.withdrawal": "Retiro",
+  "spime.byline": "Firma",
+  "spime.section": "Sección",
+  "spime.tags": "Etiquetas",
   "spime.before": "Antes",
   "spime.after": "Después",
   "spime.version": "Versión {number}",
@@ -166,7 +169,6 @@
   "spime.modelUnavailable": "Versión del modelo no disponible",
   "spime.evidence": "Evidencia pública",
   "spime.approval": "Aprobado por {name}",
-  "spime.permalink": "Enlace a este cambio",
   "spime.versionAffected": "Versión afectada: {versions}",
   "spime.unavailableVersion": "La versión anterior no está disponible."
 }
