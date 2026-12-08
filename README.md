@@ -37,7 +37,7 @@ python3 tools/preview_spimes.py /tmp/mom-spimes
 python3 -m http.server --bind 0.0.0.0 --directory /tmp/mom-spimes 5493
 ```
 
-Open `/articles/reading-the-calibration-chart/` on that server. The town project article links to it too. The calibration chart story uses records from local editorial actions and includes the final published picture. The older town project article and budget notice illustrate a rollout baseline and a suppressed correction.
+Open `/articles/reading-the-calibration-chart/` on that server. The town project article links to it too. The calibration chart story shows six publications from December 1 through December 7, including the uploaded picture and its replacement. A private draft saved December 8 leaves the displayed update at December 7. The older town project article and budget notice illustrate a rollout baseline and a suppressed correction.
 
 To recapture the calibration story, run the following from the matching Papyrus engine checkout. Copy the records and media back to this site’s test fixtures.
 

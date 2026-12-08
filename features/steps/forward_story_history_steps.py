@@ -1,5 +1,6 @@
 import base64
 import json
+from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -34,8 +35,17 @@ def chronology(context):
     for summary, number in zip(summaries[:-1], (6, 5, 4, 3, 2)):
         assert f"Version {number}" in summary.text_content()
     assert not timeline.xpath('./ol/li/details[@open]')
-    header = context.forward_page.xpath('//header[contains(@class,"mom-article-header")]//time/@datetime')
-    assert header == [times[-1][:10], times[0]], header
+    header = context.forward_page.xpath('//header[contains(@class,"mom-article-header")]//time')
+    assert [node.get("datetime") for node in header] == [times[-1][:10], times[0]]
+    assert [node.text_content() for node in header] == ["December 1, 2026", "December 7, 2026"]
+    visible_dates = [date.fromisoformat(instant[:10]) for instant in times]
+    assert len(set(visible_dates)) == len(times)
+    for node, day in zip(summaries, visible_dates):
+        assert node.xpath('string(.//time)') == f"{day:%B} {day.day}, {day.year}"
+    private = context.forward["checkpoints"][-1]
+    assert private["step"] == "Unpublished working draft" and private["at"][:10] == "2026-12-08"
+    assert private["readerUpdatedAt"] == times[0]
+    assert "December 8, 2026" not in timeline.text_content()
 
 
 @then("the reader can see the published byline change")
