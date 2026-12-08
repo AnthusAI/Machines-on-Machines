@@ -1,0 +1,20 @@
+{
+  "id": "MOM-52e56e01-ce8c-4750-bf59-6396f760e905",
+  "title": "Review the public spime on local article and post pages",
+  "description": "Enable Papyrus story_spime and story_updated_date hooks locally on both public story types. Verify fixture and read-only production preview before Ryan approves the feature release.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-08T17:38:39.836371Z",
+  "updated_at": "2026-12-08T17:41:14.790847Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
