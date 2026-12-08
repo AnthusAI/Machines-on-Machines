@@ -3,7 +3,7 @@
   "title": "Deploy and verify the additive story activity schema",
   "description": "Pin and verify the approved stable Papyrus schema release. Release one carries schema only; public hooks remain local.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -22,11 +22,18 @@
         "model": "gpt-6",
         "name": "spimes"
       }
+    },
+    {
+      "id": "0ebc3361-9171-4804-b49a-4d2c439ef404",
+      "author": "ryan",
+      "text": "Papyrus 5.176.0 is deployed on Machines on Machines. Schema PR https://github.com/AnthusAI/Papyrus/pull/2233 and engine release https://github.com/AnthusAI/Papyrus/pull/2236. Site pin https://github.com/AnthusAI/Machines-on-Machines/pull/444 and release https://github.com/AnthusAI/Machines-on-Machines/pull/446. Site main 2f41abfa2a902ad29ddb44e5517a5b1385174656, Amplify job 205 succeeded. https://github.com/AnthusAI/Machines-on-Machines/actions/runs/48138320379. Live private table ACTIVE with storyKey HASH and eventKey RANGE, zero secondary indexes. The old signed-in client read and wrote the previous shape. Staff read two same-time synthetic events in two ordered pages. Guest published-story read succeeded and private history was denied. Verified cleanup of all three private controls. All eight optional model fields were verified, the rollout setting is unset, and the original article still matches its pre-release digest. Reader and writer changes are local for review.",
+      "created_at": "2026-12-08T19:39:16.114145Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-08T17:38:39.848547Z",
-  "updated_at": "2026-12-08T18:55:52.043035Z",
-  "closed_at": null,
+  "updated_at": "2026-12-08T19:39:16.122507Z",
+  "closed_at": "2026-12-08T19:39:16.122480Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
