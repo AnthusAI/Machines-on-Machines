@@ -86,7 +86,7 @@ def project_fixture_site(output_directory: Path, home_page_data_directory: Path 
             command = [sys.executable, str(Path(__file__).with_name("language_source.py")), content, str(fixture_static_directory), str(KNOWLEDGE_DIRECTORY),
                        str(output_directory), json.dumps(languages)]
         else:
-            command = [papyrus_executable(), "--auth", "iam", "system", "pages", "project", "--all", "--from-dir", content, "--static-dir", str(fixture_static_directory),
+            command = [papyrus_executable(), "ops", "content", "project", "--all", "--from-dir", content, "--static-dir", str(fixture_static_directory),
                        "--knowledge-dir", str(KNOWLEDGE_DIRECTORY), "--out", str(output_directory)]
         return subprocess.run(command, capture_output=True, text=True)
 

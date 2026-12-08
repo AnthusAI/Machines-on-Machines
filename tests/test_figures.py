@@ -233,7 +233,7 @@ class FigureThroughPapyrus(unittest.TestCase):
             projection["images"] = {}
             projection_path.write_text(json.dumps(projection))
             result = subprocess.run(
-                [papyrus_executable(), "--auth", "iam", "system", "pages", "project", "--all", "--from-dir", str(content_directory), "--static-dir", str(static_directory),
+                [papyrus_executable(), "ops", "content", "project", "--all", "--from-dir", str(content_directory), "--static-dir", str(static_directory),
                  "--knowledge-dir", str(REPOSITORY_ROOT / "tests" / "fixtures" / "knowledge"), "--out", str(output_directory)],
                 capture_output=True, text=True,
             )
