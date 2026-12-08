@@ -143,6 +143,7 @@
   "chrome.conversation.other": "{n} conversaciones",
   "chrome.board.one": "{n} tablero",
   "chrome.board.other": "{n} tableros",
+  "spime.publisher": "Publicación de {actor}",
   "spime.editor": "Edición de {actor}",
   "spime.heading": "Historial de la noticia",
   "spime.first_publication": "Primera publicación",
