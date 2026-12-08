@@ -46,10 +46,22 @@
         "model": "gpt-6",
         "name": "spimes"
       }
+    },
+    {
+      "id": "c49c1a74-7b11-41e5-887e-28e0c8ec723e",
+      "author": "ryan",
+      "text": "Read-only production preview with the feature engine and local site hooks projected 2,685 pages with zero errors. /articles/explainable-journalism/ returns HTTP 200. The local Markdown body matches the public article; the static publisher adds its version-6 stamp on production. Verified the public cover source matches the checksum on its version-owned MediaAsset. No protected story content was changed.",
+      "created_at": "2026-12-08T19:25:30.896248Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
     }
   ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-08T19:20:59.411302Z",
+  "updated_at": "2026-12-08T19:25:30.896736Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
