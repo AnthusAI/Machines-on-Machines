@@ -154,6 +154,7 @@
   "spime.byline": "Firma",
   "spime.section": "Sección",
   "spime.tags": "Etiquetas",
+  "spime.comparisonUnavailable": "Los detalles de antes y después no están disponibles.",
   "spime.relatedLink": "Enlace relacionado",
   "spime.present": "Presente",
   "spime.absent": "Ausente",
