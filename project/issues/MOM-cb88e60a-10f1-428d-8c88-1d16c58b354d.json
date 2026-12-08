@@ -1,0 +1,33 @@
+{
+  "id": "MOM-cb88e60a-10f1-428d-8c88-1d16c58b354d",
+  "title": "Deploy and verify the additive story activity schema",
+  "description": "Pin and verify the approved stable Papyrus schema release. Release one carries schema only; public hooks remain local.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "893ab245-bb22-4f65-9e66-916602f20e49",
+      "author": "ryan",
+      "text": "Branch chore/MOM-cb88e6-spime-schema pins Papyrus 5.176.0 from https://github.com/AnthusAI/Papyrus/pull/2236. Both lockfiles match the public npm digest. The released Python wheel executed the keyed query. The local reader branch is separate.",
+      "created_at": "2026-12-08T18:55:52.041918Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    }
+  ],
+  "created_at": "2026-12-08T17:38:39.848547Z",
+  "updated_at": "2026-12-08T18:55:52.043035Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
