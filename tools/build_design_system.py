@@ -1,4 +1,4 @@
-"""Build the folder Papyrus stores as this site's design system (`papyrus design-system push`) from the sources in this repository.
+"""Build the folder Papyrus stores as this site's design system (`papyrus figures publish-design-system`) from the sources in this repository.
 
 Papyrus reads a design system as one folder (Papyrus docs/figures.md, "The design system as backend data"): `mapping.json` at its root, the tokens
 file and the fonts it names (paths relative to that root), the worked examples as `examples/NAME/figure.svg` + `figure.json`, and `settings.json`

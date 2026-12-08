@@ -61,7 +61,7 @@ class DeployPushesIt(unittest.TestCase):
         self.assertIn("needs: deploy", job)
         self.assertIn("role/machines-on-machines-github-ci", job)
         self.assertIn("python3 tools/build_design_system.py --out", job)
-        self.assertRegex(job, re.compile(r"papyrus design-system push \S+ --reason .+ --author-label "))
+        self.assertRegex(job, re.compile(r"papyrus figures publish-design-system \S+ --reason .+ --author-label "))
         self.assertIn("PAPYRUS_GRAPHQL_AUTH: iam", job)
         self.assertIn("PAPYRUS_TENANT_ID: machines-on-machines", job)
         self.assertNotIn("--dry-run", job)
