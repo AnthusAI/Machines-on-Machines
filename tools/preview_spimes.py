@@ -61,7 +61,7 @@ class PublishedFixtureSource(DirectoryContentSource):
         protected = summary.type == "post"
         events = [
             {"kind": "correction", "occurredAt": CORRECTION, "operationId": "budget-correction", "visibility": "public",
-             "publishedVersionId": "v4", "previousPublishedVersionId": "v1", "affectedVersionIds": ["v1"],
+             "publishedVersionId": "v4", "previousPublishedVersionId": "v1", "affectedVersionIds": ["v1"], "affectedVersionNumbers": [1],
              "provenance": {"actorKind": "agent", "executionMode": "autonomous", "agentVendor": "Example newsroom",
                             "agentProduct": "Copy editor", "modelName": "Correction reviewer", "modelVersionStatus": "unavailable"},
              "publicReason": "The earlier story misplaced a decimal point in the amount approved by the council.",
