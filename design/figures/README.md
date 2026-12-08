@@ -65,10 +65,10 @@ The pieces stay apart so another Papyrus publication could later keep `rules.md`
 
 Papyrus keeps the site's design system as backend data (Papyrus `docs/figures.md`, "The design system as backend data"). `papyrus figures render` draws with it when it is given no `--design-system` folder, and the newsroom reads the site settings from it. This folder is where it is edited; each release publishes it.
 
-- [`settings.json`](settings.json) holds the site settings. `publishRequiresRating: true` means a Story needs an editor's star rating (`papyrus stories set-stars`) before it publishes or republishes (Papyrus `docs/story-procedure.md`, "The Rated step"). The other settings (`requireDarkFigures`, `illustrationRequiredTypes`, `illustrationRequireApprovalCredit`) are unset, so Papyrus's defaults apply.
+- [`settings.json`](settings.json) holds the site settings. `publishRequiresRating: true` means a Story needs an editor's star rating (`papyrus stories set-rating`) before it publishes or republishes (Papyrus `docs/story-procedure.md`, "The Rated step"). The other settings (`requireDarkFigures`, `illustrationRequiredTypes`, `illustrationRequireApprovalCredit`) are unset, so Papyrus's defaults apply.
 - `python3 tools/build_design_system.py --out DIR` copies the pieces into the one folder Papyrus reads: `mapping.json`, the tokens from `design/system/tokens.json`, the fonts, `settings.json`, and each gallery figure's `figure.svg` and `figure.json` as `examples/NAME/`.
 - After a release deploys, the `design-system` job in `.github/workflows/deploy.yml` builds that folder and runs `papyrus figures publish-design-system` with the site's GitHub CI role. An unchanged folder makes no new version.
-- To preview what a release would store, sign in to the site and run `papyrus figures publish-design-system DIR --reason "preview" --dry-run`, which writes nothing. `papyrus design-system show` prints what the site stores.
+- To preview what a release would store, sign in to the site and run `papyrus figures publish-design-system DIR --reason "preview" --dry-run`, which writes nothing. `papyrus figures show-design-system` prints what the site stores.
 
 Changing `mapping.json`, the tokens, a font, a gallery figure or `settings.json` changes the stored design system at the next release.
 
