@@ -728,7 +728,7 @@ def step_strings_complete(context):
     english = strings_of("en")
     for tag in ("en", "es-419", "zh-Hans"):
         found = strings_of(tag)
-        # The ten sections' names and descriptions in another language are label rows (papyrus sections labels), not strings; the wiki and type pages' words stay here.
+        # The ten sections' names and descriptions in another language are label rows (papyrus knowledge sections translate-labels), not strings; the wiki and type pages' words stay here.
         held = {key for key in english if re.fullmatch(r"section\.(?!wiki|type:)[a-z-]+\.(label|description)", key)} if tag != "en" else set()
         assert set(found) | held == set(english) and not set(found) & held and all(isinstance(value, str) and value for value in found.values()), tag
         assert len(languages.month_names(found)) == 12, tag
