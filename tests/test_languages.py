@@ -21,7 +21,7 @@ class StringsTests(unittest.TestCase):
         self.assertEqual(sorted(STRINGS), ["en", "es-419", "zh-Hans"])
         for tag, strings in STRINGS.items():
             self.assertTrue(all(isinstance(key, str) and isinstance(value, str) and value for key, value in strings.items()), tag)
-            # A section's name and description in another language are EntityLabel rows (papyrus sections labels), merged in at build time; only the primary
+            # A section's name and description in another language are EntityLabel rows (papyrus knowledge sections translate-labels), merged in at build time; only the primary
             # language's strings name the sections, and the pages that are not sections (type:article, type:post, wiki) keep their words here.
             kept = {key for key in STRINGS["en"] if not re.fullmatch(r"section\.[a-z-]+\.(label|description)", key)}
             self.assertLessEqual(kept, set(strings), tag)

@@ -10,10 +10,10 @@ Feature: The Amplify build runs the same steps as every Papyrus site
 
   Scenario: The build registers procedures, applies agents and reconciles schedules, in that order, after the backend deploys
     Then "amplify.yml" runs these commands in order
-      | command                                              |
-      | npx papyrus-infra backend-deploy                     |
-      | papyrus procedures seed-required                     |
-      | papyrus procedures apply-definitions                 |
+      | command                                                        |
+      | npx papyrus-infra backend-deploy                               |
+      | papyrus procedures seed-required                               |
+      | papyrus procedures apply-definitions                           |
       | papyrus procedures sync-schedules --brand machines-on-machines |
 
   Scenario: The build names the site that the steps act on
