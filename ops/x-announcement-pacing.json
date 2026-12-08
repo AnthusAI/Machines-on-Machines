@@ -1,0 +1,14 @@
+{
+  "spacing": {
+    "x#2121333232503341056": {
+      "minMinutes": 60,
+      "groups": {
+        "longform": {
+          "minutes": 720,
+          "sourceField": "type",
+          "sourceValue": "article"
+        }
+      }
+    }
+  }
+}
