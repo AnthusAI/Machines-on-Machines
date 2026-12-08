@@ -1,4 +1,4 @@
-"""Draw the default share picture of each language: the wordmark in white capitals with the middle word in a cream seal, on navy, 1200x630.
+"""Draw the default share picture of each language: the wordmark in white capitals with the middle word in the butter-yellow seal, on navy, 1200x630.
 
 The picture is made from the same words and the same stylesheet as the site's wordmark (`web/strings/<tag>.json` `brand.lead` and `brand.on`,
 `design/system/tokens.css` and `components/bundle.css`), so a language's lockup cannot drift from the site's. Headless Chrome draws it; the result is
@@ -19,8 +19,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SHARE_DIRECTORY = REPOSITORY_ROOT / "web" / "assets" / "share"
 # language tag: (file name, wordmark size in px); the size fits the lockup across the picture
-# the English picture (mom-share-default.png) is the original and is not redrawn
-PICTURES = {"es-419": ("mom-share-default-es.png", 94), "zh-Hans": ("mom-share-default-zh.png", 170)}
+PICTURES = {"en": ("mom-share-default.png", 105), "es-419": ("mom-share-default-es.png", 94), "zh-Hans": ("mom-share-default-zh.png", 170)}
 
 
 def page_for(tag: str, size: int) -> str:
@@ -36,7 +35,7 @@ def page_for(tag: str, size: int) -> str:
         f"<style>{tokens}\n{components}\n{chinese}"
         "html,body{margin:0;width:1200px;height:630px;background:var(--brand-light, #1f2a44);}"
         "body{display:grid;place-items:center;color:var(--on-brand-light, #f6f7f9)}"
-        f".mom-wordmark{{font-size:{size}px;color:#f6f7f9}}.mom-wordmark-on{{background:#e7e1d4;color:#12161c}}</style></head>"
+        f".mom-wordmark{{font-size:{size}px;color:#f6f7f9}}.mom-wordmark-on{{background:var(--seal);color:var(--on-seal)}}</style></head>"
         f'<body><div class="mom-wordmark mom-wordmark-inline"><span>{lead}</span><span class="mom-wordmark-on{wide}">{middle}</span><span>{lead}</span></div></body></html>'
     )
 

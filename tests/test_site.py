@@ -12,7 +12,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "5.174.1"
+PAPYRUS_VERSION = "5.174.5"
 
 
 def npm_version(pin):
@@ -169,7 +169,7 @@ class RepositoryContractTest(unittest.TestCase):
         self.assertGreater(on_scale, 1.0)
         self.assertIn("--wordmark-seal-tilt:", tokens)
         seal_rule = re.search(r"\.mom-wordmark-on \{([^}]*)\}", components).group(1)
-        for declaration in ("font-size: var(--wordmark-on-scale)", "border-radius: 50%", "transform: rotate(var(--wordmark-seal-tilt))", "z-index: 0"):
+        for declaration in ("font-size: var(--wordmark-on-scale)", "border-radius: 50%", "transform: rotate(var(--wordmark-seal-tilt))", "z-index: 0", "background: var(--seal)", "color: var(--on-seal)"):
             self.assertIn(declaration, seal_rule)
         self.assertRegex(components, r"\.mom-wordmark > span:not\(\.mom-wordmark-on\) \{[^}]*z-index: 1")
         self.assertNotRegex(components, r"\.mom-wordmark-on \{[^}]*font-size: 0\.")
@@ -179,7 +179,7 @@ class RepositoryContractTest(unittest.TestCase):
         colors = re.findall(r"--([\w-]+):\s*#([0-9a-fA-F]{6});", tokens)
         self.assertTrue(colors)
         for name, value in colors:
-            if name == "focus":
+            if name in ("focus", "seal"):
                 continue
             channels = [int(value[index:index + 2], 16) for index in (0, 2, 4)]
             self.assertLessEqual((max(channels) - min(channels)) / 255, 0.35, f"--{name}: #{value} is too colorful")
