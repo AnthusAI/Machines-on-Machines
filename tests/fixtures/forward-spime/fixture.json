@@ -1,0 +1,612 @@
+{
+  "story": {
+    "slug": "reading-the-calibration-chart",
+    "lineageId": "calibration-bench",
+    "versionNumber": 6,
+    "sourceItemId": "calibration-bench-v6",
+    "title": "Reading the calibration chart",
+    "frontMatterYaml": "author: Calibration team\ndek: What five minutes of measurements reveal about a warming sensor.\ntitle: Reading the calibration chart\n",
+    "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.\n\n::image{src=\"assets/reading-the-calibration-chart/probe-reference.png\" alt=\"The probe warms while the reference holds at 21 degrees.\" caption=\"The reference sensor stayed at 21 °C throughout the warm-up.\"}",
+    "publishedAt": "2026-12-08T09:05:00Z",
+    "rolloutAt": "2026-12-08T09:00:00Z",
+    "updatedAt": "2026-12-08T09:30:00.000Z"
+  },
+  "events": [
+    {
+      "before": {},
+      "after": {
+        "role": "body",
+        "type": "image",
+        "storagePath": "media/assets/reading-the-calibration-chart/probe-reference.png",
+        "alt": "probe-reference.png",
+        "sortKey": "001#assets/reading-the-calibration-chart/probe-reference.png",
+        "metadata": "{\"srcPath\":\"assets/reading-the-calibration-chart/probe-reference.png\",\"sha256\":\"57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f\",\"bytes\":16214,\"contentType\":\"image/png\"}",
+        "width": 720,
+        "height": 360
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:33:00.000Z#45c72f4b-4cdd-5d22-a3f5-475e3ff881bf",
+      "lineageId": "calibration-bench",
+      "operationId": "45c72f4b-4cdd-5d22-a3f5-475e3ff881bf",
+      "occurredAt": "2026-12-08T09:33:00.000Z",
+      "kind": "image_changed",
+      "sourceKind": "MediaAsset",
+      "sourceId": "media-calibration-bench-v7-60810352a4",
+      "versionId": "calibration-bench-v7",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:33:00.000Z#42354d7c-f371-5f5c-a624-26c1e858fea8",
+      "lineageId": "calibration-bench",
+      "operationId": "42354d7c-f371-5f5c-a624-26c1e858fea8",
+      "occurredAt": "2026-12-08T09:33:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v7",
+      "versionId": "calibration-bench-v7",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "previousPublishedVersionId": "calibration-bench-v5",
+      "publishedVersionId": "calibration-bench-v6",
+      "verifiedMediaCapture": true,
+      "previousSnapshotId": "a2b819eb39c3c0ab9d440f9b56ad2b0af4f1226a299d5c2e084e044ea76162cb",
+      "publishedSnapshotId": "4d9db8839203346e87ce9b1c63a8973378d2d82635611752353ab78607f21f2e",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:30:00.000Z#2a802731-d881-569c-b40b-8480011f72b3",
+      "lineageId": "calibration-bench",
+      "operationId": "2a802731-d881-569c-b40b-8480011f72b3",
+      "occurredAt": "2026-12-08T09:30:00.000Z",
+      "kind": "revision_published",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench-v6",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "before": {},
+      "after": {
+        "role": "body",
+        "type": "image",
+        "storagePath": "media/assets/reading-the-calibration-chart/probe-reference.png",
+        "alt": "probe-reference.png",
+        "sortKey": "001#assets/reading-the-calibration-chart/probe-reference.png",
+        "metadata": "{\"srcPath\":\"assets/reading-the-calibration-chart/probe-reference.png\",\"sha256\":\"57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f\",\"bytes\":16214,\"contentType\":\"image/png\"}",
+        "width": 720,
+        "height": 360
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:28:00.000Z#e45d0661-d818-56d4-b2be-a1021f5c4350",
+      "lineageId": "calibration-bench",
+      "operationId": "e45d0661-d818-56d4-b2be-a1021f5c4350",
+      "occurredAt": "2026-12-08T09:28:00.000Z",
+      "kind": "image_changed",
+      "sourceKind": "MediaAsset",
+      "sourceId": "media-calibration-bench-v6-60810352a4",
+      "versionId": "calibration-bench-v6",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:28:00.000Z#3490be75-8256-50a7-8d16-8a00b043b49a",
+      "lineageId": "calibration-bench",
+      "operationId": "3490be75-8256-50a7-8d16-8a00b043b49a",
+      "occurredAt": "2026-12-08T09:28:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v6",
+      "versionId": "calibration-bench-v6",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "previousPublishedVersionId": "calibration-bench-v4",
+      "publishedVersionId": "calibration-bench-v5",
+      "verifiedMediaCapture": true,
+      "previousSnapshotId": "5f1575ace1b4329de658c35855aec66d95754ff881d0ae22f7906c81617eec54",
+      "publishedSnapshotId": "a2b819eb39c3c0ab9d440f9b56ad2b0af4f1226a299d5c2e084e044ea76162cb",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:25:00.000Z#53fe0902-3587-548e-9ec4-88cadf7c9345",
+      "lineageId": "calibration-bench",
+      "operationId": "53fe0902-3587-548e-9ec4-88cadf7c9345",
+      "occurredAt": "2026-12-08T09:25:00.000Z",
+      "kind": "revision_published",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench-v5",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "before": {},
+      "after": {
+        "role": "body",
+        "type": "image",
+        "storagePath": "media/assets/reading-the-calibration-chart/probe-reference.png",
+        "alt": "probe-reference.png",
+        "sortKey": "001#assets/reading-the-calibration-chart/probe-reference.png",
+        "metadata": "{\"srcPath\":\"assets/reading-the-calibration-chart/probe-reference.png\",\"sha256\":\"57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f\",\"bytes\":16214,\"contentType\":\"image/png\"}",
+        "width": 720,
+        "height": 360
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:23:00.000Z#914149ba-e264-56e6-a524-440f264f8ba1",
+      "lineageId": "calibration-bench",
+      "operationId": "914149ba-e264-56e6-a524-440f264f8ba1",
+      "occurredAt": "2026-12-08T09:23:00.000Z",
+      "kind": "image_changed",
+      "sourceKind": "MediaAsset",
+      "sourceId": "media-calibration-bench-v5-60810352a4",
+      "versionId": "calibration-bench-v5",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:23:00.000Z#1d113dc4-14aa-5ade-900c-abe1046c0dc1",
+      "lineageId": "calibration-bench",
+      "operationId": "1d113dc4-14aa-5ade-900c-abe1046c0dc1",
+      "occurredAt": "2026-12-08T09:23:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v5",
+      "versionId": "calibration-bench-v5",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "previousPublishedVersionId": "calibration-bench-v3",
+      "publishedVersionId": "calibration-bench-v4",
+      "verifiedMediaCapture": true,
+      "previousSnapshotId": "c8b890914162d3e602b46a206f915425fc8456f96f191f8925d4d95af7141689",
+      "publishedSnapshotId": "5f1575ace1b4329de658c35855aec66d95754ff881d0ae22f7906c81617eec54",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:20:00.000Z#dd014e37-d0c0-5995-8e15-bffc49865949",
+      "lineageId": "calibration-bench",
+      "operationId": "dd014e37-d0c0-5995-8e15-bffc49865949",
+      "occurredAt": "2026-12-08T09:20:00.000Z",
+      "kind": "revision_published",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench-v4",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:18:00.000Z#d551c353-f503-5dcb-b1ea-38b7414c4709",
+      "lineageId": "calibration-bench",
+      "operationId": "d551c353-f503-5dcb-b1ea-38b7414c4709",
+      "occurredAt": "2026-12-08T09:18:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v4",
+      "versionId": "calibration-bench-v4",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "before": {},
+      "after": {
+        "role": "body",
+        "type": "image",
+        "storagePath": "media/assets/reading-the-calibration-chart/probe.png",
+        "alt": "probe.png",
+        "sortKey": "001#assets/reading-the-calibration-chart/probe.png",
+        "metadata": "{\"srcPath\":\"assets/reading-the-calibration-chart/probe.png\",\"sha256\":\"6824bf79ffb05de95f5fe98e5c6551a1f1296e83980f119fd77cdaedaf823440\",\"bytes\":15176,\"contentType\":\"image/png\"}",
+        "width": 720,
+        "height": 360
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:18:00.000Z#04eb3c2c-034b-5c9d-8779-8f8044d7bf20",
+      "lineageId": "calibration-bench",
+      "operationId": "04eb3c2c-034b-5c9d-8779-8f8044d7bf20",
+      "occurredAt": "2026-12-08T09:18:00.000Z",
+      "kind": "image_changed",
+      "sourceKind": "MediaAsset",
+      "sourceId": "media-calibration-bench-v4-5003ecacd8",
+      "versionId": "calibration-bench-v4",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "previousPublishedVersionId": "calibration-bench-v2",
+      "publishedVersionId": "calibration-bench-v3",
+      "previousSnapshotId": "ce967f707e75ba993db851818a0e914ce4fcc145195f3a5dd88ba411f3835fd9",
+      "publishedSnapshotId": "c8b890914162d3e602b46a206f915425fc8456f96f191f8925d4d95af7141689",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:15:00.000Z#29d5d786-3254-5253-bfa8-61682b8e4438",
+      "lineageId": "calibration-bench",
+      "operationId": "29d5d786-3254-5253-bfa8-61682b8e4438",
+      "occurredAt": "2026-12-08T09:15:00.000Z",
+      "kind": "public_metadata_changed",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench-v3",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:13:00.000Z#1351c740-79d2-5260-aa48-a9b3a77f552d",
+      "lineageId": "calibration-bench",
+      "operationId": "1351c740-79d2-5260-aa48-a9b3a77f552d",
+      "occurredAt": "2026-12-08T09:13:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v3",
+      "versionId": "calibration-bench-v3",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "previousPublishedVersionId": "calibration-bench",
+      "publishedVersionId": "calibration-bench-v2",
+      "previousSnapshotId": "02ae66e1fd656724ce5521dedb289197dae18992d40fa9a30662eaf6525adea1",
+      "publishedSnapshotId": "ce967f707e75ba993db851818a0e914ce4fcc145195f3a5dd88ba411f3835fd9",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:10:00.000Z#0ced5455-e3dd-5ce4-8337-b0d717e4ae86",
+      "lineageId": "calibration-bench",
+      "operationId": "0ced5455-e3dd-5ce4-8337-b0d717e4ae86",
+      "occurredAt": "2026-12-08T09:10:00.000Z",
+      "kind": "revision_published",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench-v2",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:08:00.000Z#55520870-24f1-5c4f-8b95-4bdb9dd424ee",
+      "lineageId": "calibration-bench",
+      "operationId": "55520870-24f1-5c4f-8b95-4bdb9dd424ee",
+      "occurredAt": "2026-12-08T09:08:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench-v2",
+      "versionId": "calibration-bench-v2",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "agent",
+        "executionMode": "interactive",
+        "agentVendor": "Local QA",
+        "agentProduct": "Bench notebook",
+        "modelName": "Calibration assistant",
+        "modelVersionStatus": "unavailable",
+        "actorSub": "CALIBRATION-PRIVATE-37",
+        "onBehalfOfSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "before": {
+        "stage": "copywriting"
+      },
+      "after": {
+        "stage": "published"
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:05:00.000Z#f5f1786735f54cc4958f560f74defbd2:stage_changed",
+      "lineageId": "calibration-bench",
+      "operationId": "f5f1786735f54cc4958f560f74defbd2:stage_changed",
+      "occurredAt": "2026-12-08T09:05:00.000Z",
+      "kind": "stage_changed",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench",
+      "versionId": "calibration-bench",
+      "visibility": "private"
+    },
+    {
+      "after": {
+        "step": "publish",
+        "at": "2026-12-08T09:05:00Z",
+        "state": "done",
+        "actorKind": "person",
+        "actorLabel": "Bench team",
+        "evidence": "Story is published",
+        "storyVersion": 1
+      },
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:05:00.000Z#checklist:step-calibration-bench-publish-v2",
+      "lineageId": "calibration-bench",
+      "operationId": "checklist:step-calibration-bench-publish-v2",
+      "occurredAt": "2026-12-08T09:05:00.000Z",
+      "kind": "checklist_changed",
+      "sourceKind": "Item",
+      "sourceId": "step-calibration-bench-publish-v2",
+      "visibility": "private"
+    },
+    {
+      "publishedVersionId": "calibration-bench",
+      "publishedSnapshotId": "02ae66e1fd656724ce5521dedb289197dae18992d40fa9a30662eaf6525adea1",
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:05:00.000Z#2019bca1-0c9c-5845-ba43-439d52b2d62f",
+      "lineageId": "calibration-bench",
+      "operationId": "2019bca1-0c9c-5845-ba43-439d52b2d62f",
+      "occurredAt": "2026-12-08T09:05:00.000Z",
+      "kind": "first_publication",
+      "sourceKind": "PublishedItem",
+      "sourceId": "published-calibration-bench",
+      "versionId": "calibration-bench",
+      "visibility": "public",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    },
+    {
+      "storyKey": "[null,\"calibration-bench\"]",
+      "eventKey": "2026-12-08T09:01:00.000Z#9294c79b-f881-59ba-a724-e1bfd6031813",
+      "lineageId": "calibration-bench",
+      "operationId": "9294c79b-f881-59ba-a724-e1bfd6031813",
+      "occurredAt": "2026-12-08T09:01:00.000Z",
+      "kind": "revision_saved",
+      "sourceKind": "Item",
+      "sourceId": "calibration-bench",
+      "versionId": "calibration-bench",
+      "visibility": "private",
+      "provenance": {
+        "actorKind": "person",
+        "actorSub": "CALIBRATION-PRIVATE-37"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "versionId": "calibration-bench",
+      "snapshotId": "02ae66e1fd656724ce5521dedb289197dae18992d40fa9a30662eaf6525adea1",
+      "number": 1,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.",
+      "byline": "Bench team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {}
+    },
+    {
+      "versionId": "calibration-bench-v2",
+      "snapshotId": "ce967f707e75ba993db851818a0e914ce4fcc145195f3a5dd88ba411f3835fd9",
+      "number": 2,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.",
+      "byline": "Bench team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {}
+    },
+    {
+      "versionId": "calibration-bench-v3",
+      "snapshotId": "c8b890914162d3e602b46a206f915425fc8456f96f191f8925d4d95af7141689",
+      "number": 3,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.",
+      "byline": "Calibration team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {}
+    },
+    {
+      "versionId": "calibration-bench-v4",
+      "snapshotId": "5f1575ace1b4329de658c35855aec66d95754ff881d0ae22f7906c81617eec54",
+      "number": 4,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.\n\n::image{src=\"assets/reading-the-calibration-chart/probe.png\" alt=\"The probe rises from 22 to 26 degrees.\" caption=\"Probe temperature during the five-minute warm-up.\"}",
+      "byline": "Calibration team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {
+        "assets/reading-the-calibration-chart/probe.png": {
+          "file": "retained/6824bf79ffb05de95f5fe98e5c6551a1f1296e83980f119fd77cdaedaf823440.webp",
+          "assetId": "6824bf79ffb05de95f5fe98e5c6551a1f1296e83980f119fd77cdaedaf823440"
+        }
+      }
+    },
+    {
+      "versionId": "calibration-bench-v5",
+      "snapshotId": "a2b819eb39c3c0ab9d440f9b56ad2b0af4f1226a299d5c2e084e044ea76162cb",
+      "number": 5,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.\n\n::image{src=\"assets/reading-the-calibration-chart/probe-reference.png\" alt=\"The probe warms while the reference holds at 21 degrees.\" caption=\"Probe and reference measurements from the same five minutes.\"}",
+      "byline": "Calibration team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {
+        "assets/reading-the-calibration-chart/probe-reference.png": {
+          "file": "retained/57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f.webp",
+          "assetId": "57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f"
+        }
+      }
+    },
+    {
+      "versionId": "calibration-bench-v6",
+      "snapshotId": "4d9db8839203346e87ce9b1c63a8973378d2d82635611752353ab78607f21f2e",
+      "number": 6,
+      "title": "Reading the calibration chart",
+      "bodyMarkus": "An optical sensor on the test bench recorded a slow rise in temperature during warm-up.\n\nAt the one-minute mark the probe read 22 °C. By minute five, it had reached 26 °C.\n\n::image{src=\"assets/reading-the-calibration-chart/probe-reference.png\" alt=\"The probe warms while the reference holds at 21 degrees.\" caption=\"The reference sensor stayed at 21 °C throughout the warm-up.\"}",
+      "byline": "Calibration team",
+      "section": "articles",
+      "tags": [],
+      "cover": "",
+      "coverDark": "",
+      "deck": "What five minutes of measurements reveal about a warming sensor.",
+      "media": {
+        "assets/reading-the-calibration-chart/probe-reference.png": {
+          "file": "retained/57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f.webp",
+          "assetId": "57e4c4fc61e7bcde5de3d09ad76d9c93f94982b5d2c5ff9fab03fc381ea5bd6f"
+        }
+      }
+    }
+  ],
+  "assets": {
+    "assets/reading-the-calibration-chart/probe-reference.png": "assets/reading-the-calibration-chart/probe-reference.png"
+  },
+  "checkpoints": [
+    {
+      "step": "First publication",
+      "at": "2026-12-08T09:05:00Z",
+      "readerUpdatedAt": null,
+      "publicEvents": 1,
+      "staffEvents": 4
+    },
+    {
+      "step": "Text revision published",
+      "at": "2026-12-08T09:10:00Z",
+      "readerUpdatedAt": "2026-12-08T09:10:00.000Z",
+      "publicEvents": 2,
+      "staffEvents": 6
+    },
+    {
+      "step": "Byline revision published",
+      "at": "2026-12-08T09:15:00Z",
+      "readerUpdatedAt": "2026-12-08T09:15:00.000Z",
+      "publicEvents": 3,
+      "staffEvents": 8
+    },
+    {
+      "step": "First figure uploaded privately",
+      "at": "2026-12-08T09:18:00Z",
+      "readerUpdatedAt": "2026-12-08T09:15:00.000Z",
+      "publicEvents": 3,
+      "staffEvents": 10
+    },
+    {
+      "step": "First figure published",
+      "at": "2026-12-08T09:20:00Z",
+      "readerUpdatedAt": "2026-12-08T09:20:00.000Z",
+      "publicEvents": 4,
+      "staffEvents": 11
+    },
+    {
+      "step": "Replacement figure uploaded privately",
+      "at": "2026-12-08T09:23:00Z",
+      "readerUpdatedAt": "2026-12-08T09:20:00.000Z",
+      "publicEvents": 4,
+      "staffEvents": 13
+    },
+    {
+      "step": "Replacement figure published",
+      "at": "2026-12-08T09:25:00Z",
+      "readerUpdatedAt": "2026-12-08T09:25:00.000Z",
+      "publicEvents": 5,
+      "staffEvents": 14
+    },
+    {
+      "step": "Figure caption revision published",
+      "at": "2026-12-08T09:30:00Z",
+      "readerUpdatedAt": "2026-12-08T09:30:00.000Z",
+      "publicEvents": 6,
+      "staffEvents": 17
+    },
+    {
+      "step": "Unpublished working draft",
+      "at": "2026-12-08T09:33:00Z",
+      "readerUpdatedAt": "2026-12-08T09:30:00.000Z",
+      "publicEvents": 6,
+      "staffEvents": 19
+    }
+  ]
+}

@@ -1,10 +1,11 @@
-"""Project a controlled, entirely local correction using this site's real article and post templates.
+"""Project controlled local stories using this site's article and post templates.
 
 Run with the feature engine installed (or PYTHONPATH=/path/to/Papyrus/src):
     python3 tools/preview_spimes.py /tmp/mom-spimes
     python3 -m http.server --directory /tmp/mom-spimes 5493
 
-Read /articles/the-town-project/ and /posts/the-budget-notice/.
+Open /articles/the-town-project/ and follow the link to the calibration chart.
+The captured editorial records live under tests/fixtures/forward-spime and are never copied into the site.
 """
 from __future__ import annotations
 
@@ -19,14 +20,16 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
+from papyrus_content.markus_renderer.images import assert_safe_asset_src
 from papyrus_content.projection.directory_source import DirectoryContentSource
 from papyrus_content.projection.engine import ProjectionContext, project_all
 from papyrus_content.projection.runtime import SITE_STATIC_DIRECTORY_ENV, load_projector
-from papyrus_content.projection.spimes import SpimeMedia, build_public_spime, published_spime_version
+from papyrus_content.projection.spimes import SpimeMedia, SpimeVersion, build_public_spime, published_spime_version
 from papyrus_content.projection.writers import LocalDirectoryWriter
-from papyrus_content.renditions import DirectoryRenditionStore
+from papyrus_content.renditions import DirectoryRenditionStore, make_directory_renditions, media_originals_enabled, settings_from_static_directory
 
 ROOT = Path(__file__).resolve().parents[1]
+FORWARD_FIXTURE = ROOT / "tests/fixtures/forward-spime"
 PUBLISHED = "2026-12-01T11:00:00.000Z"
 ROLLOUT = "2026-12-06T11:00:00.000Z"
 CORRECTION = "2026-12-08T14:30:00.000Z"
@@ -49,15 +52,36 @@ def story_body(amount: str, image: str) -> str:
 
 
 class PublishedFixtureSource(DirectoryContentSource):
+    def __init__(self, content, capture):
+        super().__init__(content)
+        self.capture = capture
+
     def _load(self):
         records = super()._load()
+        story = self.capture["story"]
         for row in records.values():
+            if row["slug"] == story["slug"]:
+                row.update(lineageId=story["lineageId"], publishedAt=story["publishedAt"], versionNumber=story["versionNumber"])
+                continue
             row["lineageId"] = row["slug"]
             row["publishedAt"] = PUBLISHED
             row["versionNumber"] = 7
         return records
 
+    def captured_snapshot(self, version_id, snapshot_id):
+        for row in self.capture["snapshots"]:
+            if (row["versionId"], row["snapshotId"]) != (version_id, snapshot_id):
+                continue
+            media = {source: SpimeMedia.from_webp(ref["assetId"], (FORWARD_FIXTURE / ref["file"]).read_bytes())
+                     for source, ref in row["media"].items()}
+            return SpimeVersion(number=row["number"], title=row["title"], body_markus=row["bodyMarkus"],
+                                media=media, cover_src=row["cover"], cover_dark_src=row["coverDark"],
+                                byline=row["byline"], deck=row["deck"], section=row["section"], tags=tuple(row["tags"]))
+        return None
+
     def load_spime(self, summary):
+        if summary.slug == self.capture["story"]["slug"]:
+            return build_public_spime(summary, self.capture["events"], rollout_at=self.capture["story"]["rolloutAt"], load_snapshot=self.captured_snapshot)
         protected = summary.type == "post"
         events = [
             {"kind": "correction", "occurredAt": CORRECTION, "operationId": "budget-correction", "visibility": "public",
@@ -95,13 +119,26 @@ def project_controlled_stories(out: Path) -> None:
     with tempfile.TemporaryDirectory() as work:
         content = Path(work) / "content"
         content.mkdir()
+        capture = json.loads((FORWARD_FIXTURE / "fixture.json").read_text())
+        story = capture["story"]
+        front = yaml.safe_load(story["frontMatterYaml"]) or {}
+        front.update(type="article", title=story["title"])
+        (content / f'{story["slug"]}.md').write_text("---\n" + yaml.safe_dump(front, allow_unicode=True) + "---\n" + story["bodyMarkus"])
+        for src, filename in capture["assets"].items():
+            destination = content / assert_safe_asset_src(src)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(FORWARD_FIXTURE / filename, destination)
         for kind, slug, title in STORIES:
             metadata = {"type": kind, "title": title, "dek": "A fictional story for reviewing a published correction.", "date": "2026-12-01"}
+            follow = f'\nRead [{story["title"]}](/articles/{story["slug"]}/) to follow a story from its first publication.\n' if kind == "article" else ""
             (content / f"{slug}.md").write_text("---\n" + yaml.safe_dump(metadata, allow_unicode=True) + "---\n"
-                                                "The approved appropriation is **$150,000**. This is a controlled preview story.\n")
-        source = PublishedFixtureSource(content)
+                                                "The approved appropriation is **$150,000**. This is a controlled preview story.\n" + follow)
+        source = PublishedFixtureSource(content, capture)
         source.extra_types = ("post",)
-        projector = load_projector({**os.environ, SITE_STATIC_DIRECTORY_ENV: str(ROOT / "web")}, renditions=DirectoryRenditionStore(out))
+        store = DirectoryRenditionStore(out)
+        static = ROOT / "web"
+        make_directory_renditions(settings_from_static_directory(static), store, content, originals=media_originals_enabled(static))
+        projector = load_projector({**os.environ, SITE_STATIC_DIRECTORY_ENV: str(static)}, renditions=store)
         projector.use_knowledge_directory(ROOT / "tests/fixtures/knowledge")
         shutil.copytree(ROOT / "tests/fixtures/_data", out / "_data", dirs_exist_ok=True)
         context = ProjectionContext(source=source, projector=projector, writer=LocalDirectoryWriter(out, ""), keep_state=False)

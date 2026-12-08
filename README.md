@@ -28,6 +28,25 @@ python3 -m unittest discover -s tests && behave features
 
 Needs `pip install -r requirements-publication.txt behave`. Stories carry provenance in front matter (`drafting: {by: agent}`, `approval: {status: approved, by: Name}`, `editorsPick`, `authors`); quote the key `"on"` in YAML (`review: {actor: ai, "on": 2026-10-28}`) because an unquoted `on` is a boolean.
 
+### Review a story’s published history
+
+With the spime-capable Papyrus engine installed, run:
+
+```bash
+python3 tools/preview_spimes.py /tmp/mom-spimes
+python3 -m http.server --bind 0.0.0.0 --directory /tmp/mom-spimes 5493
+```
+
+Open `/articles/reading-the-calibration-chart/` on that server. The town project article links to it too. The calibration chart story uses records from local editorial actions and includes the final published picture. The older town project article and budget notice illustrate a rollout baseline and a suppressed correction.
+
+To recapture the calibration story, run the following from the matching Papyrus engine checkout. Copy the records and media back to this site’s test fixtures.
+
+```bash
+capture=$(mktemp -d)
+PYTHONPATH=src:. python3 -m features_backend.fixtures.spime_forward --output "$capture"
+cp -R "$capture/fixture.json" "$capture/retained" "$capture/assets" /path/to/Machines-on-Machines/tests/fixtures/forward-spime/
+```
+
 ## Viewing the design
 
 - Design system, published: https://claude.ai/artifact/LGfY72em5iEuK4s75RrBH3

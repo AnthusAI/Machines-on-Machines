@@ -82,10 +82,46 @@
         "model": "gpt-6",
         "name": "spimes"
       }
+    },
+    {
+      "id": "915be113-1ff9-436d-a7e5-71c89af1a995",
+      "author": "ryan",
+      "text": "The forward review uses a local writer capture, including immutable published snapshots and uploaded calibration images. The site keeps the staff manifest in test fixtures and projects only the reader-approved comparison and the current image. The town project review links to the separate calibration article.",
+      "created_at": "2026-12-08T21:34:59.345886Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "329f3752-5b94-470d-8906-b6642680317c",
+      "author": "ryan",
+      "text": "Reviewed the captured calibration story from the town project link. The six public entries show the text revision, byline, image upload, replacement and revised caption. The private draft at 09:33 left the public update at 09:30. The final PNG served over HTTP matches every byte of the 16,214-byte upload, and both approved historical pictures match the retained WebP files. The two site history features passed all three scenarios. The raw capture stays outside served files.",
+      "created_at": "2026-12-08T21:37:04.892180Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "387a8772-2669-4603-8a88-a05ee46e6fa8",
+      "author": "ryan",
+      "text": "The final local capture uses Bench team and Calibration team and passes the site vocabulary checks. All 361 site unittests passed. The complete site behavior suite passed 608 scenarios (195 skipped), including the six-entry review, final article image, and private-record checks.",
+      "created_at": "2026-12-08T21:38:37.095180Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
     }
   ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-08T21:30:56.959054Z",
+  "updated_at": "2026-12-08T21:38:37.095612Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
