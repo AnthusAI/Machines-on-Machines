@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "83264ffb-06c3-4e45-996f-b31791b5aac6",
+  "issue_id": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-08T17:37:55.441Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Pilot public story spimes on Machines on Machines",
+    "description": "Publish the additive Papyrus spime schema in cycle one. Prepare the story template locally, run the review with Ryan and publish the feature only after approval. Engine epic PPY-f2bd73.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "codex",
+      "model": "GPT-6",
+      "name": "Codex"
+    }
+  }
+}
