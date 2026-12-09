@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "c590ffff-b04d-4e83-82c3-492a9f0cd399",
+  "issue_id": "MOM-e249f8e9-0eb9-4065-b249-8aec60e6b316",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-09T13:07:47.434Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Roll out the approved story spime engine release",
+    "description": "Upgrade the pinned Papyrus package to the stable release including Full story spimes and the reviewed disclosure defaults (Papyrus PPY-7a647a and PPY-0d7a92). Verify the deployed engine and the existing published revision history on a real reader page. Preserve the site history mode.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "codex",
+      "model": "GPT-6.2 Sol",
+      "name": "Codex"
+    }
+  }
+}

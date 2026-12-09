@@ -125,3 +125,14 @@ def step_deploy_gated(context):
     assert "needs.reuse.outputs.reused == 'true'" in condition and "needs.ci.result == 'success'" in condition
     assert jobs["record"]["name"].startswith("ci-tree ")
     assert jobs["reuse"]["permissions"] == {"contents": "read", "actions": "read"}
+
+
+@then("every job after the record job checks its own needs' results, so a skipped ci does not skip the deploy")
+def step_reused_ci_deploys(context):
+    jobs = context.workflow
+    downstream_of_record = {"current-main": ["record"], "deploy": ["record", "current-main"], "design-system": ["deploy"]}
+    for job, needs in downstream_of_record.items():
+        condition = jobs[job]["if"]
+        assert "!cancelled()" in condition, (job, condition)
+        for need in needs:
+            assert f"needs.{need}.result == 'success'" in condition, (job, need, condition)
