@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import re
 import shutil
@@ -12,7 +13,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "5.175.2"
+PAPYRUS_VERSION = "5.179.1"
 
 
 def npm_version(pin):
@@ -220,8 +221,8 @@ class RepositoryContractTest(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (Path(sys.executable).parent / "papyrus").exists() or shutil.which("papyrus"),
-    "the papyrus command from papyrus-newsroom is not installed",
+    importlib.util.find_spec("papyrus") is not None,
+    "the papyrus-newsroom package is not installed",
 )
 class ProjectedSiteTest(unittest.TestCase):
     @classmethod

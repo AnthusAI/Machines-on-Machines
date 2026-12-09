@@ -144,7 +144,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-publication.txt
       - run: python3 tools/build_design_system.py --out "$RUNNER_TEMP/design-system"
-      - run: papyrus figures publish-design-system "$RUNNER_TEMP/design-system" --reason "Release ${{ github.sha }}" --author-label "Machines on Machines release (GitHub Actions)"
+      - run: python -m papyrus.site_build publish-design-system "$RUNNER_TEMP/design-system" --reason "Release ${{ github.sha }}" --author-label "Machines on Machines release (GitHub Actions)"
         env:
           PAPYRUS_GRAPHQL_AUTH: iam
           PAPYRUS_GRAPHQL_ENDPOINT: https://vuagbw3fmvalta762m4zsacxce.appsync-api.us-east-1.amazonaws.com/graphql

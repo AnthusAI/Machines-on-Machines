@@ -324,6 +324,22 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 }
 @supports (height: 100dvh) { body.mom > .mom-spine .mom-spine-section .mom-wordmark { --mom-spine-room: calc(100dvh - 200px); } }
 .mom-article { box-sizing: border-box; width: 100%; max-width: 920px; margin: 0 auto; padding: var(--space-10) var(--space-12) var(--space-12); display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.mom-article-header .mom-meta strong { color: var(--ink); font-weight: 800; }
+.mom-article-header .mom-meta .spime-updated { display: inline-block; margin-inline-start: var(--space-4); font: inherit; font-weight: 400; color: var(--ink-muted); }
+.mom-article > .spime { margin-block: var(--space-4); padding: var(--space-6); background: var(--panel); border: 0; border-radius: var(--radius-xl); color: var(--ink); font: 400 18px / 1.5 var(--font-text); }
+.mom-article .spime > summary { font: 400 28px / 1.2 var(--font-display); }
+.mom-article .spime > p { color: var(--ink-muted); }
+.mom-article .spime ol { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.mom-article .spime ol > li { padding: var(--space-3) var(--space-4); background: var(--paper); border: 0; border-radius: var(--radius-lg); }
+.mom-article .spime li summary { font-weight: 700; }
+.mom-article .spime summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.mom-article .spime-when { color: var(--ink-muted); }
+.mom-article .spime-comparison { gap: var(--space-3); }
+.mom-article .spime-comparison section { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--panel); }
+.mom-article .spime-comparison figure { margin: 0; }
+.mom-article .spime-comparison img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+.mom-article .spime figcaption { color: var(--ink-muted); }
+.mom-article .spime a { color: var(--brand-text); text-underline-offset: 3px; }
 .mom-article-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 44px; }
 .mom-page-actions-row { display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-12) 0; background: var(--paper); }
 .mom-article-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
@@ -1362,6 +1378,22 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 }
 @supports (height: 100dvh) { body.mom > .mom-spine .mom-spine-section .mom-wordmark { --mom-spine-room: calc(100dvh - 150px); } }
 .mom-article { box-sizing: border-box; width: 100%; max-width: 690px; margin: 0 auto; padding: var(--space-10) var(--space-12) var(--space-12); display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.mom-article-header .mom-meta strong { color: var(--ink); font-weight: 800; }
+.mom-article-header .mom-meta .spime-updated { display: inline-block; margin-inline-start: var(--space-4); font: inherit; font-weight: 400; color: var(--ink-muted); }
+.mom-article > .spime { margin-block: var(--space-4); padding: var(--space-6); background: var(--panel); border: 0; border-radius: var(--radius-xl); color: var(--ink); font: 400 14px/1.5 var(--font-text); }
+.mom-article .spime > summary { font: 400 21px / 1.2 var(--font-display); }
+.mom-article .spime > p { color: var(--ink-muted); }
+.mom-article .spime ol { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.mom-article .spime ol > li { padding: var(--space-3) var(--space-4); background: var(--paper); border: 0; border-radius: var(--radius-lg); }
+.mom-article .spime li summary { font-weight: 700; }
+.mom-article .spime summary:focus-visible { outline: 2.25px solid var(--brand); outline-offset: 2.25px; }
+.mom-article .spime-when { color: var(--ink-muted); }
+.mom-article .spime-comparison { gap: var(--space-3); }
+.mom-article .spime-comparison section { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--panel); }
+.mom-article .spime-comparison figure { margin: 0; }
+.mom-article .spime-comparison img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+.mom-article .spime figcaption { color: var(--ink-muted); }
+.mom-article .spime a { color: var(--brand-text); text-underline-offset: 2.25px; }
 .mom-article-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 33px; }
 .mom-page-actions-row { display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-12) 0; background: var(--paper); }
 .mom-article-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
