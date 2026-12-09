@@ -3,7 +3,7 @@
   "title": "Roll out the approved story spime engine release",
   "description": "Upgrade the pinned Papyrus package to the stable release including Full story spimes and the reviewed disclosure defaults (Papyrus PPY-7a647a and PPY-0d7a92). Verify the deployed engine and the existing published revision history on a real reader page. Preserve the site history mode.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -27,11 +27,18 @@
         "model": "GPT-6.2 Sol",
         "name": "Codex"
       }
+    },
+    {
+      "id": "a0036e8e-e1eb-45c7-b564-6b58cb4a97d4",
+      "author": "ryan",
+      "text": "Papyrus 5.181.1 deployed through #467 and #466. Amplify main job 211 succeeded for 2865af54d5. The live site document reports 5.181.1. Verified the configured Published revisions mode, open Story history on Explainable Journalism, and the version 6 to 7 comparison and Updated timestamp on The interview still gave you away. The site setting was preserved.",
+      "created_at": "2026-12-09T14:36:10.641874Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-09T13:07:47.434671Z",
-  "updated_at": "2026-12-09T13:58:19.622812Z",
-  "closed_at": null,
+  "updated_at": "2026-12-09T14:36:10.652053Z",
+  "closed_at": "2026-12-09T14:36:10.651722Z",
   "agent": {
     "platform": "codex",
     "model": "GPT-6.2 Sol",
