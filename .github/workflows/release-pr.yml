@@ -1,0 +1,83 @@
+# Opens the develop -> main release pull request after a Papyrus bump lands on develop, and turns on auto-merge (a merge commit) for it, so a
+# Papyrus release reaches Machines on Machines with no one waiting on each step. The bump pull request merges itself once its checks pass
+# (bump_consumer.py in Papyrus turns on auto-merge); this workflow takes it from there. Merging the release pull request deploys, through
+# deploy.yml, which tests the tree again on the push to main before it starts the Amplify job.
+#
+# Auto-merge waits only for the checks the base branch REQUIRES. Without a required check on main it would merge at once, before CI, so
+# this workflow leaves the pull request open (and says so) until main requires one. No environment approval gate is involved.
+#
+# A pull request opened with GITHUB_TOKEN starts no checks, so this dispatches deploy.yml and backend-synth.yml on develop; the checks
+# attach to develop's head, which is the pull request's head. The schedule is a backstop for a bump that landed without a push event
+# (a merge made by a token starts none).
+name: Release PR
+
+on:
+  push:
+    branches: [develop]
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  release-pr:
+    # A push counts only when it is the Papyrus bump; the schedule and a manual run look at everything develop has over main.
+    if: "github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: bump Papyrus')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - id: plan
+        run: |
+          ahead="$(gh api "repos/$REPO/compare/main...develop" --jq .ahead_by)"
+          bumps="$(gh api "repos/$REPO/compare/main...develop" --jq '[.commits[].commit.message | split("\n")[0] | select(startswith("chore: bump Papyrus"))] | length')"
+          if [ "$ahead" = "0" ] || [ "$bumps" = "0" ]; then
+            echo "develop has no Papyrus bump that main lacks (ahead $ahead, bumps $bumps); nothing to release."
+            echo "open=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "open=true" >> "$GITHUB_OUTPUT"
+          echo "ahead=$ahead" >> "$GITHUB_OUTPUT"
+          echo "head=$(gh api "repos/$REPO/commits/develop" --jq .sha)" >> "$GITHUB_OUTPUT"
+          echo "pin=$(gh api "repos/$REPO/contents/infra/site.json?ref=develop" --jq .content | base64 -d | jq -r .papyrusVersion)" >> "$GITHUB_OUTPUT"
+      - id: pr
+        if: steps.plan.outputs.open == 'true'
+        run: |
+          number="$(gh pr list --repo "$REPO" --base main --head develop --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            url="$(gh pr create --repo "$REPO" --base main --head develop \
+              --title "release: develop to main (Papyrus ${{ steps.plan.outputs.pin }})" \
+              --body "Releases develop to main: ${{ steps.plan.outputs.ahead }} commits, including a Papyrus bump (the pin on develop is ${{ steps.plan.outputs.pin }}). Opened by the Release PR workflow; it merges itself with a merge commit once the checks main requires pass, and the merge deploys.")"
+            number="${url##*/}"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      # Checks for the head of develop, once: a run per push would repeat a test the head already has.
+      - name: Start the checks on develop's head
+        if: steps.plan.outputs.open == 'true'
+        run: |
+          have="$(gh api "repos/$REPO/commits/${{ steps.plan.outputs.head }}/check-runs" --jq '[.check_runs[] | select(.name == "ci" or .name == "synth")] | length')"
+          if [ "$have" = "0" ]; then
+            gh workflow run deploy.yml --repo "$REPO" --ref develop
+            gh workflow run backend-synth.yml --repo "$REPO" --ref develop
+          else
+            echo "develop's head already has its checks."
+          fi
+      - name: Auto-merge
+        if: steps.plan.outputs.open == 'true'
+        run: |
+          required="$(gh api "repos/$REPO/rules/branches/main" --jq '[.[] | select(.type == "required_status_checks")] | length')"
+          if [ "$required" = "0" ] && ! gh api "repos/$REPO/branches/main/protection/required_status_checks" > /dev/null 2>&1; then
+            echo "::warning::main has no required status checks, so auto-merge would merge release PR #${{ steps.pr.outputs.number }} before CI ran. Left open; require the ci check on main to let releases merge themselves."
+            exit 0
+          fi
+          gh pr merge "${{ steps.pr.outputs.number }}" --repo "$REPO" --auto --merge
