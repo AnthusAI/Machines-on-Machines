@@ -1,0 +1,50 @@
+{
+  "id": "MOM-0eca6102-7a0d-41f8-86b6-7e3f6aa452a4",
+  "title": "Expand Explainable Journalism with the live story spime",
+  "description": "Revise Explainable Journalism structurally in place. Preserve and develop its correction argument, explain the public provenance readers can now inspect in Papyrus, walk through Vibe Journalism as the worked example, and explain what Machines on Machines shows across the publication. Publish after verifying the public Papyrus guide. Check the original publication date, source citations, new version, reader history and links.",
+  "type": "task",
+  "status": "closed",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "MOM-353c5d27-c1f4-4b76-a7e9-90c13d2bea81",
+      "type": "relates-to"
+    }
+  ],
+  "comments": [
+    {
+      "id": "4952f31e-9258-49fa-ba54-5040af340f2e",
+      "author": "ryan",
+      "text": "The addendum belongs on Explainable Journalism. Vibe Journalism is the worked example readers can open. Product documentation is tracked separately in PPY-7da615.",
+      "created_at": "2026-12-09T17:08:27.008597Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    },
+    {
+      "id": "91bd4d8b-6608-4561-96de-4e97e10806c7",
+      "author": "ryan",
+      "text": "Published the approved structural revision at https://machines-on-machines.anth.us/articles/explainable-journalism/ as public version 7 after https://p.apyr.us/story-spimes.html went live. Passed the citation check for seven passages and eight sources. Verified original publication date, seven bibliography entries, live guide/example links, light/dark illustrations on the iPad viewport, and the new comparison in the collapsed full story history.",
+      "created_at": "2026-12-09T17:40:37.558405Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-09T17:08:14.549722Z",
+  "updated_at": "2026-12-09T17:40:37.568106Z",
+  "closed_at": "2026-12-09T17:40:37.567712Z",
+  "agent": {
+    "platform": "codex",
+    "model": "GPT-6.2 Sol",
+    "name": "Codex"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
