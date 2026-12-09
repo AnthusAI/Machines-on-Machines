@@ -15,8 +15,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main, develop]
-  # The release pull request is opened by a workflow with GITHUB_TOKEN, which starts no checks on it; release-pr.yml dispatches this
-  # workflow on develop so the `ci` job reports on the pull request head. The deploy jobs run only on a push to main.
+  # Pull requests opened with GITHUB_TOKEN start no checks, so two workflows dispatch this one: release-pr.yml on develop (the release
+  # pull request) and the Papyrus bump workflow on its bump branch. The `ci` job then reports on the pull request head; the deploy jobs
+  # run only on a push to main.
   workflow_dispatch:
 
 concurrency:
