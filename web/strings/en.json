@@ -167,6 +167,8 @@
   "spime.editor": "Edited by {actor}",
   "spime.heading": "Story history",
   "spime.first_publication": "First published",
+  "spime.revision_saved": "Development revision",
+  "spime.developmentIncomplete": "Some development versions are unavailable.",
   "spime.revision_published": "Revision published",
   "spime.correction": "Correction",
   "spime.public_metadata_changed": "Story details updated",
