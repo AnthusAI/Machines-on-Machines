@@ -147,6 +147,8 @@
   "spime.editor": "编辑者：{actor}",
   "spime.heading": "报道修订记录",
   "spime.first_publication": "首次发表",
+  "spime.revision_saved": "草稿修订",
+  "spime.developmentIncomplete": "部分草稿版本暂不可用。",
   "spime.revision_published": "修订版已发表",
   "spime.correction": "更正",
   "spime.public_metadata_changed": "报道信息已更新",

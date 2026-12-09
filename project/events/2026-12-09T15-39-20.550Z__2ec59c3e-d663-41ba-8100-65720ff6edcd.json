@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "2ec59c3e-d663-41ba-8100-65720ff6edcd",
+  "issue_id": "MOM-353c5d27-c1f4-4b76-a7e9-90c13d2bea81",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-09T15:39:20.550Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Enable collapsed Full story history on Machines on Machines",
+    "description": "Enable the site-wide Full story spime setting, re-render public story pages and verify the development and published revision timelines start collapsed in production.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "codex",
+      "model": "GPT-6.2 Sol",
+      "name": "Codex"
+    }
+  }
+}

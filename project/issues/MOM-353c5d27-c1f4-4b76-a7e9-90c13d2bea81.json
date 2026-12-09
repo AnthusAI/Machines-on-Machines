@@ -1,0 +1,43 @@
+{
+  "id": "MOM-353c5d27-c1f4-4b76-a7e9-90c13d2bea81",
+  "title": "Enable collapsed Full story history on Machines on Machines",
+  "description": "Enable the site-wide Full story spime setting, re-render public story pages and verify the development and published revision timelines start collapsed in production.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "MOM-e249f8e9-0eb9-4065-b249-8aec60e6b316",
+      "type": "relates-to"
+    }
+  ],
+  "comments": [
+    {
+      "id": "ec070581-928c-47cc-aee0-f2b384b5db09",
+      "author": "ryan",
+      "text": "The first render found missing spime.revision_saved in the Simplified Chinese pack. Restored Published revisions while the locale patch ships. Added both Full-specific keys in English, Spanish and Chinese. The localized renderer now passes in all three and the site unit suite passed.",
+      "created_at": "2026-12-09T15:43:16.208625Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    }
+  ],
+  "created_at": "2026-12-09T15:39:20.550261Z",
+  "updated_at": "2026-12-09T15:43:16.209019Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "codex",
+    "model": "GPT-6.2 Sol",
+    "name": "Codex"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
