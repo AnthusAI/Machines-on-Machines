@@ -1,0 +1,43 @@
+{
+  "id": "MOM-0eca6102-7a0d-41f8-86b6-7e3f6aa452a4",
+  "title": "Publish a spime addendum to Explainable Journalism",
+  "description": "Append a production update to Explainable Journalism after the public Papyrus story history guide ships. Use AI Is Coming for Journalism as the worked example and Machines on Machines as the site-wide example. Verify the public article, example and guide links and the new publication event.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "MOM-353c5d27-c1f4-4b76-a7e9-90c13d2bea81",
+      "type": "relates-to"
+    }
+  ],
+  "comments": [
+    {
+      "id": "4952f31e-9258-49fa-ba54-5040af340f2e",
+      "author": "ryan",
+      "text": "The addendum belongs on Explainable Journalism. Vibe Journalism is the worked example readers can open. Product documentation is tracked separately in PPY-7da615.",
+      "created_at": "2026-12-09T17:08:27.008597Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    }
+  ],
+  "created_at": "2026-12-09T17:08:14.549722Z",
+  "updated_at": "2026-12-09T17:08:27.008666Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "codex",
+    "model": "GPT-6.2 Sol",
+    "name": "Codex"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
