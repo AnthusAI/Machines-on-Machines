@@ -86,7 +86,9 @@ jobs:
 
   current-main:
     needs: record
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # GitHub skips every job downstream of a skipped one unless its condition checks status itself, and ci is skipped on a reuse, so the jobs
+    # after record test record's own result.
+    if: ${{ !cancelled() && needs.record.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     outputs:
       is-main-head: ${{ steps.compare.outputs.is-main-head }}
@@ -113,7 +115,7 @@ jobs:
 
   deploy:
     needs: [record, current-main]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.current-main.outputs.is-main-head == 'true' && needs.current-main.outputs.deploy-configured == 'true'
+    if: ${{ !cancelled() && needs.record.result == 'success' && needs.current-main.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.current-main.outputs.is-main-head == 'true' && needs.current-main.outputs.deploy-configured == 'true' }}
     permissions:
       id-token: write
       contents: read
@@ -132,6 +134,7 @@ jobs:
   # https://newsroom.machines-on-machines.anth.us/.well-known/papyrus-cli.json and tenant_id in .../.well-known/papyrus-site.json.
   design-system:
     needs: deploy
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
