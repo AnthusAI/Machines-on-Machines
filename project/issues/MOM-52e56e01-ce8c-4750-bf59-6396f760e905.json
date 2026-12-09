@@ -3,7 +3,7 @@
   "title": "Review the public spime on local article and post pages",
   "description": "Enable Papyrus story_spime and story_updated_date hooks locally on both public story types. Verify fixture and read-only production preview before Ryan approves the feature release.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -142,11 +142,23 @@
         "model": "GPT-6",
         "name": "Codex"
       }
+    },
+    {
+      "id": "2e8d5534-77a4-4ee8-8f53-1100f4f6f8ef",
+      "author": "ryan",
+      "text": "Ryan approved the local article and post review. Site #452 landed on develop and release #454 landed on main with both packages pinned to 5.178.0. All 361 site unit tests and 608 behavior scenarios passed against the registry packages.",
+      "created_at": "2026-12-09T01:04:34.001249Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6",
+        "name": "Codex"
+      }
     }
   ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-09T00:15:54.809655Z",
-  "closed_at": null,
+  "updated_at": "2026-12-09T01:04:34.016210Z",
+  "closed_at": "2026-12-09T01:04:34.016178Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}
