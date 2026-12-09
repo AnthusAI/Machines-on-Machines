@@ -57,3 +57,38 @@ def withdrawn(context):
         assert text in context.spime_post
     for text in ("$1.5 million", "data:image/webp", "Earlier budget notice"):
         assert text not in context.spime_post
+
+
+@given("a retained development revision with a gap before it")
+def retained_development(context):
+    from papyrus_content.projection.spimes import PublicActor, PublicEvent, PublicStorySpime, SpimeVersion
+
+    developed = "2026-12-01T09:00:00Z"
+    published = "2026-12-01T12:00:00Z"
+    version = SpimeVersion(None, "Town budget", "The council approved the budget.")
+    events = (
+        PublicEvent("first_publication", published, "published", PublicActor("unrecorded")),
+        PublicEvent("revision_saved", developed, "draft", PublicActor("unrecorded"), after=version),
+    )
+    context.development_history = PublicStorySpime(published, None, events, None, development_incomplete=True, full_history=True)
+
+
+@when('the site renders Full story history in "{language}"')
+def render_localized_history(context, language):
+    import json
+
+    from papyrus_content.markus_renderer.convert import convert_text_in_process
+    from papyrus_content.projection.standard.spimes import SpimePresentation
+
+    strings = json.loads((Path(__file__).resolve().parents[2] / "web" / "strings" / f"{language}.json").read_text())
+    presentation = SpimePresentation(lambda: context.development_history, convert_text_in_process, strings, language, "", language)
+    context.localized_history = html.fromstring(presentation.render())
+
+
+@then('the collapsed history shows "{revision}" and "{gap}"')
+def localized_collapsed_history(context, revision, gap):
+    history = context.localized_history
+    assert history.tag == "details" and "open" not in history.attrib
+    assert history.xpath("./ol/li/details[not(@open)]")
+    assert revision in history.text_content()
+    assert gap in history.text_content()

@@ -147,6 +147,8 @@
   "spime.editor": "Edición de {actor}",
   "spime.heading": "Historial de la noticia",
   "spime.first_publication": "Primera publicación",
+  "spime.revision_saved": "Revisión de borrador",
+  "spime.developmentIncomplete": "Algunas versiones de borrador no están disponibles.",
   "spime.revision_published": "Revisión publicada",
   "spime.correction": "Corrección",
   "spime.public_metadata_changed": "Datos de la noticia actualizados",
