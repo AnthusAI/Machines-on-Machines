@@ -13,6 +13,7 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
     Given the Release PR workflow
     Then it opens one pull request from develop to main and reuses an open one
     And it enables auto-merge with "--auto --merge"
+    And its token may write contents, which GitHub requires to enable auto-merge
 
   Scenario: Auto-merge is never switched on where it would not wait for CI
     Given the Release PR workflow

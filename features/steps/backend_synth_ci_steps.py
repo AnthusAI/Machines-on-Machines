@@ -129,6 +129,13 @@ def step_auto(context, flags):
     assert "--squash" not in context.source
 
 
+@then("its token may write contents, which GitHub requires to enable auto-merge")
+def step_contents_write(context):
+    permissions = context.workflow["permissions"]
+    assert permissions["contents"] == "write", permissions
+    assert permissions["pull-requests"] == "write", permissions
+
+
 @then("it checks main for required status checks before it enables auto-merge")
 def step_guard(context):
     assert context.source.index("required_status_checks") < context.source.index("gh pr merge")
