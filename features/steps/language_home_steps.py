@@ -421,3 +421,19 @@ def step_footer_lists(context, findings, conversations):
 def step_list_title(context, title):
     assert re.search(rf"<title>{re.escape(title)} ·", context.language_page), re.search(r"<title>[^<]*", context.language_page)
     assert f'<h1 class="mom-page-title">{title}</h1>' in context.language_page
+
+
+@given("a language section page with {count:d} translated articles of one section")
+def step_edition_section(context, count):
+    entries = [stub_entry("agents", f"Artículo {number}", f"/es/agentes/articulo-{number}/") for number in range(count)]
+    page = stub_page(entries, SPANISH)
+    page.title, page.description, page.kind = "Agentes", "Máquinas que actúan.", "custom"
+    context.edition_section = hooks._edition_section(page, {"section": "agents"})
+
+
+@then("the section page draws its articles in rows, with {shown:d} of them shown and a link to the rest")
+def step_edition_section_rows(context, shown):
+    html = context.edition_section
+    assert html.count("mom-story-card-headline") == shown, html.count("mom-story-card-headline")
+    assert 'class="papyrus-rows"' in html and "papyrus-row--stream" in html
+    assert "mom-more-link" in html

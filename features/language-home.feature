@@ -150,3 +150,7 @@ Feature: The home of a language edition is the site's home design built from tha
       | key | heading | home |
       | es/404.html | Página no encontrada | /es/ |
       | zh/404.html | 页面未找到 | /zh/ |
+
+  Scenario: A language's section page draws its articles in rows and links to the rest
+    Given a language section page with 20 translated articles of one section
+    Then the section page draws its articles in rows, with 12 of them shown and a link to the rest

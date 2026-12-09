@@ -1203,11 +1203,11 @@ def _edition_section(page, attributes) -> str:
     english = f"/{identifier}/"
     english_link = _edition_english_link(page, english, strings["home.sectionInEnglish"], page.title)
     head = f'<div class="mom-section-head rh-label"><h1 class="mom-section-title">{_e(page.title)}</h1>{english_link}</div>'
-    card = _home_card(_brand(page), page.description, heading_level=None, tagline=strings["site.tagline"]) if page.description else \
+    title_card = _home_card(_brand(page), page.description, heading_level=None, tagline=strings["site.tagline"]) if page.description else \
         f'<div class="mom-home-card mom-site-card-slot">{_site_card(_brand(page), None, strings["site.tagline"])}</div>'
     if not articles and not posts:
         notice = strings["listing.untranslated"].format(original=f'<a href="{_e(english)}" lang="{languages.PRIMARY_LANGUAGE}" hreflang="{languages.PRIMARY_LANGUAGE}">{_e(strings["listing.untranslatedOriginal"])}</a>')
-        return f'<div class="mom-page mom-home rh-home mom-section-front" data-section="{_e(identifier)}">{head}<div class="mom-home-top rh-top"><div class="mom-home-lead"><p class="mom-empty">{notice}</p></div><div class="mom-home-side">{card}</div></div></div>'
+        return f'<div class="mom-page mom-home rh-home mom-section-front" data-section="{_e(identifier)}">{head}<div class="mom-home-top rh-top"><div class="mom-home-lead"><p class="mom-empty">{notice}</p></div><div class="mom-home-side">{title_card}</div></div></div>'
     top, grid, shown = _section_front_articles(page, articles, EDITION_SECTION_STREAM_ROWS)
     lead = f'<div class="mom-home-lead">{card(top, page, "lead") if top is not None else ""}</div>'
     more = ""
@@ -1223,7 +1223,7 @@ def _edition_section(page, attributes) -> str:
         )
     return (
         f'<div class="mom-page mom-home rh-home mom-section-front" data-section="{_e(identifier)}">{head}'
-        f'<div class="mom-home-top rh-top">{lead}<div class="mom-home-side">{card}</div></div>'
+        f'<div class="mom-home-top rh-top">{lead}<div class="mom-home-side">{title_card}</div></div>'
         + (f'<div class="mom-sf-cards">{grid}</div>' if grid else "") + more + posts_block + "</div>"
     )
 
