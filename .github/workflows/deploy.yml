@@ -21,7 +21,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same tree is tested up to three times on its way to a release (the bump pull request, the release pull request, the push to main). When an
+  # earlier run of this workflow already passed on a byte-identical tree, ci is skipped and the summary names that run. Any doubt runs ci.
+  # See tools/reuse_green_ci.py.
+  reuse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tree: ${{ steps.check.outputs.tree }}
+      reused: ${{ steps.check.outputs.reused }}
+    steps:
+      # Default checkout: the merge ref on pull_request, which is exactly what ci tests, so its tree is the key.
+      - uses: actions/checkout@v4
+      - id: check
+        run: python3 tools/reuse_green_ci.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   ci:
+    needs: reuse
+    if: needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,8 +70,18 @@ jobs:
       - run: pip install behave
       - run: behave features
 
+  # Succeeds only when ci passed or was justified by a reuse. Its name carries the tree it vouches for, which is how a later run finds this one.
+  # The deploy waits for this job, not for ci, so a skipped ci never starts a deploy by itself.
+  record:
+    needs: [reuse, ci]
+    if: ${{ !cancelled() && needs.reuse.result == 'success' && (needs.reuse.outputs.reused == 'true' || needs.ci.result == 'success') }}
+    name: ci-tree ${{ needs.reuse.outputs.tree }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "tree ${{ needs.reuse.outputs.tree }} passed (reused=${{ needs.reuse.outputs.reused }})"
+
   current-main:
-    needs: ci
+    needs: record
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
@@ -76,7 +108,7 @@ jobs:
           fi
 
   deploy:
-    needs: [ci, current-main]
+    needs: [record, current-main]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.current-main.outputs.is-main-head == 'true' && needs.current-main.outputs.deploy-configured == 'true'
     permissions:
       id-token: write
