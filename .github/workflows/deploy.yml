@@ -15,9 +15,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main, develop]
-  # Pull requests opened with GITHUB_TOKEN start no checks, so two workflows dispatch this one: release-pr.yml on develop (the release
-  # pull request) and the Papyrus bump workflow on its bump branch. The `ci` job then reports on the pull request head; the deploy jobs
-  # run only on a push to main.
+  # For a manual run. A workflow_dispatch run is not tied to any pull request, so it never satisfies a pull request's required `ci`; the
+  # bump and release pull requests, opened with GITHUB_TOKEN, get theirs from their own held pull_request runs, which bump-papyrus.yml and
+  # release-pr.yml approve (tools/approve_held_bot_runs.py). The deploy jobs run only on a push to main.
   workflow_dispatch:
 
 concurrency:

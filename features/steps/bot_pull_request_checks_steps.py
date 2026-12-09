@@ -1,0 +1,134 @@
+"""Steps for features/bot-pull-request-checks.feature: approving the held pull_request runs of pull requests the automation opened."""
+
+import importlib.util
+
+import yaml
+from behave import given, then, when
+
+from projection_support import REPOSITORY_ROOT
+
+WORKFLOWS = REPOSITORY_ROOT / ".github" / "workflows"
+REPO = "o/r"
+HEAD = "c" * 40
+OLDER_HEAD = "d" * 40
+
+
+def load_approver():
+    spec = importlib.util.spec_from_file_location("approve_held_bot_runs", REPOSITORY_ROOT / "tools" / "approve_held_bot_runs.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def run(run_id, name, status="action_required", head_sha=HEAD):
+    return {"id": run_id, "name": name, "event": "pull_request", "status": status, "head_sha": head_sha}
+
+
+def triggers(workflow):
+    # YAML 1.1 reads the key `on` as the boolean True.
+    return workflow.get(True) or workflow.get("on")
+
+
+@given('an open pull request opened by "{author}" from a branch of this repository')
+def step_pull_request(context, author):
+    context.pull_request = {"state": "open", "user": {"login": author}, "head": {"sha": HEAD, "repo": {"full_name": REPO}}}
+
+
+@given('an open pull request opened by "{author}" from a fork')
+def step_fork_pull_request(context, author):
+    context.pull_request = {"state": "open", "user": {"login": author}, "head": {"sha": HEAD, "repo": {"full_name": "fork/r"}}}
+
+
+@given('its head commit has held "{first}" and "{second}" pull_request runs')
+def step_held_runs(context, first, second):
+    context.listings = [[run(1, first), run(2, second)]]
+
+
+@given("its head commit has a held pull_request run, a running pull_request run and a held run of an older head")
+def step_mixed_runs(context):
+    context.listings = [[run(1, "CI and deploy"), run(2, "Backend synth", status="in_progress"), run(3, "CI and deploy", head_sha=OLDER_HEAD)]]
+
+
+@given('its head commit has no runs yet, then held "{first}" and "{second}" pull_request runs')
+def step_late_runs(context, first, second):
+    context.listings = [[], [], [run(1, first), run(2, second)]]
+
+
+@when("the held runs are approved")
+def step_approve(context):
+    approver = load_approver()
+    listings = list(context.listings)
+    context.calls = []
+
+    def github(path, method="GET"):
+        context.calls.append((method, path))
+        if path == f"repos/{REPO}/pulls/7":
+            return context.pull_request
+        if "/actions/runs?" in path:
+            return {"workflow_runs": listings.pop(0) if len(listings) > 1 else listings[0]}
+        if path.endswith("/approve") and method == "POST":
+            return None
+        raise AssertionError(f"unexpected call {method} {path}")
+
+    approver.gh_json = github
+    context.approved = approver.approve(REPO, 7, sleep=lambda seconds: None)
+
+
+@then("both held runs are approved")
+def step_both(context):
+    assert context.approved == [1, 2], context.approved
+    assert ("POST", f"repos/{REPO}/actions/runs/1/approve") in context.calls
+
+
+@then("only the held run of the current head is approved")
+def step_only_current(context):
+    assert context.approved == [1], context.approved
+
+
+@then("nothing is approved")
+def step_nothing(context):
+    assert context.approved == [], context.approved
+    assert not any(method != "GET" for method, _ in context.calls), context.calls
+
+
+@given("the Bump Papyrus workflow")
+def step_bump(context):
+    context.source = (WORKFLOWS / "bump-papyrus.yml").read_text()
+    context.workflow = yaml.safe_load(context.source)
+
+
+@then("a job after the bump approves the held runs of open bump pull requests into develop opened by github-actions")
+def step_bump_job(context):
+    job = context.workflow["jobs"]["approve-checks"]
+    assert job["needs"] == "bump"
+    script = next(step["run"] for step in job["steps"] if "run" in step)
+    assert "--base develop" in script and "--state open" in script and "--author app/github-actions" in script
+    assert 'startswith("chore/bump-papyrus-")' in script
+    assert "python3 tools/approve_held_bot_runs.py" in script
+    assert any(str(step.get("uses", "")).startswith("actions/checkout") for step in job["steps"])
+
+
+@then("it may write actions and only read pull requests and contents")
+def step_bump_permissions(context):
+    assert context.workflow["jobs"]["approve-checks"]["permissions"] == {"contents": "read", "pull-requests": "read", "actions": "write"}
+
+
+@then("it asks the bump to dispatch no CI run")
+def step_bump_no_dispatch(context):
+    assert "ci-workflow" not in context.workflow["jobs"]["bump"].get("with", {})
+
+
+@then("no workflow in this repository dispatches the CI or Backend synth workflow")
+def step_no_dispatch_anywhere(context):
+    for path in WORKFLOWS.glob("*.yml"):
+        assert "gh workflow run" not in path.read_text(), path.name
+
+
+@then("the CI and Backend synth workflows still run on pull requests into develop and main")
+def step_still_required(context):
+    for name in ("deploy.yml", "backend-synth.yml"):
+        workflow = yaml.safe_load((WORKFLOWS / name).read_text())
+        assert set(triggers(workflow)["pull_request"]["branches"]) == {"develop", "main"}, name
+    deploy = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())
+    synth = yaml.safe_load((WORKFLOWS / "backend-synth.yml").read_text())
+    assert "ci" in deploy["jobs"] and "synth" in synth["jobs"]

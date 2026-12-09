@@ -1,6 +1,11 @@
 # Opens "chore: bump Papyrus to X" against develop when a newer Papyrus release is on both PyPI and npm, regenerates amplify.yml,
-# dispatches CI on the bump branch, and enables squash auto-merge so it merges once `ci` is green. The release to main stays
-# with this site's own release workflow. Defined by Papyrus (docs/site-hosting.md, "Automated Papyrus bumps").
+# and enables squash auto-merge so it merges once `ci` is green. The release to main stays with this site's own release workflow.
+# Defined by Papyrus (docs/site-hosting.md, "Automated Papyrus bumps").
+#
+# The pull request is opened with GITHUB_TOKEN, so GitHub holds its own `pull_request` runs at action_required, and only those runs can
+# satisfy the required `ci` check: a workflow_dispatch run on the bump branch is not tied to the pull request and never counts. The
+# approve-checks job approves the held runs of the open bump pull request (tools/approve_held_bot_runs.py), so its checks run and
+# auto-merge can merge it. Nothing is dispatched.
 # Needs the repository settings "Allow GitHub Actions to create and approve pull requests" and "Allow auto-merge" (both on).
 name: Bump Papyrus
 
@@ -16,4 +21,22 @@ jobs:
     uses: AnthusAI/Papyrus/.github/workflows/bump-consumer.yml@main
     with:
       base: develop
-      ci-workflow: deploy.yml
+
+  approve-checks:
+    needs: bump
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read, actions: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Approve the held checks of the open bump pull request
+        run: |
+          numbers="$(gh pr list --repo "$GITHUB_REPOSITORY" --base develop --state open --author app/github-actions --json number,headRefName \
+            --jq '[.[] | select(.headRefName | startswith("chore/bump-papyrus-")) | .number] | join(" ")')"
+          if [ -z "$numbers" ]; then
+            echo "No open Papyrus bump pull request."
+            exit 0
+          fi
+          python3 tools/approve_held_bot_runs.py $numbers

@@ -19,10 +19,10 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
     Given the Release PR workflow
     Then it checks main for required status checks before it enables auto-merge
 
-  Scenario: The release pull request gets its checks
+  Scenario: The release pull request gets its checks from its own pull request runs
     Given the Release PR workflow
-    Then it dispatches the CI and Backend synth workflows on develop when the head has no checks yet
-    And the CI workflow can be dispatched
+    Then it approves the held runs of the release pull request before it enables auto-merge
+    And it dispatches no workflow, because a dispatched run never satisfies a pull request's required check
 
   Scenario: No workflow waits on an environment approval
     Given every workflow in this repository
