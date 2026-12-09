@@ -28,3 +28,7 @@ Feature: A green CI run is reused when the code is identical
   Scenario: The deploy still needs a pass
     Given a push to main
     Then the deploy waits for the record job, which succeeds only when ci passed or a green run on the same tree was reused
+
+  Scenario: A reused ci still deploys
+    Given a push to main
+    Then every job after the record job checks its own needs' results, so a skipped ci does not skip the deploy
