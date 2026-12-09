@@ -27,10 +27,22 @@
         "model": "GPT-6.2 Sol",
         "name": "Codex"
       }
+    },
+    {
+      "id": "c17d01ce-14b7-4a96-9b87-1621e3b0b9a8",
+      "author": "ryan",
+      "text": "Site language fix deployed via #470 and #471, Amplify job 212. Full mode is saved. The 15-minute Lambda timed out before writing, so the documented item-page projector is running under the site projection lease. Verified collapsed history and a before/after comparison in the live iPad-sized reader, plus localized collapsed timelines on live Spanish and Simplified Chinese pages. Leave this in progress until the archive refresh completes.",
+      "created_at": "2026-12-09T16:58:36.178076Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
     }
   ],
   "created_at": "2026-12-09T15:39:20.550261Z",
-  "updated_at": "2026-12-09T15:43:16.209019Z",
+  "updated_at": "2026-12-09T16:58:36.178536Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
