@@ -39,10 +39,22 @@
         "model": "GPT-6.2 Sol",
         "name": "Codex"
       }
+    },
+    {
+      "id": "30ce75ad-6f59-412b-a0d4-95ad471f9254",
+      "author": "ryan",
+      "text": "Verified Full and collapsed on live stories in English, Spanish and Simplified Chinese, including both journalism stories. The first archive refresh updated 281 story pages before a malformed Vimeo address in retained markup interrupted projection. Engine repair PPY-8e2af2 (Papyrus #2350) retains text comparisons around the invalid video. The archive rollout remains open pending the remaining pages and verification.",
+      "created_at": "2026-12-09T17:21:18.833205Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
     }
   ],
   "created_at": "2026-12-09T15:39:20.550261Z",
-  "updated_at": "2026-12-09T16:58:36.178536Z",
+  "updated_at": "2026-12-09T17:21:18.833303Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
