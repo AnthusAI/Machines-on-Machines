@@ -22,10 +22,34 @@
         "model": "gpt-6",
         "name": "spimes"
       }
+    },
+    {
+      "id": "a2afeb39-e261-41b7-8561-f5194031aa96",
+      "author": "ryan",
+      "text": "The approved reader template and Papyrus 5.178.0 landed on develop in #452 and main in #454. Amplify job 208 succeeded. History collection started at 2026-12-09T01:34:45.495Z. The first deployed publishing test will use a real change supplied by Ryan.",
+      "created_at": "2026-12-09T01:42:36.057439Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6",
+        "name": "Codex"
+      }
+    },
+    {
+      "id": "e9b6c27c-cd8b-4e87-a6a7-d1d95b80c097",
+      "author": "ryan",
+      "text": "Chrome verified both public reader URLs after rollout. /articles/explainable-journalism/ returned HTTP 200 with open Story history, version 6 and November 19, 2026 as first publication. /posts/zero-retention-ai-prompt-link-company-chat/ returned 200 with open history, version 1 and December 7, 2026. Both dates match their pre-rollout publication metadata and neither timeline includes a per-entry link. Real editorial diffs await the owner-specified change.",
+      "created_at": "2026-12-09T01:44:27.278727Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6",
+        "name": "Codex"
+      }
     }
   ],
   "created_at": "2026-12-08T17:37:55.441052Z",
-  "updated_at": "2026-12-08T19:39:16.135400Z",
+  "updated_at": "2026-12-09T01:44:27.279426Z",
   "closed_at": null,
   "agent": {
     "platform": "codex",
