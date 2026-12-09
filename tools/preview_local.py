@@ -60,9 +60,12 @@ def static_directory_with_fixture_article_section(scratch_directory: Path) -> Pa
     return fixture_static_directory
 
 
-def papyrus_executable() -> str:
-    beside_interpreter = Path(sys.executable).parent / "papyrus"
-    return str(beside_interpreter) if beside_interpreter.exists() else (shutil.which("papyrus") or "papyrus")
+def project_directory(content: Path, static: Path, output: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "papyrus.site_build", "project-fixture", "--from-dir", str(content),
+         "--static-dir", str(static), "--knowledge-dir", str(KNOWLEDGE_DIRECTORY), "--out", str(output)],
+        capture_output=True, text=True,
+    )
 
 
 def project_fixture_site(output_directory: Path, home_page_data_directory: Path = HOME_PAGE_DATA_DIRECTORY, declares_sections: bool = True,
@@ -70,7 +73,7 @@ def project_fixture_site(output_directory: Path, home_page_data_directory: Path 
     """Project the fixture site. `declares_sections=False` projects a publication that declares no newsroom sections: no section is filed, so no block and no section page.
     `content_directory` replaces the fixture content. `languages` (the shape of the editorial settings' `languages`: `primary`, `enabled`, `prefixes`, `public`) projects
     the site as Papyrus serves several languages, from the Stories' `language` and `languageGroup` front matter (see tools/language_source.py); without it the site is
-    projected by the `papyrus` command, in its one language."""
+    projected by the standard directory source in its one language."""
     output_directory = Path(output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
     shutil.copytree(home_page_data_directory, output_directory / "_data", dirs_exist_ok=True)
@@ -81,13 +84,11 @@ def project_fixture_site(output_directory: Path, home_page_data_directory: Path 
                 json.dumps({"articleCards": 12, "postCards": 12, "videoCards": 6, "findingCards": 3, "sections": []}), encoding="utf-8",
             )
             sync_section_pages.write_files(web=fixture_static_directory)
-        content = str(content_directory or CONTENT_DIRECTORY)
-        if languages is not None:
-            command = [sys.executable, str(Path(__file__).with_name("language_source.py")), content, str(fixture_static_directory), str(KNOWLEDGE_DIRECTORY),
-                       str(output_directory), json.dumps(languages)]
-        else:
-            command = [papyrus_executable(), "--auth", "iam", "system", "pages", "project", "--all", "--from-dir", content, "--static-dir", str(fixture_static_directory),
-                       "--knowledge-dir", str(KNOWLEDGE_DIRECTORY), "--out", str(output_directory)]
+        content = Path(content_directory or CONTENT_DIRECTORY)
+        if languages is None:
+            return project_directory(content, fixture_static_directory, output_directory)
+        command = [sys.executable, str(Path(__file__).with_name("language_source.py")), str(content), str(fixture_static_directory), str(KNOWLEDGE_DIRECTORY),
+                   str(output_directory), json.dumps(languages)]
         return subprocess.run(command, capture_output=True, text=True)
 
 
