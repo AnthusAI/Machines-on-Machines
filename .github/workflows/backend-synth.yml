@@ -6,8 +6,9 @@
 # Cheap by design: it runs only when a change can matter (the Papyrus pin, infra/, amplify/, the package files, the site config, or any
 # release pull request into main), and
 # the pip installs the backend bundles are kept between runs (PAPYRUS_BUNDLE_CACHE_DIR, keyed by the Papyrus pin). A pull request that
-# changes none of those skips the synth job in a few seconds. `workflow_dispatch` always synthesizes, and is how the bump workflow starts
-# the check on a bump pull request opened with GITHUB_TOKEN, which starts no workflows itself.
+# changes none of those skips the synth job in a few seconds. `workflow_dispatch` always synthesizes; it is for manual runs and never satisfies a
+# pull request's required `synth`. The release pull request, opened with GITHUB_TOKEN, gets its synth from its own held pull_request run, which
+# release-pr.yml approves (tools/approve_held_bot_runs.py).
 name: Backend synth
 
 on:
