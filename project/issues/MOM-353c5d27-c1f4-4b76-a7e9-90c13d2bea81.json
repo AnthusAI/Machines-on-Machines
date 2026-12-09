@@ -3,7 +3,7 @@
   "title": "Enable collapsed Full story history on Machines on Machines",
   "description": "Enable the site-wide Full story spime setting, re-render public story pages and verify the development and published revision timelines start collapsed in production.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -27,11 +27,42 @@
         "model": "GPT-6.2 Sol",
         "name": "Codex"
       }
+    },
+    {
+      "id": "c17d01ce-14b7-4a96-9b87-1621e3b0b9a8",
+      "author": "ryan",
+      "text": "Site language fix deployed via #470 and #471, Amplify job 212. Full mode is saved. The 15-minute Lambda timed out before writing, so the documented item-page projector is running under the site projection lease. Verified collapsed history and a before/after comparison in the live iPad-sized reader, plus localized collapsed timelines on live Spanish and Simplified Chinese pages. Leave this in progress until the archive refresh completes.",
+      "created_at": "2026-12-09T16:58:36.178076Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    },
+    {
+      "id": "30ce75ad-6f59-412b-a0d4-95ad471f9254",
+      "author": "ryan",
+      "text": "Verified Full and collapsed on live stories in English, Spanish and Simplified Chinese, including both journalism stories. The first archive refresh updated 281 story pages before a malformed Vimeo address in retained markup interrupted projection. Engine repair PPY-8e2af2 (Papyrus #2350) retains text comparisons around the invalid video. The archive rollout remains open pending the remaining pages and verification.",
+      "created_at": "2026-12-09T17:21:18.833205Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    },
+    {
+      "id": "69fd2f71-e985-4134-b02f-77d61d7509f6",
+      "author": "ryan",
+      "text": "Full mode is active on Machines on Machines, collapsed by default. The resumed item-page projector skipped 389 already refreshed HTML pages and wrote the other 134; it reported no errors or unrenderable pages. Live English, Spanish and Simplified Chinese timelines were checked, including the English iPad walkthrough. The malformed retained video repair used for the operational refresh is tracked separately in PPY-8e2af2 (Papyrus #2350 on develop).",
+      "created_at": "2026-12-09T17:59:44.004243Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-09T15:39:20.550261Z",
-  "updated_at": "2026-12-09T15:43:16.209019Z",
-  "closed_at": null,
+  "updated_at": "2026-12-09T17:59:44.014043Z",
+  "closed_at": "2026-12-09T17:59:44.013649Z",
   "agent": {
     "platform": "codex",
     "model": "GPT-6.2 Sol",
