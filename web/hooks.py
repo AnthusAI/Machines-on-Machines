@@ -806,9 +806,12 @@ def _article_main(page) -> str:
         section_href = page.link_in_language(f"/{entry.topic}/")[0]
     else:
         section_href = f"/{section.base}/" if section is not None else "/"
-    meta = " · ".join(
-        part for part in (_byline(entry), _date_text(entry.date)) if part
-    )
+    publication_date = (entry.summary.published_at or entry.date or "")[:10]
+    date_text = page.components.shown_date(publication_date, locale=page.language)
+    published = f'<strong><time datetime="{_e(publication_date)}">{_e(date_text)}</time></strong>' if publication_date else ""
+    dates = published + page.story_updated_date()
+    author = _e(_byline(entry))
+    meta = " · ".join(part for part in (author, dates) if part)
     terms = _wiki_terms(page.site)
     rail = _article_rail(page)
     body = _body_of(page)
@@ -822,11 +825,12 @@ def _article_main(page) -> str:
         f'<header class="mom-article-header"><div class="mom-article-eyebrow">{kicker}{actions}</div>{_chips_html(_provenance(entry))}'
         f'<h1 class="mom-headline">{_e(entry.title)}</h1>'
         + (f'<p class="mom-dek">{_e(subtitle)}</p>' if subtitle else "")
-        + (f'<p class="mom-meta">{_e(meta)}</p>' if meta else "")
+        + (f'<p class="mom-meta">{meta}</p>' if meta else "")
         + _translation_line(page)
         + "</header>"
         f'{_article_hero(entry, body)}'
-        f'<div class="mom-article-body">{_with_end_matter(body, _concepts_html(entry, page, terms))}</div>{closing_band}'
+        f'<div class="mom-article-body">{_with_end_matter(body, _concepts_html(entry, page, terms))}</div>'
+        f'{page.story_spime(mode="detailed")}{closing_band}'
         f"</article>{rail}"
         "</div>"
     )

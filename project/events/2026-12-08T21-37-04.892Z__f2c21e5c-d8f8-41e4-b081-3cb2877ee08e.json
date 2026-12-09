@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "event_id": "f2c21e5c-d8f8-41e4-b081-3cb2877ee08e",
+  "issue_id": "MOM-52e56e01-ce8c-4750-bf59-6396f760e905",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-08T21:37:04.892Z",
+  "actor_id": "ryan",
+  "payload": {
+    "comment_id": "329f3752-5b94-470d-8906-b6642680317c",
+    "comment_author": "ryan",
+    "agent": {
+      "platform": "codex",
+      "model": "gpt-6",
+      "name": "spimes"
+    }
+  }
+}
