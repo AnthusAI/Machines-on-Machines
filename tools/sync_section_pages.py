@@ -59,10 +59,10 @@ def registry(web: Path = WEB) -> dict:
 def page_text(section: dict, settings: dict, web: Path = WEB) -> str:
     text = (web / "pages" / "section.template.md").read_text(encoding="utf-8")
     fills = {
-        "@ID@": section["id"], "@LABEL@": section["label"], "@ARTICLE_CARDS@": str(settings["articleCards"]),
+        "@ID@": section["id"], "@LABEL@": section["label"], "@STREAM_ROWS@": str(settings["streamRows"]),
         "@POST_CARDS@": str(settings["postCards"]), "@VIDEO_FETCH@": str(settings["videoCards"] + VIDEOS_FETCHED_ONE_MORE),
         "@VIDEO_CARDS@": str(settings["videoCards"]), "@FINDING_CARDS@": str(settings["findingCards"]),
-        "@FINDING_FETCH@": str(FINDINGS_FETCHED_PAST_VIDEOS), "@ARTICLES_SHOWN@": str(settings["articleCards"] + 1),
+        "@FINDING_FETCH@": str(FINDINGS_FETCHED_PAST_VIDEOS),
     }
     for token, value in fills.items():
         text = text.replace(token, value)

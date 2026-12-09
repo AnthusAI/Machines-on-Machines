@@ -67,7 +67,7 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the stylesheet "/css/site-theme.css" keeps the home page's top row on the article rows' three columns until they go two across
     And the stylesheet "/css/site-theme.css" starts the home page's sentence on the column's left edge, the edge of the pictures below
 
-  Scenario Outline: The Articles, Posts, Findings and Videos pages carry the home page's halftone under the site card
+  Scenario Outline: The Findings and Videos pages carry the home page's halftone under the site card
     The page header's site card takes the home page's card column at every width, so it keeps its size and place from page to page, and the halftone
     fills the space under it beside the first row, which stops one of those columns short of the card.
     When I open the page "<page>"
@@ -77,13 +77,14 @@ Feature: The home page puts stories first and weaves the newsroom in
 
     Examples:
       | page       |
-      | /articles/ |
-      | /posts/    |
       | /findings/ |
       | /videos/   |
 
   Scenario: Other page headers have no halftone
+    The Articles and Posts pages draw a lead across two columns beside two stacked cards, so the whole width is theirs.
     When I open the page "/about/"
+    Then the page has no halftone panel
+    When I open the page "/articles/"
     Then the page has no halftone panel
 
   Scenario: The Top Posts section always follows Videos

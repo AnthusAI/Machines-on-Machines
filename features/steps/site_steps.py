@@ -1043,8 +1043,8 @@ def step_wide_mosaic_and_features(context, path):
 @then('the stylesheet "{path}" lays a section\'s rows two across on a very wide window')
 def step_wide_section_rows(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".mom-stories-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))" in text
-    assert '.mom-stories-section > .mom-stories-row[data-count="1"] { grid-column: 1 / -1; }' in text or '.mom-stories-row[data-count="1"] { grid-column: 1 / -1; }' in text
+    assert ".mom-stories { column-count: 2;" in text
+    assert ".mom-stories > .mom-stories-section { break-inside: avoid;" in text
 
 
 @then('the stylesheet "{path}" gives the featured sections a row gap and no block margin on a very wide window')
@@ -1058,7 +1058,7 @@ def step_wide_features_rhythm(context, path):
 
 SECTION_BLOCK_OPENINGS = {
     "lead": '<div class="mom-home-lead">', "card": '<div class="mom-home-card mom-site-card-slot">', "conversations": '<section class="mom-home-rail"',
-    "articles": '<div class="mom-story-grid mom-sf-cards">', "videos": '<div class="rh-mosaic mom-sf-videos">', "posts": '<section class="mom-section rh-latest mom-sf-posts"',
+    "articles": '<div class="mom-sf-cards">', "videos": '<div class="rh-mosaic mom-sf-videos">', "posts": '<section class="mom-section rh-latest mom-sf-posts"',
 }
 
 
@@ -1097,7 +1097,7 @@ def step_section_counts(context, text):
     assert f'<p class="mom-meta mom-sf-counts">{text}</p>' in context.page, re.findall(r'mom-sf-counts">(.*?)</p>', context.page)
 
 
-@then("the section page has the home page's top row: the lead article, then the site title card with the conversations rail beside it")
+@then("the section page has the home page's top row: the lead slot, then the site title card with the conversations rail beside it")
 def step_section_top_row(context):
     assert '<div class="mom-home-top rh-top"><div class="mom-home-lead">' in context.page.replace("\n", "")
     assert context.page.index("mom-home-lead") < context.page.index("mom-home-side") < context.page.index("mom-sticker") < context.page.index("mom-home-rail")
@@ -1108,10 +1108,10 @@ def step_section_purpose(context, text):
     assert f'<p class="mom-home-purpose">{text}</p>' in context.page
 
 
-@then('the section page\'s lead article is "{title}"')
-def step_section_lead(context, title):
-    lead = _section_block(context, "lead")
-    assert "mom-story-card-lead" in lead and title in lead, lead[:300]
+@then("the section page has no lead article, because no article is rated five stars inside its display window")
+def step_section_no_lead(context):
+    slot = context.page.split('<div class="mom-home-lead">', 1)[1].split('<div class="mom-home-side">', 1)[0]
+    assert "mom-story-card" not in slot, slot[:300]
 
 
 @then("the section page shows only articles of its own section")
@@ -1206,7 +1206,7 @@ def _home_group(context, label):
 @then('the stylesheet "{path}" shows only whole rows of cards on wide windows, and hides a block with nothing in it')
 def step_section_whole_rows(context, path):
     phone, _ = stylesheet_versions(context, path)
-    assert ".mom-sf-cards > :nth-child(n + 11), .mom-sf-post-grid > :nth-child(n + 11) { display: none; }" in phone
+    assert ".mom-sf-post-grid > :nth-child(n + 11) { display: none; }" in phone
     assert ".mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card)) { display: none; }" in phone
     assert ".rh-mosaic > .rh-post { grid-column: span 1;" in phone
 

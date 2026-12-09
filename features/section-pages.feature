@@ -36,10 +36,11 @@ Feature: Every newsroom section has a page
     And the section page counts "14 articles · 13 posts · 2 conversations"
     And the section page says "How machines are attacked, defended and watched, and who gets to know." under the site title card
 
-  Scenario: The top row is the home page's: the lead, then the site title card with the conversations rail
+  Scenario: The top row is the home page's: the lead slot, then the site title card with the conversations rail
+    The lead slot holds the section's five-star article while it is inside its display window (see prominence.feature) and is empty otherwise.
     When I open the page "/security/"
-    Then the section page has the home page's top row: the lead article, then the site title card with the conversations rail beside it
-    And the section page's lead article is "Synthetic Security article 1"
+    Then the section page has the home page's top row: the lead slot, then the site title card with the conversations rail beside it
+    And the section page has no lead article, because no article is rated five stars inside its display window
 
   Scenario: The rest of the articles are the site's story cards, best first, all from this section
     When I open the page "/security/"

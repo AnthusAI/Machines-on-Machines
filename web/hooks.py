@@ -469,9 +469,27 @@ def _brief_card(entry) -> str:
     return _brief_markup(entry.title, entry.url or entry.link, entry.image, entry.image_dark, entry.date)
 
 
-def card(entry, page, variant=None, index=0, count=None):
+# A card in a prominence row (Papyrus epic PPY-3c4b68). The editors' stars set how large a Story is drawn (`tier`: lead, feature or minimum); the hook never sees a rating.
+# A Story is drawn as a story card, large for a lead, beside its picture for a feature and plain for every other; a post, which has no blurb and which nobody writes,
+# is drawn as a cover, a brief or a line.
+POST_VARIANTS = ("post", "cover", "brief", "line")
+POST_TIER_VARIANTS = {"lead": "cover", "feature": "brief", "minimum": "line"}
+TIER_CARD_CLASSES = {"lead": "rh-large mom-tier-lead mom-story-card-lead", "feature": "rh-large mom-tier-feature", "minimum": "rh-large mom-tier-minimum"}
+
+
+def _tier_card(entry, page, variant, tier: str, index: int) -> str:
+    """One card of a prominence row, in the size its tier asks for."""
+    if variant in POST_VARIANTS:
+        return card(entry, page, POST_TIER_VARIANTS[tier], index)
+    strings = page.strings if _translated(page) else None
+    return _story_card(entry, "large", TIER_CARD_CLASSES[tier], strings, eager=tier == "lead" and index == 0)
+
+
+def card(entry, page, variant=None, index=0, count=None, tier=None):
     if _is_wiki(entry):
         return _wiki_entry_card(entry, page)
+    if tier is not None:
+        return _tier_card(entry, page, variant, tier, index)
     if variant == "line":
         return f'<a class="mom-post-line" href="{_e(entry.url or "#")}"><span class="mom-post-line-title">{_e(entry.title)}</span><span class="mom-card-date">{_e(_date_text(entry.date))}</span></a>'
     if variant == "post":
@@ -1012,19 +1030,22 @@ def _listing_main(page) -> str:
     if page.kind == "listing" and view.section in SECTIONED_LISTINGS:
         story_type, lead = SECTIONED_LISTINGS[view.section]
         labels = page.strings if _translated(page) else None
-        return _sectioned_page(_brand(page), page.entries, story_type, view.label, lead, _section_resolver(page), page.ranked, labels, page.strings.get("site.tagline", TAGLINE))
+        return _sectioned_page(page, _brand(page), page.entries, story_type, view.label, lead, _section_resolver(page), page.ranked, labels, page.strings.get("site.tagline", TAGLINE))
     section = next((candidate for candidate in page.settings.sections if candidate.name == view.section), None)
     is_wiki = view.section == WIKI_SECTION
     collection = page.settings.collection(view.collection) if view.collection else None
     description = (section.description if section is not None and page.kind == "listing" else "") or (collection.description if collection is not None else "") or LISTING_LEADS.get(view.label, "")
     entries = view.featured + view.entries
-    card_markup = [card(entry, page) for entry in entries]
-    if not is_wiki and len(card_markup) >= SECTION_AD_CARD_POSITION:
+    # Page one of a listing whose Stories include a lead or a feature (a five- or four-star Story inside its display window) is drawn in prominence rows. The
+    # engine says so in `view.lead` and `view.feature`; a page with none of them, and every later page, is the plain grid it always was, with its card advertisement.
+    featured = bool(view.lead or view.feature) and not is_wiki
+    card_markup = [] if featured else [card(entry, page) for entry in entries]
+    if not featured and not is_wiki and len(card_markup) >= SECTION_AD_CARD_POSITION:
         ad_card = _advertisement_html(page, "card", 0, "listing-card")
         if ad_card:
             card_markup.insert(SECTION_AD_CARD_POSITION - 1, ad_card)
-    cards = "".join(card_markup)
-    closing_band = "" if is_wiki or not card_markup else _advertisement_html(page, "band", 1, "listing-end")
+    cards = _prominent_rows(page, list(entries), "listing")[0] if featured else "".join(card_markup)
+    closing_band = "" if is_wiki or not cards else _advertisement_html(page, "band", 1, "listing-end")
     grid_class = "mom-wiki-grid" if is_wiki else "mom-story-grid"
     pager = page.components.pager(view.page, view.pages, view.url_for_page) if view.pages > 1 else ""
     bands = "" if is_wiki or view.page != 1 or collection is not None else _topic_bands(view.all_entries)
@@ -1033,7 +1054,7 @@ def _listing_main(page) -> str:
     title = f"#{view.label}" if page.kind == "tag" else view.label
     return (
         f'<div class="mom-page mom-section-page">{_page_top(_brand(page), title, lead, tagline=page.strings.get("site.tagline", TAGLINE))}'
-        + (f'<div class="{grid_class}">{cards}</div>' if cards else '<p class="mom-empty">Nothing has been published here yet.</p>')
+        + ((cards if featured else f'<div class="{grid_class}">{cards}</div>') if cards else '<p class="mom-empty">Nothing has been published here yet.</p>')
         + f"{bands}{pager}{closing_band}</div>"
     )
 
@@ -1049,6 +1070,7 @@ def _untranslated_line(page) -> str:
 
 EDITION_LEAD_POSTS = 12   # the English home lists twelve latest posts (web/pages/home.md)
 EDITION_TOP_POSTS = 12
+EDITION_GROUP_STREAM_ROWS = 1   # whole rows of minimum cards a section's group shows on an edition's home, after its featured Stories (the English home's `streamRows`)
 EDITION_ARTICLE_TYPES = ("article",)
 
 
@@ -1135,7 +1157,7 @@ def _edition_home(page) -> str:
     blocks = []
     for number, (identifier, entries) in enumerate(groups.items()):
         _, label, native = _section_name_in(page, entries[0])
-        shown = entries[:HOME_STORIES_PER_SECTION[min(number, len(HOME_STORIES_PER_SECTION) - 1)]]   # the English home's rule: a section shows as many Stories as its rank allows
+        rows, _ = _prominent_rows(page, entries, "group", None, EDITION_GROUP_STREAM_ROWS)   # a section's own Stories set its slot sizes, never its rank
         links, section_href = "", None
         if identifier and any(candidate.get("id") == identifier for candidate in SECTION_IDS):
             section_href, leaves = page.link_in_language(f"/{identifier}/")   # the section's page in the language once it has one; else it is English-only
@@ -1144,7 +1166,7 @@ def _edition_home(page) -> str:
         blocks.append(
             f'<section class="mom-section rh-edition-group" aria-labelledby="mom-edition-{number}" data-section="{_e(identifier)}">'
             f'{_edition_section_head(label, native, page, f"mom-edition-{number}", links, section_href)}'
-            f'<div class="mom-story-grid">{"".join(_story_card(e, "large", strings=strings) for e in shown)}</div></section>'
+            f'{rows}</section>'
         )
     features = f'<div class="rh-edition-groups">{"".join(blocks)}</div>' if blocks else ""
     more = f'<p class="mom-more"><a class="mom-more-link" href="{_e(articles_path)}">{_e(strings["home.moreArticles"])}{MORE_ELLIPSIS}</a></p>' if len(rest) > 0 else ""
@@ -1165,8 +1187,8 @@ def _edition_home(page) -> str:
     return top + features + more + "</div>" + bands + posts_block + f"{page_open}{english}</div>" + _edition_band(page, band_index=0)
 
 
-EDITION_SECTION_ARTICLES = 12
-EDITION_SECTION_POSTS = 12
+EDITION_SECTION_STREAM_ROWS = 4   # the same `streamRows` the English section front takes from web/sections.json
+EDITION_SECTION_POST_ROWS = 4
 
 
 def _edition_section(page, attributes) -> str:
@@ -1186,10 +1208,10 @@ def _edition_section(page, attributes) -> str:
     if not articles and not posts:
         notice = strings["listing.untranslated"].format(original=f'<a href="{_e(english)}" lang="{languages.PRIMARY_LANGUAGE}" hreflang="{languages.PRIMARY_LANGUAGE}">{_e(strings["listing.untranslatedOriginal"])}</a>')
         return f'<div class="mom-page mom-home rh-home mom-section-front" data-section="{_e(identifier)}">{head}<div class="mom-home-top rh-top"><div class="mom-home-lead"><p class="mom-empty">{notice}</p></div><div class="mom-home-side">{card}</div></div></div>'
-    lead = f'<div class="mom-home-lead">{_story_card(articles[0], "large", "mom-story-card-lead", strings, eager=True)}</div>' if articles else '<div class="mom-home-lead"></div>'
-    grid = "".join(_story_card(entry, "large", strings=strings) for entry in articles[1:EDITION_SECTION_ARTICLES])
+    top, grid, shown = _section_front_articles(page, articles, EDITION_SECTION_STREAM_ROWS)
+    lead = f'<div class="mom-home-lead">{card(top, page, "lead") if top is not None else ""}</div>'
     more = ""
-    if len(articles) > EDITION_SECTION_ARTICLES:
+    if len(articles) > shown:
         more = f'<p class="mom-more"><a class="mom-more-link" href="{_e(page.link_in_language("/articles/")[0])}">{_e(strings["home.moreArticles"])}{MORE_ELLIPSIS}</a></p>'
     posts_block = ""
     if posts:
@@ -1197,12 +1219,12 @@ def _edition_section(page, attributes) -> str:
             '<section class="mom-section rh-posts" aria-labelledby="mom-section-posts">'
             f'<div class="mom-section-head"><h2 id="mom-section-posts" class="mom-section-title">{_e(strings["home.latestPosts"])}</h2>'
             f'<a class="mom-section-link" href="{_e(page.link_in_language("/posts/")[0])}">{_e(strings["home.allPosts"])}</a></div>'
-            f'<div class="rh-brief-list">{"".join(_brief_card(entry) for entry in posts[:EDITION_SECTION_POSTS])}</div></section>'
+            f'{_prominent_rows(page, posts, "listing", "post", EDITION_SECTION_POST_ROWS)[0]}</section>'
         )
     return (
         f'<div class="mom-page mom-home rh-home mom-section-front" data-section="{_e(identifier)}">{head}'
         f'<div class="mom-home-top rh-top">{lead}<div class="mom-home-side">{card}</div></div>'
-        + (f'<div class="mom-story-grid mom-sf-cards">{grid}</div>' if grid else "") + more + posts_block + "</div>"
+        + (f'<div class="mom-sf-cards">{grid}</div>' if grid else "") + more + posts_block + "</div>"
     )
 
 
@@ -1381,6 +1403,9 @@ HOME_FEATURES_BLOCK = re.compile(r'(<div class="rh-features">\s*)((?:<section cl
 HOME_ANY_GROUP = re.compile(r'<section class="papyrus-group rh-group.*?</section>', re.S)
 HOME_GROUP_OPENING_TAG = re.compile(r'<section class="papyrus-group [^"]*" data-section="[^"]*" data-label="[^"]*" data-index="(\d+)" data-count="(\d+)"[^>]*>')
 HOME_STORY_CARD = re.compile(r'<a class="mom-story-card[^"]*"[^>]*>.*?</a>', re.S)
+HOME_ROWS = '<div class="papyrus-rows"'
+HOME_ROW = re.compile(r'<div class="papyrus-row papyrus-row--(\w+)')
+HOME_ROW_HEIGHTS = {"lead": 2}   # a lead row is two cards tall beside its lead; every other row is one
 HOME_RESERVE = re.compile(r'<template class="rh-reserve">(.*?)</template>', re.S)
 HOME_COLUMNS = 2
 # The stories each topic section shows, by its rank on the home page (the last number is for every section after). The page asks the engine for more than this
@@ -1393,6 +1418,8 @@ def _home_reserve_stories(html: str) -> str:
     that nothing draws, until `_home_columns` decides whether the section's column needs a row of them."""
     def hold(found):
         opening, group = HOME_GROUP_OPENING_TAG.match(found.group(0)), found.group(0)
+        if HOME_ROWS in group:   # a section with a Story in its display window is drawn in the packer's rows, which are whole; it has no reserve
+            return group
         rank, count = int(opening.group(1)), int(opening.group(2))
         shown = HOME_STORIES_PER_SECTION[min(rank, len(HOME_STORIES_PER_SECTION) - 1)]
         cards = HOME_STORY_CARD.findall(group)
@@ -1408,10 +1435,13 @@ def _home_reserve_stories(html: str) -> str:
 
 def _rows_of_a_group(group: str) -> int:
     """How tall a topic section is, in rows of cards: its stories fill rows as wide as its data-count, and a Worth Watching panel is one more row (a row of video cards is as tall as a row of story cards)."""
+    watching = 1 if 'class="mom-worth-watching"' in group else 0
+    if HOME_ROWS in group:
+        return sum(HOME_ROW_HEIGHTS.get(kind, 1) for kind in HOME_ROW.findall(group)) + watching
     columns = int(HOME_GROUP_OPENING_TAG.match(group).group(2))
     shown = HOME_RESERVE.sub("", group)
     stories = len(HOME_STORY_CARD.findall(shown)) + ('class="mom-ad ' in shown)
-    return -(-stories // columns) + (1 if 'class="mom-worth-watching"' in group else 0)
+    return -(-stories // columns) + watching
 
 
 def _row_from_reserve(group: str) -> str | None:
@@ -1594,7 +1624,7 @@ def _home_ad_cards(html: str, page) -> str:
     """An advertisement as one more card in each of the chosen topic sections that has two cards (it makes the row three); none when the site has no card ad."""
     def group(found):
         name = found.group(2)
-        if name not in HOME_AD_CARD_SECTIONS or found.group(3) != "2":
+        if name not in HOME_AD_CARD_SECTIONS or found.group(3) != "2" or HOME_ROWS in found.group(5):
             return found.group(0)
         ad = _advertisement_html(page, "card", HOME_AD_CARD_SECTIONS.index(name), "home-card")
         if not ad:
@@ -2242,20 +2272,23 @@ def _gallery_html() -> str:
 
 
 # ---------------------------------------------------------------------------------------------- the Articles and Posts pages
-# The Articles page is the articles and the Posts page is the posts, nothing else on either. Sections are ranked by how recently they were updated, and the layout
-# thins out as the rank grows. These numbers are the only place the tiers are defined; the CSS reads the tier name.
+# The Articles page is the articles and the Posts page is the posts, nothing else on either. Sections are ordered by their best-ranked Story (ranking only sorts). Inside a
+# section the editors' stars set the sizes, like a department-store display window (Papyrus epic PPY-3c4b68): a five-star Story inside its window leads, a four-star one
+# inside its window is a feature, and every other Story is a minimum card in the ranking order. A section's slot sizes come from its own Stories, never from its rank, so a
+# section far down the page can have a lead and the first section can have none. `page.prominent` is Papyrus's own plan for it; nothing here reads a rating.
 ARTICLE_TYPE, POST_TYPE = "article", "post"
 # What the stories with no section are called, by the type the page shows
 UNSECTIONED_LABELS = {ARTICLE_TYPE: "More stories", POST_TYPE: "More posts"}
+STORIES_SECTION_STREAM_ROWS = 2   # whole rows of minimum cards a section shows after its featured Stories; the section says how many it has and links to the rest
+SECTION_BLOCK = "group"           # the slots of a section of Stories on these pages (`listings.prominence.slots.group`: one lead, one feature)
+# The tiers of the References pages (Findings and Videos), which are not Stories and have no display window: a block's tier follows the rank of its section
 TIER_FEATURE, TIER_WIDE, TIER_PLAIN = "feature", "wide", "plain"
-FEATURE_TIER_RANKS = 1   # rank 0 only: the first section (the one holding the best-ranked Story) has a large feature, drawn like a home page solo card
+FEATURE_TIER_RANKS = 1   # rank 0 only: the first section (the one holding the best-ranked Reference) has a large feature, drawn like a home page solo card
 WIDE_TIER_RANKS = 3      # ranks 1 and 2: one feature card across two columns, then a grid
-# Stories shown per section, by tier. A section with more says how many it has. Every count fills whole rows.
-STORIES_SHOWN = {TIER_FEATURE: 7, TIER_WIDE: 8, TIER_PLAIN: 6}
 STORIES_PER_ROW = 3
 
 
-def _story_tier(rank: int) -> str:
+def _reference_tier(rank: int) -> str:
     if rank < FEATURE_TIER_RANKS:
         return TIER_FEATURE
     return TIER_WIDE if rank < WIDE_TIER_RANKS else TIER_PLAIN
@@ -2290,22 +2323,42 @@ def _row_sizes(count: int) -> list[int]:
     return sizes
 
 
-def _stories_rows(tier: str, count: int) -> list[list[str]]:
-    """The rows of one section, each a list of card roles: feature (large, beside its picture), wide (two columns), plain, or solo (the one card of a row, drawn beside its picture)."""
-    shown = min(count, STORIES_SHOWN[tier])
-    if shown == 1:
-        return [["solo"]]
-    rows: list[list[str]] = []
-    if tier == TIER_FEATURE:
-        rows.append(["feature"]) if shown > 2 else rows.append(["feature", "plain"])
-        grid = shown - len(rows[0])
-    elif tier == TIER_WIDE:
-        rows.append(["wide", "plain"])
-        grid = shown - 2
-    else:
-        grid = shown
-    rows.extend([["plain"] * size for size in _row_sizes(grid)])
-    return [["solo"] if row == ["plain"] else row for row in rows]
+def _rows_markup(placed, block: str, render) -> str:
+    """The `Placement` records of `page.prominent` as the standard prominence rows, the same markup a listing include with `prominence` draws
+    (`<div class="papyrus-rows">` of `papyrus-row` rows of `papyrus-slot` cards, in reading order). `render(placement, index, count)` draws one card.
+    The tier is a layout name (`lead`, `feature`, `minimum`): no rating and no dwell is in the markup. Nothing placed gives nothing."""
+    rows: dict[int, list] = {}
+    for found in placed:
+        rows.setdefault(found.row, []).append(found)
+    html = []
+    index = 0
+    for number in sorted(rows):
+        cards = rows[number]
+        first = cards[0]
+        classes = f"papyrus-row papyrus-row--{first.pattern}" + (" papyrus-row--mirrored" if first.mirrored else "")
+        slots = []
+        for found in cards:
+            slots.append(f'<div class="papyrus-slot" data-tier="{found.tier}">{render(found, index, len(placed))}</div>')
+            index += 1
+        html.append(f'<div class="{classes}" data-columns="{first.columns}">{"".join(slots)}</div>')
+    return f'<div class="papyrus-rows" data-block="{block}">{"".join(html)}</div>' if html else ""
+
+
+def _prominent_rows(page, entries, block: str, variant=None, stream_rows=None, lead=None, feature=None) -> tuple[str, int]:
+    """`(markup, shown)`: the rows a block of ranked Stories is drawn in, and how many of the Stories it shows. `variant` is the card hook's variant (a post's, or None for a story)."""
+    placed = page.prominent(entries, block=block, lead=lead, feature=feature, stream_rows=stream_rows)
+    return _rows_markup(placed, block, lambda found, index, count: card(found.entry, page, variant, index, count, found.tier)), len(placed)
+
+
+def _section_front_articles(page, articles, stream_rows: int) -> tuple[object, str, int]:
+    """`(top, rows, shown)` for the articles of a section front: the Story of the top slot beside the site title card (the lead the stars chose, or None), the rows of
+    everything else, and how many articles are shown. The top slot is the section's lead slot: only a five-star Story inside its display window takes it, so a section
+    with none has an empty top slot, and its four-star Stories are the features of its first rows. `articles` are the section's articles in the ranking order."""
+    first = page.prominent(articles, block="sectionFront", stream_rows=stream_rows)
+    top = first[0].entry if first and first[0].tier == "lead" else None
+    rest = [entry for entry in articles if entry is not top]
+    rows, count = _prominent_rows(page, rest, "sectionFront", None, stream_rows, lead=0 if top is not None else None)
+    return top, rows, count + (1 if top is not None else 0)
 
 
 def _stories_more_href(stories, resolve) -> str | None:
@@ -2337,27 +2390,16 @@ def _stories_head(label: str, total: int, shown: int, href: str | None, list_hre
 LIST_PATH_FORMATS = {ARTICLE_TYPE: ARTICLES_PATH_FORMAT, POST_TYPE: POSTS_PATH_FORMAT}
 
 
-def _stories_section(rank: int, label: str, stories: list, resolve, story_type: str, strings=None) -> str:
-    tier = _story_tier(rank)
-    rows = _stories_rows(tier, len(stories))
-    shown = sum(len(row) for row in rows)
-    cards = iter(stories[:shown])
-    blocks = []
-    for row in rows:
-        row_cards = []
-        for role in row:
-            extra = {"feature": "rh-large rh-first rh-solo", "solo": "rh-large rh-solo", "wide": "rh-large rh-first rh-wide", "plain": "rh-large"}[role]
-            row_cards.append(_story_card(next(cards), "large", extra, strings))
-        columns = len(row) + 1 if "wide" in row else len(row)
-        blocks.append(f'<div class="papyrus-group rh-group mom-stories-row" data-count="{columns}">{"".join(row_cards)}</div>')
+def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None) -> str:
+    rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
     href = _stories_more_href(stories, resolve)
     # A section that shows only its best stories leads on to its complete, paged list; one that shows them all has nothing more to list
     list_href = LIST_PATH_FORMATS[story_type].format(section=href.strip("/")) if href and len(stories) > shown else None
     more_href = list_href or href
     label_html = _english_name(_e(label), stories, strings)
     return (
-        f'<section class="mom-section mom-stories-section" aria-label="{_e(label)}" data-rank="{rank}" data-tier="{tier}">'
-        f'{_stories_head(label, len(stories), shown, href, list_href, strings, label_html)}{"".join(blocks)}{_more_link(label, more_href, strings, label_html) if shown > 1 else ""}</section>'
+        f'<section class="mom-section mom-stories-section" aria-label="{_e(label)}" data-rank="{rank}">'
+        f'{_stories_head(label, len(stories), shown, href, list_href, strings, label_html)}{rows}{_more_link(label, more_href, strings, label_html) if shown > 1 else ""}</section>'
     )
 
 
@@ -2370,13 +2412,13 @@ MOVED_PAGES = {"/stories/": "/articles/"}
 EMPTY_TEXT = "Nothing has been published here yet."
 
 
-def _sectioned_page(brand: mom.Brand, entries, story_type: str, title: str, lead: str, resolve, rank=None, strings=None, tagline: str = TAGLINE) -> str:
+def _sectioned_page(page, brand: mom.Brand, entries, story_type: str, title: str, lead: str, resolve, rank=None, strings=None, tagline: str = TAGLINE) -> str:
     """The page for one Story type: the shared page header, then one block per section, the section with the best-ranked Story first. The Articles page and the Posts page both come from here."""
-    top = _page_top(brand, title, f'<p class="mom-dek">{_e(lead)}</p>', halftone=True, tagline=tagline)
+    top = _page_top(brand, title, f'<p class="mom-dek">{_e(lead)}</p>', tagline=tagline)
     sections = _stories_by_section(entries, story_type, rank, strings)
     if not sections:
         return f'<div class="mom-page mom-section-page">{top}<p class="mom-empty">{_e(EMPTY_TEXT)}</p></div>'
-    blocks = "".join(_stories_section(rank, label, stories, resolve, story_type, strings) for rank, (label, stories) in enumerate(sections))
+    blocks = "".join(_stories_section(page, number, label, stories, resolve, story_type, strings) for number, (label, stories) in enumerate(sections))
     return f'<div class="mom-page mom-section-page mom-stories">{top}{blocks}</div>'
 
 
@@ -2448,7 +2490,7 @@ def _reference_section(rank: int, label: str, references: list, noun: str, list_
         tier = None
         sizes = _row_sizes(min(len(references), VIDEOS_PER_SECTION))
     else:
-        tier = _story_tier(rank + (1 if lead_present else 0))
+        tier = _reference_tier(rank + (1 if lead_present else 0))
         sizes = _reference_row_sizes(tier, len(references))
     shown = sum(sizes)
     found = list_href(label)
@@ -2479,6 +2521,13 @@ def _section_block(name, attributes, page):
         )
     if name == "section-sticker":
         return _home_card(_brand(page), page.description, heading_level=None)
+    if name in ("section-lead", "section-stories") or (name == "section-more" and part == "articles"):
+        top, rows, shown = _section_front_articles(page, page.ranked(_section_stories(page, section, ARTICLE_TYPE)), int(attributes["rows"]))
+        if name == "section-lead":
+            return card(top, page, "lead") if top is not None else ""
+        if name == "section-stories":
+            return rows
+        return f'<p class="mom-more"><a class="mom-more-link" href="{_e(ARTICLES_PATH_FORMAT.format(section=section))}">More articles{MORE_ELLIPSIS}</a></p>' if articles > shown else ""
     heading, total, address = {
         "articles": ("Articles", articles, ARTICLES_PATH_FORMAT), "posts": ("Posts", posts, POSTS_PATH_FORMAT),
     }[part]

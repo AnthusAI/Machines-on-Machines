@@ -2,8 +2,7 @@ Feature: The Articles page shows the articles, grouped by section
   Articles is where the articles are. Posts are a different kind of story with their own page, so no post is ever listed here, and
   neither are findings, videos, conversations or wiki pages. Articles are grouped by section, and the stories are in the order the home page
   ranks them: the highest-rated first (editors' stars inside the rolling week), newest first when nothing is rated. A section is placed by its
-  best-ranked story, so a section with a five-star story comes first. The sections near the top make more of their first article, the way the home page does, and the
-  sections further down thin out into plain grids. No section is left off, and every row is full at any width. The Posts page
+  best-ranked story, so a section with a five-star story comes first. The editors' stars set the sizes inside a section (see prominence.feature). No section is left off, and every row is full at any width. The Posts page
   works the same way (see posts-page.feature).
 
   Background:
@@ -40,19 +39,13 @@ Feature: The Articles page shows the articles, grouped by section
     Then in the section "Privacy & Security" "Synthetic Security article 1" comes before "Synthetic Security article 3"
     And in the section "Privacy & Security" "Synthetic Security article 3" comes before "Synthetic Security article 5"
 
-  Scenario: Only the first three sections have a featured story
-    Then the section "Privacy & Security" has the "feature" layout
-    And the section "Law & Policy" has the "wide" layout
-    And the section "Math & Science" has the "wide" layout
-    And the section "Field Notes" has the "plain" layout
-    And the section "Robotics" has the "plain" layout
-
-  Scenario: The first section features its newest article beside its picture
-    Then the section "Privacy & Security" has one feature card drawn beside its picture
-    And the section "Law & Policy" has one card across two columns
-
-  Scenario: Later sections are plain grids with no featured card
-    Then the section "Field Notes" has no featured card and no card across two columns
+  Scenario: With no ratings every section is minimum cards in whole rows
+    Ranking only sorts. A Story is drawn larger only when the editors rated it five stars (a lead) or four (a feature) and it is still inside its display window.
+    Three stars, two, one and no rating are always a minimum card, and the first section is no larger than the last.
+    Then the section "Privacy & Security" shows only minimum cards in whole rows, with no lead and no feature
+    And the section "Law & Policy" shows only minimum cards in whole rows, with no lead and no feature
+    And the section "Field Notes" shows only minimum cards in whole rows, with no lead and no feature
+    And the page has no featured card in any section
 
   Scenario: No section is hidden, and a section with more articles than shown says how many it has
     Then the page has 5 sections

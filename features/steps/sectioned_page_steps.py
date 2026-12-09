@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from behave import given, then, when
 
-SECTION = re.compile(r'<section class="mom-section mom-stories-section" aria-label="([^"]*)" data-rank="(\d+)" data-tier="(\w+)">(.*?)</section>', re.S)
+SECTION = re.compile(r'<section class="mom-section mom-stories-section" aria-label="([^"]*)" data-rank="(\d+)">(.*?)</section>', re.S)
 CARD = re.compile(r'<a class="mom-story-card[^"]*"')
 
 
@@ -13,7 +13,7 @@ def _unescape(text):
 
 
 def _sections(context):
-    return [(_unescape(label), int(rank), tier, body) for label, rank, tier, body in SECTION.findall(context.page)]
+    return [(_unescape(label), int(rank), body) for label, rank, body in SECTION.findall(context.page)]
 
 
 def _section(context, label):
@@ -30,32 +30,36 @@ def step_section_order(context):
 
 @then('in the section "{label}" "{first}" comes before "{second}"')
 def step_story_order(context, label, first, second):
-    body = _section(context, label)[3]
+    body = _section(context, label)[2]
     one, two = body.find(first), body.find(second)
     assert one != -1 and two != -1 and one < two, f"{first!r} at {one}, {second!r} at {two}"
 
 
-@then('the section "{label}" has the "{tier}" layout')
-def step_tier(context, label, tier):
-    assert _section(context, label)[2] == tier, _section(context, label)[2]
+@then('the section "{label}" shows only minimum cards in whole rows, with no lead and no feature')
+def step_all_minimum(context, label):
+    body = _section(context, label)[2]
+    assert 'data-tier="lead"' not in body and 'data-tier="feature"' not in body, label
+    assert 'data-tier="minimum"' in body and "papyrus-row--lead" not in body and "papyrus-row--feature" not in body, label
 
 
-@then('the section "{label}" has one feature card drawn beside its picture')
-def step_feature(context, label):
-    body = _section(context, label)[3]
-    assert body.count("rh-first rh-solo") == 1 and 'data-count="1"' in body
+@then('the section "{label}" has a lead drawn across two columns and two rows')
+def step_lead(context, label):
+    body = _section(context, label)[2]
+    assert body.count('data-tier="lead"') == 1 and body.count("papyrus-row--lead") == 1, label
+    assert re.search(r'<div class="papyrus-row papyrus-row--lead" data-columns="3"><div class="papyrus-slot" data-tier="lead">', body), label
 
 
-@then('the section "{label}" has one card across two columns')
-def step_wide(context, label):
-    assert _section(context, label)[3].count("rh-wide") == 1
+@then('the section "{label}" has a feature and no lead')
+def step_feature_only(context, label):
+    body = _section(context, label)[2]
+    assert body.count('data-tier="feature"') == 1 and 'data-tier="lead"' not in body, label
+    assert "papyrus-row--feature" in body, label
 
 
-@then('the section "{label}" has no featured card and no card across two columns')
-def step_plain(context, label):
-    body = _section(context, label)[3]
-    assert "rh-first" not in body and "rh-wide" not in body, label
-    assert len(CARD.findall(body)) > 3
+@then('the section "{label}" shows each story once')
+def step_once(context, label):
+    links = re.findall(r'<div class="papyrus-slot" data-tier="\w+"><a class="[^"]*" href="([^"]*)"', _section(context, label)[2])
+    assert len(links) == len(set(links)), links
 
 
 @then("the page has {count:d} sections")
@@ -65,17 +69,17 @@ def step_section_count(context, count):
 
 @then('the section "{label}" says it has "{text}"')
 def step_says(context, label, text):
-    assert f"{text}" in _section(context, label)[3].split("</header>")[0]
+    assert f"{text}" in _section(context, label)[2].split("</header>")[0]
 
 
 @then('the section "{label}" does not say how many stories it has')
 def step_says_not(context, label):
-    assert " stories" not in _section(context, label)[3].split("</header>")[0]
+    assert " stories" not in _section(context, label)[2].split("</header>")[0]
 
 
 @then('the section "{label}" links to "{href}" and ends with "{text}"')
 def step_links(context, label, href, text):
-    head, rest = _section(context, label)[3].split("</header>", 1)
+    head, rest = _section(context, label)[2].split("</header>", 1)
     assert f'<a class="mom-section-title-link" href="{href}"' in head, head
     foot = rest.rsplit("</div>", 1)[-1]
     assert f'<p class="mom-more"><a class="mom-more-link" href="{href}">{text}</a></p>' in _unescape(foot), foot
@@ -83,7 +87,7 @@ def step_links(context, label, href, text):
 
 @then('the section "{label}" links its name to "{href}", its story count and "{text}" to "{list_href}"')
 def step_links_to_list(context, label, href, text, list_href):
-    head, rest = _section(context, label)[3].split("</header>", 1)
+    head, rest = _section(context, label)[2].split("</header>", 1)
     assert f'<a class="mom-section-title-link" href="{href}"' in head, head
     assert f'<span class="papyrus-group-more"><a href="{list_href}">' in head, head
     foot = rest.rsplit("</div>", 1)[-1]
@@ -92,23 +96,24 @@ def step_links_to_list(context, label, href, text, list_href):
 
 @then('the section "{label}" links to "{href}" and has no More link')
 def step_links_without_more(context, label, href):
-    head, rest = _section(context, label)[3].split("</header>", 1)
+    head, rest = _section(context, label)[2].split("</header>", 1)
     assert f'href="{href}"' in head and "mom-more" not in rest, (head, rest)
 
 
 @then('the section "{label}" has no link to a section page')
 def step_no_link(context, label):
-    head, rest = _section(context, label)[3].split("</header>", 1)
+    head, rest = _section(context, label)[2].split("</header>", 1)
     assert "<a " not in head and "mom-more" not in rest, (head, rest)
 
 
 @then("every row on the page is a whole row of one, two or three cards")
 def step_rows(context):
-    for label, _, tier, body in _sections(context):
-        for columns, row in re.findall(r'data-count="(\d)">((?:(?!<div class="papyrus-group).)*)', body, re.S):
-            cards = len(CARD.findall(row))
-            spans = cards + row.count("rh-wide")
-            assert int(columns) in (1, 2, 3) and spans == int(columns), (label, columns, cards)
+    for label, _, body in _sections(context):
+        for chunk in body.split('<div class="papyrus-row ')[1:]:
+            kind, columns = re.match(r'papyrus-row--(\w+)[^"]*" data-columns="(\d)"', chunk).groups()
+            slots = chunk.count('class="papyrus-slot"')
+            spans = slots + (1 if kind == "feature" else 0)
+            assert int(columns) in (1, 2, 3) and spans == int(columns), (label, kind, columns, slots)
 
 
 @then('the page has no section named "{label}"')
@@ -116,9 +121,9 @@ def step_no_section(context, label):
     assert label not in [section[0] for section in _sections(context)], label
 
 
-@then("the page has no featured card and no card across two columns in any section")
+@then("the page has no featured card in any section")
 def step_none_featured(context):
-    assert "rh-first" not in context.page and "rh-wide" not in context.page
+    assert 'data-tier="lead"' not in context.page and 'data-tier="feature"' not in context.page
 
 
 @then('the file "{path}" contains "{text}"')

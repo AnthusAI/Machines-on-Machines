@@ -11,7 +11,7 @@
 <div class="mom-home-lead">
 ::endraw
 
-::include{kind="listing" type="article" section="law-policy" count="1" card="lead" layout="bare"}
+::include{kind="block" name="section-lead" rows="4" section="law-policy" depends="law-policy"}
 
 ::raw
 </div>
@@ -33,16 +33,16 @@
 </section>
 </div>
 </div>
-<div class="mom-story-grid mom-sf-cards">
+<div class="mom-sf-cards">
 ::endraw
 
-::include{kind="listing" type="article" section="law-policy" skip="1" count="12" layout="bare"}
+::include{kind="block" name="section-stories" section="law-policy" rows="4" depends="law-policy"}
 
 ::raw
 </div>
 ::endraw
 
-::include{kind="block" name="section-more" part="articles" shown="13" section="law-policy" depends="law-policy"}
+::include{kind="block" name="section-more" part="articles" rows="4" section="law-policy" depends="law-policy"}
 
 ::raw
 <div class="rh-mosaic mom-sf-videos">
