@@ -3,7 +3,7 @@
   "title": "Enable collapsed Full story history on Machines on Machines",
   "description": "Enable the site-wide Full story spime setting, re-render public story pages and verify the development and published revision timelines start collapsed in production.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -51,11 +51,18 @@
         "model": "GPT-6.2 Sol",
         "name": "Codex"
       }
+    },
+    {
+      "id": "69fd2f71-e985-4134-b02f-77d61d7509f6",
+      "author": "ryan",
+      "text": "Full mode is active on Machines on Machines, collapsed by default. The resumed item-page projector skipped 389 already refreshed HTML pages and wrote the other 134; it reported no errors or unrenderable pages. Live English, Spanish and Simplified Chinese timelines were checked, including the English iPad walkthrough. The malformed retained video repair used for the operational refresh is tracked separately in PPY-8e2af2 (Papyrus #2350 on develop).",
+      "created_at": "2026-12-09T17:59:44.004243Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-09T15:39:20.550261Z",
-  "updated_at": "2026-12-09T17:21:18.833303Z",
-  "closed_at": null,
+  "updated_at": "2026-12-09T17:59:44.014043Z",
+  "closed_at": "2026-12-09T17:59:44.013649Z",
   "agent": {
     "platform": "codex",
     "model": "GPT-6.2 Sol",
