@@ -1,0 +1,158 @@
+"""Steps for features/backend-synth-ci.feature: the Backend synth workflow is wired to Papyrus's check, runs only when it can matter, and keeps its cache."""
+
+import re
+
+import yaml
+from behave import given, then
+
+from projection_support import REPOSITORY_ROOT
+
+WORKFLOWS = REPOSITORY_ROOT / ".github" / "workflows"
+
+
+def load(name):
+    text = (WORKFLOWS / name).read_text()
+    return text, yaml.safe_load(text)
+
+
+def triggers(workflow):
+    # YAML 1.1 reads the key `on` as the boolean True.
+    return workflow.get(True) or workflow.get("on")
+
+
+def filter_pattern(text):
+    """The extended regular expression the changes job greps the changed files with."""
+    match = re.search(r"grep -Eq '([^']+)'", text)
+    assert match, "the changes job has no file filter"
+    return re.compile(match.group(1))
+
+
+@given("the Backend synth workflow")
+def step_workflow(context):
+    context.source, context.workflow = load("backend-synth.yml")
+
+
+@then('its synth job runs "{command}"')
+def step_runs(context, command):
+    steps = context.workflow["jobs"]["synth"]["steps"]
+    assert any(step.get("run") == command for step in steps), steps
+
+
+@then("it gets no AWS credentials and no environment approval")
+def step_no_secrets(context):
+    assert "secrets." not in context.source and "aws-actions" not in context.source and "id-token" not in context.source
+    for job in context.workflow["jobs"].values():
+        assert "environment" not in job
+    assert "environment" not in str(context.workflow.get("permissions"))
+
+
+@then("it runs on pull requests into develop and into main")
+def step_branches(context):
+    assert set(triggers(context.workflow)["pull_request"]["branches"]) == {"develop", "main"}
+
+
+def changed(context, files):
+    return any(filter_pattern(context.source).search(name) for name in files)
+
+
+@then('a pull request changing only "{first}" and "{second}" does not synthesize')
+def step_two_skip(context, first, second):
+    assert not changed(context, [first, second])
+
+
+@then('a pull request changing "{name}" does not synthesize')
+def step_skip(context, name):
+    assert not changed(context, [name])
+
+
+@then('a pull request changing "{name}" synthesizes')
+def step_synth(context, name):
+    assert changed(context, [name])
+
+
+@then("a pull request into main synthesizes whatever it changes")
+def step_main(context):
+    assert '[ "$BASE" = "main" ]' in context.source
+    assert context.workflow["jobs"]["changes"]["steps"][0]["env"]["BASE"] == "${{ github.base_ref }}"
+
+
+@then("the synth job keeps the bundle cache directory with a key that names the Papyrus pin")
+def step_cache(context):
+    job = context.workflow["jobs"]["synth"]
+    assert job["env"]["PAPYRUS_BUNDLE_CACHE_DIR"].endswith("/.papyrus-bundle-cache")
+    cache = next(step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/cache"))
+    assert cache["with"]["path"] == ".papyrus-bundle-cache"
+    assert "steps.pin.outputs.version" in cache["with"]["key"]
+    pin = next(step for step in job["steps"] if step.get("id") == "pin")
+    assert "papyrusVersion" in pin["run"]
+
+
+@then("the npm downloads are cached")
+def step_npm(context):
+    node = next(step for step in context.workflow["jobs"]["synth"]["steps"] if str(step.get("uses", "")).startswith("actions/setup-node"))
+    assert node["with"]["cache"] == "npm"
+
+
+@then("it can be dispatched by hand and always synthesizes when it is")
+def step_dispatch(context):
+    assert "workflow_dispatch" in triggers(context.workflow)
+    assert '"$EVENT" != "pull_request"' in context.source
+
+
+@given("the Release PR workflow")
+def step_release(context):
+    context.source, context.workflow = load("release-pr.yml")
+
+
+@then('a push to develop is handled only when its message starts with "{prefix}"')
+def step_push(context, prefix):
+    condition = context.workflow["jobs"]["release-pr"]["if"]
+    assert "github.event_name != 'push'" in condition and f"startsWith(github.event.head_commit.message, '{prefix}')" in condition
+    assert triggers(context.workflow)["push"]["branches"] == ["develop"]
+
+
+@then("the schedule and a manual run look at what develop has over main")
+def step_schedule(context):
+    assert "schedule" in triggers(context.workflow) and "workflow_dispatch" in triggers(context.workflow)
+    assert "compare/main...develop" in context.source
+
+
+@then("it opens one pull request from develop to main and reuses an open one")
+def step_opens(context):
+    assert "gh pr list" in context.source and "--base main --head develop --state open" in context.source
+    assert "gh pr create" in context.source and context.source.count("gh pr create") == 1
+
+
+@then('it enables auto-merge with "{flags}"')
+def step_auto(context, flags):
+    assert f"{flags}" in context.source and re.search(r"gh pr merge .* --auto --merge", context.source)
+    assert "--squash" not in context.source
+
+
+@then("it checks main for required status checks before it enables auto-merge")
+def step_guard(context):
+    assert context.source.index("required_status_checks") < context.source.index("gh pr merge")
+
+
+@then("it dispatches the CI and Backend synth workflows on develop when the head has no checks yet")
+def step_dispatches(context):
+    assert "gh workflow run deploy.yml" in context.source and "gh workflow run backend-synth.yml" in context.source
+    assert 'select(.name == "ci" or .name == "synth")' in context.source
+
+
+@then("the CI workflow can be dispatched")
+def step_ci_dispatch(context):
+    _, workflow = load("deploy.yml")
+    assert "workflow_dispatch" in triggers(workflow)
+
+
+@given("every workflow in this repository")
+def step_all(context):
+    context.workflows = {path.name: yaml.safe_load(path.read_text()) for path in WORKFLOWS.glob("*.yml")}
+
+
+@then("none of them declares an environment")
+def step_no_env(context):
+    for name, workflow in context.workflows.items():
+        for job in workflow["jobs"].values():
+            assert "environment" not in job, name
