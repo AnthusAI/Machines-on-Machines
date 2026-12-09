@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "c78866e0-fddc-4439-9d84-74757b2f3afd",
+  "issue_id": "MOM-0eca6102-7a0d-41f8-86b6-7e3f6aa452a4",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-09T17:08:14.549Z",
+  "actor_id": "ryan",
+  "payload": {
+    "title": "Publish a spime addendum to Explainable Journalism",
+    "description": "Append a production update to Explainable Journalism after the public Papyrus story history guide ships. Use AI Is Coming for Journalism as the worked example and Machines on Machines as the site-wide example. Verify the public article, example and guide links and the new publication event.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "codex",
+      "model": "GPT-6.2 Sol",
+      "name": "Codex"
+    }
+  }
+}

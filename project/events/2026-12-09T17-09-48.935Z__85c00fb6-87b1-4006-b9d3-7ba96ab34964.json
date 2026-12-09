@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "event_id": "85c00fb6-87b1-4006-b9d3-7ba96ab34964",
+  "issue_id": "MOM-0eca6102-7a0d-41f8-86b6-7e3f6aa452a4",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-09T17:09:48.935Z",
+  "actor_id": "ryan",
+  "payload": {
+    "changes": {
+      "title": {
+        "from": "Publish a spime addendum to Explainable Journalism",
+        "to": "Expand Explainable Journalism with the live story spime"
+      },
+      "description": {
+        "from": "Append a production update to Explainable Journalism after the public Papyrus story history guide ships. Use AI Is Coming for Journalism as the worked example and Machines on Machines as the site-wide example. Verify the public article, example and guide links and the new publication event.",
+        "to": "Revise Explainable Journalism structurally in place. Preserve and develop its correction argument, explain the public provenance readers can now inspect in Papyrus, walk through Vibe Journalism as the worked example, and explain what Machines on Machines shows across the publication. Publish after verifying the public Papyrus guide. Check the original publication date, source citations, new version, reader history and links."
+      }
+    }
+  }
+}

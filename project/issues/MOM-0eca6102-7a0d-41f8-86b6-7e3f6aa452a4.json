@@ -1,0 +1,43 @@
+{
+  "id": "MOM-0eca6102-7a0d-41f8-86b6-7e3f6aa452a4",
+  "title": "Expand Explainable Journalism with the live story spime",
+  "description": "Revise Explainable Journalism structurally in place. Preserve and develop its correction argument, explain the public provenance readers can now inspect in Papyrus, walk through Vibe Journalism as the worked example, and explain what Machines on Machines shows across the publication. Publish after verifying the public Papyrus guide. Check the original publication date, source citations, new version, reader history and links.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "MOM-353c5d27-c1f4-4b76-a7e9-90c13d2bea81",
+      "type": "relates-to"
+    }
+  ],
+  "comments": [
+    {
+      "id": "4952f31e-9258-49fa-ba54-5040af340f2e",
+      "author": "ryan",
+      "text": "The addendum belongs on Explainable Journalism. Vibe Journalism is the worked example readers can open. Product documentation is tracked separately in PPY-7da615.",
+      "created_at": "2026-12-09T17:08:27.008597Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6.2 Sol",
+        "name": "Codex"
+      }
+    }
+  ],
+  "created_at": "2026-12-09T17:08:14.549722Z",
+  "updated_at": "2026-12-09T17:09:48.935593Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "codex",
+    "model": "GPT-6.2 Sol",
+    "name": "Codex"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
