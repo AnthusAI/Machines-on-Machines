@@ -3,17 +3,162 @@
   "title": "Review the public spime on local article and post pages",
   "description": "Enable Papyrus story_spime and story_updated_date hooks locally on both public story types. Verify fixture and read-only production preview before Ryan approves the feature release.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
   "parent": "MOM-bc25c60f-4709-4fec-9872-7efa20ddf700",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e44a2d39-9a8b-4ca6-9be7-7c5f3fcafeb7",
+      "author": "ryan",
+      "text": "Testing the local reader with the real site checkout and an empty provenance environment exposed deterministic CI and fixture commands that still use the AI-facing CLI. Updating their local feature integration so projection and deployment utilities can run without claiming a person or inventing a model. The 5.176.0 schema release uses the established production commands and passed these same site tests.",
+      "created_at": "2026-12-08T19:10:12.936656Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "1c1d5ca4-f3c8-44eb-9240-cb14ab5d8527",
+      "author": "ryan",
+      "text": "The site now runs deterministic fixture projection and design-system synchronization through the engine build runner. Regenerated amplify.yml using a locally packaged feature engine. An isolated CI environment with no AI declaration or AWS credentials passed all 361 site unit tests and 607 scenarios. The feature remains local and will pin matching public packages only at its own release.",
+      "created_at": "2026-12-08T19:16:40.943012Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "1c3e079d-36d7-4d72-9949-64bcbb2f48de",
+      "author": "ryan",
+      "text": "The controlled reader article now renders the sixth and seventh published versions from immutable snapshots whose editorial records were drafts 12 and 13. The withheld post keeps Version 6 and its dated correction link. Both LAN previews passed an HTTP page check and expose no private draft number.",
+      "created_at": "2026-12-08T19:20:59.410703Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "c49c1a74-7b11-41e5-887e-28e0c8ec723e",
+      "author": "ryan",
+      "text": "Read-only production preview with the feature engine and local site hooks projected 2,685 pages with zero errors. /articles/explainable-journalism/ returns HTTP 200. The local Markdown body matches the public article; the static publisher adds its version-6 stamp on production. Verified the public cover source matches the checksum on its version-owned MediaAsset. No protected story content was changed.",
+      "created_at": "2026-12-08T19:25:30.896248Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "e8d5b818-454e-4dcf-bde7-41d8d55327eb",
+      "author": "ryan",
+      "text": "Refresh the local Explainable Journalism preview to distinguish the published version from the beginning of detailed comparisons, and verify the first publication date has no self-link.",
+      "created_at": "2026-12-08T21:22:37.697790Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "130caa69-101a-4e80-ac66-03c30d7cff23",
+      "author": "ryan",
+      "text": "Remove the visible per-entry link on the local reader and review a new locally authored story with post-rollout changes, including uploaded and replaced images.",
+      "created_at": "2026-12-08T21:30:56.958389Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "915be113-1ff9-436d-a7e5-71c89af1a995",
+      "author": "ryan",
+      "text": "The forward review uses a local writer capture, including immutable published snapshots and uploaded calibration images. The site keeps the staff manifest in test fixtures and projects only the reader-approved comparison and the current image. The town project review links to the separate calibration article.",
+      "created_at": "2026-12-08T21:34:59.345886Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "329f3752-5b94-470d-8906-b6642680317c",
+      "author": "ryan",
+      "text": "Reviewed the captured calibration story from the town project link. The six public entries show the text revision, byline, image upload, replacement and revised caption. The private draft at 09:33 left the public update at 09:30. The final PNG served over HTTP matches every byte of the 16,214-byte upload, and both approved historical pictures match the retained WebP files. The two site history features passed all three scenarios. The raw capture stays outside served files.",
+      "created_at": "2026-12-08T21:37:04.892180Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "387a8772-2669-4603-8a88-a05ee46e6fa8",
+      "author": "ryan",
+      "text": "The final local capture uses Bench team and Calibration team and passes the site vocabulary checks. All 361 site unittests passed. The complete site behavior suite passed 608 scenarios (195 skipped), including the six-entry review, final article image, and private-record checks.",
+      "created_at": "2026-12-08T21:38:37.095180Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "c58a02b3-a761-4934-a322-87415ae625e1",
+      "author": "ryan",
+      "text": "The forward demo now spans December 1–7, 2026. Checked the served article's six entries, its December 1 publication and December 7 update, the absence of the December 8 private draft, and the final image against the original bytes. All 361 site unittests and 608 behavior scenarios passed with the dated capture.",
+      "created_at": "2026-12-08T21:40:02.511854Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "gpt-6",
+        "name": "spimes"
+      }
+    },
+    {
+      "id": "78de2b1d-4ece-42ac-be88-817a7c6bd26b",
+      "author": "ryan",
+      "text": "Ryan approved the local reader. Branch feature/MOM-52e56e-spimes-local is proposed in https://github.com/AnthusAI/Machines-on-Machines/pull/452. The stable feature package from https://github.com/AnthusAI/Papyrus/pull/2273 is required before promoting the site. Amplify main job 206 on e932868 currently serves Papyrus 5.176.1.",
+      "created_at": "2026-12-09T00:15:54.809536Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6",
+        "name": "Codex"
+      }
+    },
+    {
+      "id": "2e8d5534-77a4-4ee8-8f53-1100f4f6f8ef",
+      "author": "ryan",
+      "text": "Ryan approved the local article and post review. Site #452 landed on develop and release #454 landed on main with both packages pinned to 5.178.0. All 361 site unit tests and 608 behavior scenarios passed against the registry packages.",
+      "created_at": "2026-12-09T01:04:34.001249Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "codex",
+        "model": "GPT-6",
+        "name": "Codex"
+      }
+    }
+  ],
   "created_at": "2026-12-08T17:38:39.836371Z",
-  "updated_at": "2026-12-08T17:41:14.790847Z",
-  "closed_at": null,
+  "updated_at": "2026-12-09T01:04:34.016210Z",
+  "closed_at": "2026-12-09T01:04:34.016178Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {}

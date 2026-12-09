@@ -3,7 +3,6 @@
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,7 +14,7 @@ sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from build_figure_style_guide import GUIDE_PATH, build_guide, contrast_ratio  # noqa: E402
 from render_figures import GALLERY_ROOT, LABEL_LIMIT_CHARACTERS, LABELS, MAX_PICTURE_BYTES, MAX_RATIO_DIFFERENCE, image_directive, load_mapping, load_tokens, png_size, role_colors, source_problems  # noqa: E402
-from tools.preview_local import papyrus_executable, static_directory_with_fixture_article_section  # noqa: E402
+from tools.preview_local import project_directory, static_directory_with_fixture_article_section  # noqa: E402
 
 GALLERY_FIGURES = ("cant-opt-out", "parked-car", "reach-through-the-wall", "search-nobody-sees", "wall-and-climb", "walls-and-gaps", "wiped-board")
 
@@ -232,11 +231,7 @@ class FigureThroughPapyrus(unittest.TestCase):
             projection = json.loads(projection_path.read_text())
             projection["images"] = {}
             projection_path.write_text(json.dumps(projection))
-            result = subprocess.run(
-                [papyrus_executable(), "--auth", "iam", "system", "pages", "project", "--all", "--from-dir", str(content_directory), "--static-dir", str(static_directory),
-                 "--knowledge-dir", str(REPOSITORY_ROOT / "tests" / "fixtures" / "knowledge"), "--out", str(output_directory)],
-                capture_output=True, text=True,
-            )
+            result = project_directory(content_directory, static_directory, output_directory)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
             page = next(output_directory.rglob("figure-test/index.html")).read_text()
             self.assertIn("papyrus-image-light", page)

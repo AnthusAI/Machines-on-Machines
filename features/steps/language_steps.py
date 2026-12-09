@@ -697,7 +697,10 @@ def step_engine_chrome(context, words):
 
 @then('the byline reads "{text}"')
 def step_byline(context, text):
-    assert f">{text}<" in context.language_page, re.findall(r">([^<>]*·[^<>]*)<", context.language_page)
+    from lxml.html import fromstring
+    header = fromstring(context.language_page).xpath('//header[contains(@class,"mom-article-header")]')[0]
+    found = header.xpath('./p[contains(@class,"mom-meta")]')[0].text_content()
+    assert found == text, found
 
 
 @then('the page exists in the language "{tag}" and its navigation is intact')

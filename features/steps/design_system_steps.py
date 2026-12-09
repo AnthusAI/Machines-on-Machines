@@ -47,6 +47,6 @@ def step_workflow(context):
     workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "deploy.yml").read_text()
     job = workflow[workflow.index("\n  design-system:"):]
     for expected in ("needs: deploy", "role/machines-on-machines-github-ci", "python3 tools/build_design_system.py --out",
-                     "papyrus figures publish-design-system", "--author-label", "PAPYRUS_GRAPHQL_AUTH: iam", "PAPYRUS_TENANT_ID: machines-on-machines"):
+                     "python -m papyrus.site_build publish-design-system", "--author-label", "PAPYRUS_GRAPHQL_AUTH: iam", "PAPYRUS_TENANT_ID: machines-on-machines"):
         assert expected in job, f"the design-system job lacks {expected!r}"
     assert "--dry-run" not in job, "the release job must really push"
