@@ -6,9 +6,8 @@ Feature: Videos and Findings show the best of each section
   order the whole site gives them: this week's first (the rolling seven-day window), then an editor's stars, then the crowd's prediction, newest within a tie,
   then the weeks before. No Reference is listed twice. The Markdown twin of each page stays one ranked list.
 
-  On Findings a block is rows of cards: with a lead the first block is "wide" (two rows of three) and no block is a feature; with no lead, the first block
-  features its best Reference on a row of its own; later sections thin out to one row of three; every row is full at any width. On Videos a block is at most two
-  rows of three video cards (see features/video-cards.feature), with its "More <section> videos…" link under them.
+  On Findings a block is a newspaper front sized by the editors' stars (features/findings-fronts.feature). On Videos a block is at most two rows of three
+  video cards (see features/video-cards.feature), with its "More <section> videos…" link under them.
 
   Scenario Outline: Sections take the place of the big Accepted header
     When I open the page "<route>"
@@ -47,28 +46,6 @@ Feature: Videos and Findings show the best of each section
     When I open the page "/videos/"
     Then "Fixture talk: agent traces in practice" comes before "Fixture talk: grading with judges"
     And "Fixture talk: cheaper evaluation runs" comes before "Fixture talk: an older evaluation keynote"
-
-  Scenario Outline: On Findings, with a lead the first block is wide and none is a feature, and without one the first block is the feature
-    Given the "<case>" Reference case is projected
-    When I open the case page "/findings/"
-    Then the references section "Privacy & Security" has the "<first>" layout
-    And the references section "Math & Science" has the "<second>" layout
-
-    Examples:
-      | case | first   | second  |
-      | some | wide    | wide    |
-      | all  | feature | wide    |
-
-  Scenario: The first block of a Findings page with no lead has one card on a row of its own
-    Given the "all" Reference case is projected
-    When I open the case page "/findings/"
-    Then the references section "Privacy & Security" has the "feature" layout with one card on its own row
-
-  Scenario: A Findings block's name links to the section's own list, and a block with more than it shows ends with a More link
-    Given the "some" Reference case is projected
-    When I open the case page "/findings/"
-    Then the references section "Privacy & Security" links to "/security/findings/" and ends with "More Privacy & Security findings…"
-    And the references section "Agents" links to "/agents/findings/" and has no More link
 
   Scenario: A Videos block's name links to the section's own list, and a block with more than its two rows ends with a More link
     Given the "some" Reference case is projected

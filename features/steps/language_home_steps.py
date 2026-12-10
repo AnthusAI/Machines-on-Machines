@@ -366,7 +366,7 @@ def step_list_hreflang(context, tag):
     assert "en" in found and tag in found and found["en"] != found[tag], found
 
 
-TITLE = re.compile(r'<(?:span|a) class="mom-reference-card-title"[^>]*>([^<]*)</(?:span|a)>')
+TITLE = re.compile(r'<(?:span|a) class="(?:mom-reference-card-title|rh-brief-title mom-finding-title)"[^>]*>([^<]*)</(?:span|a)>')
 
 
 @when('I read its first items as "{name}"')
@@ -389,7 +389,7 @@ def step_cards_status(context, words, english):
 
 @then('the cards\' titles carry lang "{tag}"')
 def step_cards_lang(context, tag):
-    assert re.search(rf'<(?:span|a) class="mom-reference-card-title" lang="{tag}"', main_of(context.language_page))
+    assert re.search(rf'<(?:span|a) class="(?:mom-reference-card-title|rh-brief-title mom-finding-title)" lang="{tag}"', main_of(context.language_page))
 
 
 @then('the page says "{a}", "{b}", "{c}", "{d}" and "{e}" and none of "{x}", "{y}", "{z}"')
