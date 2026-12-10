@@ -250,10 +250,12 @@ class ProjectedSiteTest(unittest.TestCase):
 
     def test_robots_txt_names_googlebot_and_google_extended_as_allowed(self):
         robots = (self.out / "robots.txt").read_text()
-        self.assertTrue(robots.startswith("User-agent: *\nAllow: /\n"))
-        self.assertIn("\nUser-agent: Googlebot\nAllow: /\n", robots)
-        self.assertIn("\nUser-agent: Google-Extended\nAllow: /\n", robots)
-        self.assertNotIn("Disallow", robots)
+        history = "Disallow: /_story-history/\n"
+        self.assertTrue(robots.startswith("User-agent: *\nAllow: /\n" + history))
+        self.assertIn("\nUser-agent: Googlebot\nAllow: /\n" + history, robots)
+        self.assertIn("\nUser-agent: Google-Extended\nAllow: /\n" + history, robots)
+        self.assertEqual(robots.count("Disallow:"), 3)
+        self.assertNotIn("Disallow: /\n", robots)
         self.assertTrue(robots.rstrip().endswith("/sitemap.xml"))
 
     def test_the_home_page_ends_with_findings_and_lists_each_accepted_reference_once(self):
