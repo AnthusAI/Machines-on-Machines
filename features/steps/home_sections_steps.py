@@ -122,8 +122,47 @@ def step_stylesheet(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     rule = re.search(r"\.rh-group > \.mom-worth-watching \{([^}]*)\}", text)
     assert rule, "no rule for the card"
-    assert "grid-column: 1 / -1" in rule.group(1) and "background: var(--brand)" in rule.group(1) and "border-radius" in rule.group(1)
+    assert "grid-column: 1 / -1" in rule.group(1) and "background: var(--panel)" in rule.group(1) and "border-radius" in rule.group(1)
     assert "border:" not in rule.group(1) and "outline" not in rule.group(1) and "box-shadow" not in rule.group(1)
+
+
+@then('the stylesheet "{path}" draws every Worth Watching panel in the quiet panel tone, not the brand colour')
+def step_worth_watching_quiet(context, path):
+    text = (context.output_directory / path.lstrip("/")).read_text()
+    rules = re.findall(r"([^{}]*(?:mom-worth-watching|\.rh-mosaic \.home-page-references)[^{}]*)\{([^}]*)\}", text)
+    assert rules, "no Worth Watching rules"
+    for selector, body in rules:
+        assert "var(--brand)" not in body and "var(--on-brand" not in body, (selector, body)
+    panels = [body for selector, body in rules if selector.strip().endswith((".rh-group > .mom-worth-watching", ".rh-mosaic .home-page-references"))]
+    assert len(panels) >= 2 and all("background: var(--panel)" in body for body in panels), panels
+
+
+def _media_before(text: str, position: int) -> str:
+    """The media query a rule at `position` sits in: the last @media prelude before it whose block is still open."""
+    depth, index = 0, position
+    while index > 0:
+        index -= 1
+        if text[index] == "}":
+            depth += 1
+        elif text[index] == "{":
+            if depth == 0:
+                start = text.rfind("@media", 0, index)
+                return text[start:index].strip() if start != -1 and "}" not in text[start:index] else ""
+            depth -= 1
+    return ""
+
+
+@then('the stylesheet "{path}" sets the sections in two columns only from 3200px designed, 2400 real pixels')
+def step_two_columns_very_wide(context, path):
+    text = (context.output_directory / path.lstrip("/")).read_text()
+    for rule in (".rh-features { display: block; column-count: 2;", ".mom-stories { column-count: 2;",
+                 ".mom-js .mom-home-posts { grid-column: 3;", ".mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }"):
+        found = [match.start() for match in re.finditer(re.escape(rule), text)]
+        assert found, rule
+        # The generated file holds each rule twice: as designed (phones) and at 75% (wider screens)
+        assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 2400px)", "@media (min-width: 3200px)"], (rule, [_media_before(text, p) for p in found])
+    three = [match.start() for match in re.finditer(re.escape(".rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }"), text)]
+    assert sorted(_media_before(text, position) for position in three) == ["@media (min-width: 1134px) and (max-width: 2399.25px)", "@media (min-width: 1512px) and (max-width: 3199px)"], [_media_before(text, p) for p in three]
 
 
 @then('the stylesheet "{path}" flows the topic sections into two balanced columns and never splits a section')

@@ -284,7 +284,7 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the page does not contain "media/assets/"
 
   Scenario: On a very wide window the cards stay the size they are on a laptop
-    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and the featured sections sit in two columns, so no card grows with the window.
+    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and on a very wide display (2400 real pixels and up) the featured sections sit in two columns, so no card grows with the window.
     Then the stylesheet "css/site-theme.css" gives the mosaic and the featured sections more columns on a very wide window
 
   Scenario: A story group's section name links to the section's page, and a group of more than one story ends with More
