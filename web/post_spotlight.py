@@ -8,13 +8,13 @@ from pathlib import Path
 from papyrus_content.projection.standard.prominence_blocks import build_rows, placements
 
 
-def read_selection(path: Path) -> dict[str, str]:
+def read_selection(path: Path, selection_key: str = "slugs") -> dict[str, str]:
     try:
         config = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {}
     selected = date.fromisoformat(config["selectedOn"])
-    return dict.fromkeys(config["slugs"], selected.isoformat())
+    return dict.fromkeys(config.get(selection_key, ()), selected.isoformat())
 
 
 def place_posts(page, entries, block, stream_rows, selection):
