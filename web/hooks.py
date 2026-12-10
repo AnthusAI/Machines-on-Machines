@@ -2531,7 +2531,7 @@ LIST_PATH_FORMATS = {ARTICLE_TYPE: ARTICLES_PATH_FORMAT, POST_TYPE: POSTS_PATH_F
 
 def _post_index_card(placement, page, index, count):
     entry = placement.entry
-    if placement.tier == "minimum" and (entry.image or entry.image_dark):
+    if placement.tier == "minimum" and (getattr(entry, "image", None) or getattr(entry, "image_dark", None)):
         return _brief_card(entry)
     return card(entry, page, "post", index, count, placement.tier)
 
