@@ -62,16 +62,6 @@ def step_science_threes(context):
     context.output_directory = _project(context.rated_rows, True)   # set for this scenario only: behave drops it when the scenario ends
 
 
-def _slot_rows(body):
-    """`[(pattern, columns, [tier, ...])]` of every prominence row in the markup, in reading order."""
-    found = []
-    for chunk in body.split('<div class="papyrus-row ')[1:]:
-        pattern, columns = re.match(r'papyrus-row--(\w+)[^"]*" data-columns="(\d)"', chunk).groups()
-        row = chunk.split('<div class="papyrus-row ')[0]
-        found.append((pattern, int(columns), re.findall(r'class="papyrus-slot" data-tier="(\w+)"', row)))
-    return found
-
-
 def _articles_block(context):
     start = context.page.index('<div class="mom-sf-cards">')
     return context.page[start:context.page.index("</main>")]
@@ -88,13 +78,13 @@ def step_drawn_once(context, title):
     assert len(re.findall(rf'<span class="mom-story-card-headline">{re.escape(title)}</span>', context.page)) == 1
 
 
-@then('the first row of the section\'s articles is a feature of "{title}" with one minimum card beside it')
+@then('the section\'s articles open with a feature of "{title}" in the main column, with minimum cards beside it')
 def step_first_feature_row(context, title):
     block = _articles_block(context)
-    pattern, columns, tiers = _slot_rows(block)[0]
-    assert (pattern, columns, tiers) == ("feature", 3, ["feature", "minimum"]), (pattern, columns, tiers)
-    first = block.split('data-tier="feature"', 1)[1]
-    assert title in first.split('data-tier="minimum"', 1)[0]
+    main = block.split('<div class="mom-front-main">', 1)[1].split('<div class="mom-front-rail">', 1)[0]
+    rail = block.split('<div class="mom-front-rail">', 1)[1]
+    assert re.findall(r'data-tier="(\w+)"', main)[0] == "feature" and title in main, main[:300]
+    assert 'data-tier="minimum"' in rail
 
 
 @then("the section's articles are all minimum cards")
@@ -116,7 +106,7 @@ def step_first_section(context, label):
 @then('the posts section "{label}" has the cover "{cover}", the brief "{brief}" and lines for the rest')
 def step_post_tiers(context, label, cover, brief):
     body = _section(context, label)[2]
-    slots = re.findall(r'<div class="papyrus-slot" data-tier="(\w+)">(<a class="[^"]*")', body)
+    slots = re.findall(r'<div class="papyrus-slot" data-tier="(\w+)"[^>]*>(<a class="[^"]*")', body)
     assert slots[0][0] == "lead" and "rh-brief-cover" in slots[0][1], slots[:3]
     assert slots[1][0] != "feature" or "rh-brief" in slots[1][1]
     features = [found for found in slots if found[0] == "feature"]

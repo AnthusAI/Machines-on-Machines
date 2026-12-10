@@ -42,9 +42,9 @@ Feature: The Articles page shows the articles, grouped by section
   Scenario: With no ratings every section is minimum cards in whole rows
     Ranking only sorts. A Story is drawn larger only when the editors rated it five stars (a lead) or four (a feature) and it is still inside its display window.
     Three stars, two, one and no rating are always a minimum card, and the first section is no larger than the last.
-    Then the section "Privacy & Security" shows only minimum cards in whole rows, with no lead and no feature
-    And the section "Law & Policy" shows only minimum cards in whole rows, with no lead and no feature
-    And the section "Field Notes" shows only minimum cards in whole rows, with no lead and no feature
+    Then the section "Privacy & Security" shows only minimum cards, with no lead and no feature
+    And the section "Law & Policy" shows only minimum cards, with no lead and no feature
+    And the section "Field Notes" shows only minimum cards, with no lead and no feature
     And the page has no featured card in any section
 
   Scenario: No section is hidden, and a section with more articles than shown says how many it has

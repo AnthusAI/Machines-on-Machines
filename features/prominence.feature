@@ -3,8 +3,10 @@ Feature: Index pages size Stories by quality and keep the best featured
   a five-star Story is the lead (the largest card) for 21 days from its publish date, a four-star Story is a feature (the middle size) for 7 days, and
   three stars, two, one and no rating are always the minimum size. A Story is shown once on a page. Papyrus core makes the plan (`page.prominent` and the
   `prominence` attribute of an include); this site only draws the sizes, and a card is never told a rating, only `lead`, `feature` or `minimum`.
-  The Articles page, the Posts page, a section's front, the home page's sections and a tag's listing all draw the same rows: a lead spans two columns and
-  two rows with two minimum cards stacked beside it, a feature spans two columns with its picture beside its words, and the rest are rows of three.
+  The Articles page, the Posts page, a section's front, the home page's sections and a tag's listing all draw a block as a newspaper front (Ryan,
+  2026-12-10): the lead and the features in a main column two thirds wide (a feature with its picture beside its words, on a panel), and the minimum
+  Stories as briefs with their blurbs in a side column beside it, never below it. The side column is as tall as the main column and shows as many whole
+  briefs as fit, best first (newspaper-fronts.feature). A block with no lead and no feature is a grid of briefs.
 
   Background:
     Given the site is projected with these ratings
@@ -24,7 +26,7 @@ Feature: Index pages size Stories by quality and keep the best featured
   Scenario: A section with only a four-star article has a feature and no lead
     When I open the page "/law-policy/"
     Then the section page has no lead article, because no article is rated five stars inside its display window
-    And the first row of the section's articles is a feature of "Four star law story" with one minimum card beside it
+    And the section's articles open with a feature of "Four star law story" in the main column, with minimum cards beside it
 
   Scenario: A section of three-star and unrated articles has only minimum cards
     When I open the page "/science/"
@@ -37,13 +39,13 @@ Feature: Index pages size Stories by quality and keep the best featured
 
   Scenario: A five-star article whose window has ended is a minimum card
     When I open the page "/articles/"
-    Then the section "Field Notes" shows only minimum cards in whole rows, with no lead and no feature
+    Then the section "Field Notes" shows only minimum cards, with no lead and no feature
 
   Scenario: The Articles page sizes each section from its own articles
     When I open the page "/articles/"
-    Then the section "Privacy & Security" has a lead drawn across two columns and two rows
+    Then the section "Privacy & Security" has a lead in its main column with minimum cards beside it
     And the section "Law & Policy" has a feature and no lead
-    And the section "Math & Science" shows only minimum cards in whole rows, with no lead and no feature
+    And the section "Math & Science" shows only minimum cards, with no lead and no feature
     And the section "Law & Policy" is not the first section
 
   Scenario: Every story is shown once on the Articles page
@@ -53,7 +55,7 @@ Feature: Index pages size Stories by quality and keep the best featured
 
   Scenario: The Posts page draws a lead as a cover, a feature as a brief and the rest as lines
     When I open the page "/posts/"
-    Then the section "Privacy & Security" has a lead drawn across two columns and two rows
+    Then the section "Privacy & Security" has a lead in its main column with minimum cards beside it
     And the posts section "Privacy & Security" has the cover "Five star security post", the brief "Four star security post" and lines for the rest
 
   Scenario: The home page features each section's own stories once

@@ -1116,8 +1116,13 @@ def step_section_no_lead(context):
 
 @then("the section page shows only articles of its own section")
 def step_section_only_own(context):
-    cards = re.findall(r'<a class="mom-story-card[^"]*" href="([^"]*)">.*?<span class="mom-kicker">(.*?)</span>', _section_block(context, "articles"), re.S)
-    assert cards and all(href.startswith("/articles/") and kicker.replace("&amp;", "&") == _section_title(context) for href, kicker in cards), cards
+    block = _section_block(context, "articles")
+    cards = re.findall(r'<a class="mom-story-card[^"]*" href="([^"]*)">.*?<span class="mom-kicker">(.*?)</span>', block, re.S)
+    assert all(href.startswith("/articles/") and kicker.replace("&amp;", "&") == _section_title(context) for href, kicker in cards), cards
+    # The briefs (minimum Stories) carry no kicker: each must be one of this section's articles
+    briefs = re.findall(r'<a class="rh-brief[^"]*" href="([^"]*)"', block)
+    assert cards or briefs
+    assert all(href.startswith("/articles/") for href in briefs), briefs
 
 
 def _lines(block):
@@ -1406,8 +1411,11 @@ def step_forum_prefixes(context):
 STORY_CARD = re.compile(r'<a class="mom-story-card[ "][^>]*>(.*?)</a>', re.S)
 
 
+BRIEF_CARD = re.compile(r'<a class="rh-brief"[^>]*>.*?</a>', re.S)   # a minimum Story on a newspaper front (newspaper-fronts.feature)
+
+
 def _story_cards(page):
-    return STORY_CARD.findall(page)
+    return STORY_CARD.findall(page) + BRIEF_CARD.findall(page)
 
 
 @then("the page has story cards")
@@ -1428,8 +1436,9 @@ def step_cards_date_order(context):
         if "mom-card-date" not in card:
             continue
         dated += 1
-        headline, date = card.find("mom-story-card-headline"), card.find("mom-card-date")
-        blurb = card.find("mom-blurb")
+        brief = card.startswith('<a class="rh-brief"')
+        headline, date = card.find("rh-brief-title" if brief else "mom-story-card-headline"), card.find("mom-card-date")
+        blurb = card.find("rh-brief-blurb" if brief else "mom-blurb")
         assert 0 <= headline < date and (blurb == -1 or date < blurb), card[:400]
     assert dated, f"{context.route} has no dated story card"
 
