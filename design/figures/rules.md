@@ -1,6 +1,6 @@
 # Figure rules
 
-These rules say how a Papyrus publication draws diagrams, charts and editorial illustrations. They name **roles**, never colors or fonts. A publication supplies the values in its own mapping file (here, `mapping.json`). Sizes are for the 960px canvas unless stated.
+These rules say how a Papyrus publication draws diagrams, charts and editorial illustrations. They name **roles**, never colors or fonts. A publication supplies the values in its own design system (here, `design-system/figures.json` and `design-system/tokens.json`; the brand book `design-system/README.md` and the component guidelines under `design-system/components/` say what each colour means and how figures are composed). Where the brand book and these rules differ, these rules win. Sizes are for the 960px canvas unless stated.
 
 The reader is an educated person with no background in the subject, in light or dark mode, and possibly colorblind. Most read on a wide screen, where an inline figure shows at about 630px; on a phone it shows at 343px and the reader pinches to read the detail. A figure may carry as much detail as the reader needs, as long as every word reads at article width and the point reads on a phone before zooming.
 
@@ -47,7 +47,7 @@ Shapes and lines have fixed meanings. Don't use them for anything else, and don'
 | Globe | The outside world, the internet | `<use href="#globe">` |
 | Check or cross badge | Passed or failed, appropriate or not | `<use href="#check">` or `<use href="#cross">`, 20 to 28px, always beside a word or a key that says which |
 | Row of identical tiles | Many alike | Repeat the tile |
-| Inverted tile | The one thing to look at | See section 5 |
+| Highlighted tile | The one thing to look at | See section 5 |
 | Bar with a break | A wall and its gap | `<rect height="10">` either side of a break of at least 48px |
 | Ring | Look closely here | `<circle fill="none" stroke-width="3">`; it never crosses a letter |
 | Dot on a line | A measured value | `<circle r="6">` in the series color; a hollow dot with a 3px stroke for a marked event |
@@ -67,7 +67,9 @@ Connectors are straight and run horizontally or vertically. Only chart series ma
 
 ## 4. Lines and containers
 
-- **Containers separate by fill first.** Layer `{ground}`, then `{inset}` panels, then tiles. Outline only a box that stands for a document, page, record or transcript, in `{outline}` at 2px. Never draw a divider.
+- **A figure stands out from the page.** `{ground}` is a frame that differs from the page (`{page}`): darker by day, lighter by night. `{inset}` panels inside it match the page. Never draw a figure straight onto the page colour.
+- **Containers separate by fill first.** Layer `{ground}`, then `{inset}` panels, then tiles (`{region}` for a neutral group inside a panel). Outline only a box that stands for a document, page, record or transcript, in `{outline}` at 2px, and the focal mark in `{focal-mark}`. Never draw a divider.
+- **Contrast is a budget.** Default text is `{ink}`; `{ink-strong}` is for the one label the reader must take away and for text on tints. No role is pure white or pure black.
 - **Lines exist only where they carry meaning**: a flow, a time rail, an axis, a gridline, a wall, a data series, a ring, an outline.
 - **Weights** on the 960px canvas: gridlines and ticks 1.5px (the minimum), outlines 2px, connectors, axes and rails 3px, chart series 4px, fixed-value series 7px, walls 10px.
 - Gridlines and ticks use `{grid}`; outlines use `{outline}`; everything else uses `{ink}` or `{ink-muted}` at full strength. There's no opacity anywhere.
@@ -76,11 +78,11 @@ Connectors are straight and run horizontally or vertically. Only chart series ma
 
 ## 5. The focal mark
 
-The focal mark is an **inverted tile**: `{focal}` fill with `{on-focal}` for everything on it, plus `data-focal="true"`. It works by lightness, so it survives colorblindness and needs no extra hue. Each figure has **at most one**. If two things seem focal, the figure has no point yet, or it's two figures.
+The focal mark is a **highlighted tile**: `{focal}` fill (seal yellow, like the disc behind ON in the wordmark) with `{on-focal}` for everything on it, plus `data-focal="true"`. It may carry a `{focal-mark}` outline (ink blue, 2 to 4px), and the one path that leads to it may be drawn in `{focal-mark}`. **Nothing is ever inverted**: by day text is darker than its fill, by night lighter, so there is no dark tile with light text in a Day picture. The highlight is told apart by its tint and its outline together, so it survives colorblindness. Each figure has **at most one**. If two things seem focal, the figure has no point yet, or it's two figures.
 
-In a chart, the focal mark is the label tile of the series the figure is about. In an illustration, it is the single subject in `{focal}`, with `data-focal="true"` on its group.
+In a chart, the focal mark is the label tile of the series the figure is about, and that series is drawn in `{focal-mark}`. In an illustration, it is the single subject in `{focal}`, with `data-focal="true"` on its group.
 
-No other hue is ever added. `{brand}` belongs to the publication's own furniture, so it never appears in a diagram or chart.
+No hue is added beyond the roles in `figures.json`. `{brand}` belongs to the publication's own furniture, so it never appears in a diagram or chart.
 
 ## 6. Who made what
 
@@ -94,6 +96,7 @@ No other hue is ever added. `{brand}` belongs to the publication's own furniture
 - Machine and human tints are nearly the same lightness, so **the tint alone says nothing**. Each tinted tile also carries the `#machine` or `#person` glyph, or a word that says who.
 - If people and machines share a figure and the labels don't make clear who acted, add a key.
 - Illustrations are exempt: their tints are paint, not provenance (section 11).
+- Two more categories exist for explanatory figures: `{model-fill}` with `{model-mark}` and `{on-model}` (violet) for learned components, and `{alert-fill}` with `{alert-mark}` and `{on-alert}` (muted red) for sensitive data, attacks and failures. Use one only when that meaning is the point; at most two category tints in one figure, each with a word or glyph that says what it is.
 
 ## 7. Telling series apart
 
@@ -148,7 +151,7 @@ Set type only with these classes. Each is a role in the mapping. Sizes scale wit
 
 A forecast or invented scenario must never look like data or a documented event. A stamp goes on a figure only when, shared alone, it could be mistaken for a record of fact. A general point or a scene setter needs none: the text around it says what it is.
 
-- Set `labelled_as` to `forecast` or `invented`, and carry the exact stamp: `FORECAST, NOT DATA` or `SCENARIO`. Otherwise set it to `none`. Put the stamp first, at the top-left.
+- Set `labelled_as` to `forecast` or `invented`, and carry the exact stamp: `FORECAST, NOT DATA` or `INVENTED EXAMPLE`. Otherwise set it to `none`. Put the stamp first, at the top-left.
 - A forecast chart sits on `url(#hatch-pattern)` and has **no numbers, tick marks, gridlines, units or data points**. Its axes are words, such as "Today" and "Five years out". Whatever is projected is dashed.
 - The alt text says in words what the figure is.
 - Only real measurements get numbers, and they name a source in the credit.
@@ -161,7 +164,7 @@ An illustration is for a place or a moment, not an explanation. It shares its la
 - **View**: flat side elevation. No perspective, no ground shadow, no gradient, no texture, no outlines.
 - **Shapes**: rectangles with corners of at least 12px, discs and simple curves. People are silhouettes with no faces; use the person glyph's proportions.
 - **One large disc** cropped by the canvas edge, as in the placeholder art's `eclipse` and `moon` compositions.
-- **Palette**: `{ground}`, `{inset}`, `{machine-fill}`, `{human-fill}`, `{human-mark}`, `{brand}`, `{structure}`, and `{focal}` with `{on-focal}` on the subject only. No more than six in one figure. Draw the setting (walls, doors, furniture) in `{structure}`, so it stays visible in both themes without competing. Anything the reader must pick out, at night too, needs at least 3:1 against what is behind it: use `{focal}`, `{human-mark}` or `{ink-muted}`, not `{brand}` or `{human-fill}`. Here the fills are paint and say nothing about provenance. Don't put machine or human glyphs in an illustration.
+- **Palette**: `{ground}`, `{inset}`, `{machine-fill}`, `{human-fill}`, `{human-mark}`, `{brand}`, `{structure}`, and `{focal}` with `{on-focal}` and `{focal-mark}` on the subject only. No more than six in one figure. Draw the setting (walls, doors, furniture) in `{structure}`, so it stays visible in both themes without competing. Anything the reader must pick out, at night too, needs at least 3:1 against what is behind it: use `{focal}`, `{human-mark}` or `{ink-muted}`, not `{brand}` or `{human-fill}`. Here the fills are paint and say nothing about provenance. Don't put machine or human glyphs in an illustration.
 - **Subject**: exactly one in `{focal}`, in the lower third.
 - **Words**: only what a real sign would say, in `t-head`. An illustration carries no stamp.
 - It never depicts a real person, a real place or a real brand. No generated imagery unless an editor asks for it.
@@ -187,6 +190,6 @@ An illustration is for a place or a moment, not an explanation. It shares its la
 2. `surrounding_text` holds the same information as the picture.
 3. The tool reports `ok` with no problems. Read its notes.
 4. View both pictures at 630px wide: can you read every word? Then at 343px: does the point come across before zooming? Do they make sense with color removed?
-5. One focal mark or none.
+5. One focal mark or none, highlighted and never inverted. Does the frame stand out from the page in both pictures?
 6. Forecast or invented? Stamped.
 7. Ask a person to confirm, then fill in `approved_by`.

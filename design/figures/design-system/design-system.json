@@ -1,0 +1,24 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T14:35:54Z"
+ },
+ "title": "Machines on Machines Figures",
+ "namespace": "MoMFigures",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Ryan",
+  "at": "2026-12-10T18:54:15Z",
+  "via": "Claude chat",
+  "note": "Retargeted to Machines on Machines: site palette (ink blue, seal yellow), Anton + Archivo + Geist Mono, frame always differs from the page."
+ }
+}

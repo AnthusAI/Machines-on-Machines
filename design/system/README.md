@@ -75,11 +75,12 @@ The brand is bold but secondary: it never sits above the first piece of content.
 
 ## Figures
 
-Diagrams, charts and illustrations follow their own written system in `design/figures/` in the site repository. Start with `design/figures/README.md`; the full rules are in `design/figures/rules.md`. The worked figures are under Assets, in the Figures group. In brief:
+Diagrams, charts and illustrations follow their own written system in `design/figures/` in the site repository, with their own design system (`design/figures/design-system/`, a Claude design system in Papyrus's native layout: brand book, component guidelines, figure tokens). Start with `design/figures/README.md`; the full rules are in `design/figures/rules.md`. The worked figures are under Assets, in the Figures group. In brief:
 
 - **Draw only when it helps**, and write the acceptance criteria first: who it's for, what it shows, how it complements the text. The text around a figure conveys the same information.
-- **Lines carry meaning or don't exist.** Containers separate by fill; only a document, page or transcript box is outlined, 2px in `figure-structure`. Gridlines are 1.5px in `figure-grid`, the thinnest line on the 960px canvas.
-- **One focal mark:** an inverted `ink` tile with `paper` on it. It works by lightness, so no hue is added. `brand` navy stays out of diagrams and charts.
+- **A figure stands out from the page:** its frame is darker than `paper` by day and lighter by night; the panel inside matches the page.
+- **Lines carry meaning or don't exist.** Containers separate by fill; only a document, page or transcript box is outlined. Gridlines are the thinnest line on the 960px canvas.
+- **One focal mark:** a seal-yellow highlight with ink-blue text, and an optional ink-blue outline, like the disc behind ON. Nothing in a figure is ever inverted. `brand` navy stays out of diagrams and charts.
 - **Machine and human tints** mean what they mean everywhere, and always travel with the robot or person glyph, or a word. Places, data and ideas are neutral.
 - **Series differ by label, line style, pattern and point shape**, never by color alone.
 - **Type:** Anton and Archivo only, on one 960px canvas, with nothing under 12px at the 630px article width (19px on the canvas). On a phone the reader pinches to read the detail. Lines of text run about 25 characters.

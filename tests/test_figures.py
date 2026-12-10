@@ -67,10 +67,15 @@ class FigureSources(unittest.TestCase):
             for label in re.findall(r"<text[^>]*>([^<]*)</text>", figure_source(slug)):
                 self.assertLessEqual(len(label), LABEL_LIMIT_CHARACTERS, f"{slug}: {label}")
 
-    def test_outlines_are_drawn_only_in_the_outline_role(self):
+    def test_outlines_are_drawn_only_in_the_outline_role_or_on_the_focal_mark(self):
         for slug in GALLERY_FIGURES:
             for stroke in re.findall(r'<rect[^>]*\sstroke="([^"]+)"', figure_source(slug)):
-                self.assertEqual(stroke, "{outline}", slug)
+                self.assertIn(stroke, ("{outline}", "{focal-mark}"), slug)
+
+    def test_no_focal_mark_is_an_inverted_ink_tile(self):
+        for slug in GALLERY_FIGURES:
+            for tile in re.findall(r'<rect[^>]*data-focal="true"[^>]*>', figure_source(slug)):
+                self.assertIn('fill="{focal}"', tile, slug)
 
     def test_a_tile_outlined_in_ink_is_refused(self):
         source = figure_source("search-nobody-sees").replace('stroke="{outline}"', 'stroke="{ink}"', 1)
