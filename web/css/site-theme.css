@@ -143,14 +143,12 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-halftone-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .mom-halftone[data-too-short] { visibility: hidden; }
 }
-/* The page header on Articles, Posts, Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
+/* The page header on Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
    Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns until the article rows go two
    sections across (1840px designed), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
 @media (min-width: 900px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }
   .mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head,
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row,
   .mom-refs-page:has(> .mom-page-top > .mom-halftone) .mom-refs-lead > .mom-refs-row:first-of-type,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .papyrus-group-head,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .mom-refs-row:first-of-type { margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }
@@ -236,8 +234,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 @media (max-width: 639px) {
   .mom-story-grid > .mom-story-card { padding-bottom: var(--space-12); }
   .mom-page .home-page-grid > li:has(> .mom-reference-card), .mom-page .home-page-grid > li:has(> .mom-thread-card) { padding-bottom: var(--space-10); }
-  .mom-stories-row.papyrus-group, .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
-  .mom-stories-section .mom-stories-row + .mom-stories-row { margin-top: var(--space-12); }
+  .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
 }
 .mom-story-grid > .mom-story-card > .mom-kicker { grid-row: 2; margin-top: var(--space-3); }
 .mom-story-grid > .mom-story-card > .mom-chip-row { grid-row: 3; margin-top: var(--space-3); }
@@ -731,34 +728,106 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .papyrus-group-title { font-size: 32px; }
 }
 
-/* Articles and Posts pages: each section is a head and rows of the home page's groups, so every row is full whatever the width. The section's tier (data-tier) sets how much is made of its first story: feature, a wide card across two columns, or a plain grid. */
-.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
-.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
-.mom-stories-row.papyrus-group { margin-top: 0; }
-.mom-stories-row + .mom-stories-row { margin-top: var(--space-7); }
-.mom-stories-row[data-count="3"] > .rh-wide { grid-column: span 2; }
-.papyrus-group-more a { color: inherit; }
-/* With room for columns, the site title card hangs in the last column beside the top section, so that section's head and first row stop one column short of it */
-@media (min-width: 900px) {
-  .mom-stories-section[data-rank="0"] > .papyrus-group-head, .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row { margin-right: calc((100% + var(--space-5)) / var(--mom-cols, 3)); }
+/* Prominence rows (Papyrus epic PPY-3c4b68). Ranking only sorts; the editors' stars set how large a Story is drawn and for how long, like a department-store display window.
+   A lead (five stars, inside its window) is the largest card, a feature (four stars, inside its window) the middle one, and every other Story is a minimum card, always.
+   The markup names layouts only (`papyrus-row--lead`, `data-tier`); no rating or dwell is in it. The Articles and Posts pages, a section's front, a language edition's pages,
+   a tag's listing and the home page's groups all draw the same rows, and every rule is under .mom-page so it holds over the layout rules Papyrus carries in a page's own style element.
+   One column on a phone, two on a tablet, three from 900px, never more than three across at any width. Every picture stays 16:9 in its .mom-media frame (the frame's own width
+   sets its height on the 4px rhythm), and a card never stretches to the height of the card beside it. No borders, no hairlines. */
+.mom-page .papyrus-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin: 0; min-width: 0; }
+.mom-page .papyrus-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12) var(--space-5); align-items: start; min-width: 0; }
+.mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; grid-row: auto; min-width: 0; }
+.mom-page .papyrus-slot > * { height: auto; }
+.mom-page .papyrus-slot > .mom-story-card { padding-bottom: 0; }
+.mom-page .papyrus-slot[data-tier="lead"] > .mom-story-card .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 28px / 32px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 17px; line-height: 24px; }
+/* The group of a home page section: its head, then the rows; the rows take the whole group however many cards it holds */
+.papyrus-group:has(> .papyrus-rows) { grid-template-columns: minmax(0, 1fr); }
+.papyrus-group > .papyrus-rows { grid-column: 1 / -1; }
+.papyrus-group > .papyrus-rows + .mom-more, .mom-stories-section > .papyrus-rows + .mom-more { margin-top: var(--space-7); }
+
+/* Posts in rows: a lead is a cover (a 16:9 picture over its headline), a feature a brief (a square picture beside its headline) and a minimum a line (headline and date) */
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: var(--space-3); }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-media { width: 100%; }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font: 800 28px / 32px var(--font-text); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief { grid-template-columns: 120px minmax(0, 1fr); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .mom-media { width: 120px; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .rh-brief-title { font: 800 24px / 28px var(--font-text); }
+.mom-page .papyrus-slot[data-tier="minimum"] > .mom-post-line { height: 100%; }
+
+/* A tablet: two across. A lead and a feature take the whole row, and so does the card left alone by an odd count, so no cell is empty. */
+@media (min-width: 640px) {
+  .mom-page .papyrus-rows { gap: var(--space-8); }
+  .mom-page .papyrus-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1), .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(n), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A card that has the whole row to itself, or a feature's two columns, draws its picture beside its words */
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card .mom-story-card-headline { font-size: 28px; line-height: 32px; }
+  .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 900px) and (max-width: 1511px) {
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo .mom-story-card-headline { font-size: 28px; line-height: 32px; }
-}
-/* Very wide displays: a section's rows sit two across, as the home page's featured sections do, so a card stays the size it is on a laptop instead of 900px wide. A row of one stays full width because it is already a picture beside its words. */
-@media (min-width: 1840px) {
-  .mom-stories-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: var(--space-7); align-items: start; }
-  .mom-stories-section > * { min-width: 0; margin-top: 0; }
-  .mom-stories-section > .papyrus-group-head, .mom-stories-section > .mom-more, .mom-stories-section > .mom-stories-row[data-count="1"] { grid-column: 1 / -1; }
-  .mom-stories-section > .papyrus-group-head { margin-bottom: 0; }
-}
+/* On a tablet the card a feature row leaves, and the third card of a row of three, have the whole row: they draw their picture beside their words too */
 @media (min-width: 640px) and (max-width: 899px) {
-  .mom-stories-row[data-count="3"] > .rh-wide ~ *, .mom-stories-row[data-count="3"]:not(:has(> .rh-wide)) > :nth-child(3) { grid-column: span 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) { grid-column: 1 / -1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 28px; line-height: 32px; }
 }
-@media (max-width: 639px) {
-  .mom-stories-row[data-count] > .rh-wide { grid-column: 1 / -1; }
-  .mom-stories-section .rh-first .mom-story-card-headline { font: 800 24px / 28px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+/* Three across, never more, however wide the window: a lead spans two columns and two rows with two minimum cards stacked beside it, a feature spans two columns with
+   one beside it (on the right, and on the left in a mirrored row, so the featured cards alternate down the page), and a card alone in a row spans it */
+@media (min-width: 900px) {
+  .mom-page .papyrus-row, .mom-page .papyrus-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(3) { grid-column: 3; grid-row: 2; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(1) { grid-column: 2 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A minimum card alone in a row keeps the width of a minimum card: its picture is one column of three, its words the other two */
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  /* Back to a stacked card where a tablet widened it */
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card { display: flex; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 24px; line-height: 28px; }
+}
+/* Very wide windows: the Articles and Posts pages set their sections in two columns, a section never split, so a card stays the size it is on a laptop */
+@media (min-width: 1840px) {
+  .mom-stories { column-count: 2; column-gap: var(--space-5); }
+  .mom-stories > .mom-page-top { column-span: all; }
+  .mom-stories > .mom-stories-section { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
+}
+/* The Articles and Posts pages: a head over each section's rows */
+.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
+/* The site title card hangs over the page header; the first section starts below it */
+@media (min-width: 900px) { .mom-stories-section[data-rank="0"] { margin-top: calc(var(--space-12) * 3); } }
+.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
+.papyrus-group-more a { color: inherit; }
+
+/* On a very wide window a section front's rows stay as wide as they are on a laptop: three across, never more, so a card is never stretched across a monitor */
+.mom-sf-cards > .papyrus-rows { max-width: 1620px; }
+
+/* A section front with no five-star Story in its window has no lead: the site title card and the conversations take the head of the page, and the rows follow */
+@media (min-width: 900px) {
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side { grid-column: 1 / -1; height: auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--mom-cols, 3), minmax(0, 1fr)); grid-template-rows: auto; column-gap: var(--space-5); align-items: start; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-card { grid-column: 1; grid-row: 1; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-rail { grid-column: 2 / -1; grid-row: 1; margin: 0 0 0 var(--space-5); }
 }
 
 /* Latest Posts mosaic: three columns wide, two at tablet, one at phone. Each cell spans its count (a tile spans two); dense packing fills any hole. */
@@ -901,7 +970,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 5) { display: none; }
 }
 @media (min-width: 1840px) and (max-width: 2199px) {
-  .mom-sf-cards > :nth-child(n + 11), .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
+  .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 6) { display: none; }
 }
 
@@ -1197,14 +1266,12 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-halftone-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .mom-halftone[data-too-short] { visibility: hidden; }
 }
-/* The page header on Articles, Posts, Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
+/* The page header on Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
    Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns until the article rows go two
    sections across (1840px designed), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
 @media (min-width: 675px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }
   .mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head,
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row,
   .mom-refs-page:has(> .mom-page-top > .mom-halftone) .mom-refs-lead > .mom-refs-row:first-of-type,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .papyrus-group-head,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .mom-refs-row:first-of-type { margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }
@@ -1290,8 +1357,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 @media (max-width: 479.25px) {
   .mom-story-grid > .mom-story-card { padding-bottom: var(--space-12); }
   .mom-page .home-page-grid > li:has(> .mom-reference-card), .mom-page .home-page-grid > li:has(> .mom-thread-card) { padding-bottom: var(--space-10); }
-  .mom-stories-row.papyrus-group, .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
-  .mom-stories-section .mom-stories-row + .mom-stories-row { margin-top: var(--space-12); }
+  .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
 }
 .mom-story-grid > .mom-story-card > .mom-kicker { grid-row: 2; margin-top: var(--space-3); }
 .mom-story-grid > .mom-story-card > .mom-chip-row { grid-row: 3; margin-top: var(--space-3); }
@@ -1785,34 +1851,106 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .papyrus-group-title { font-size: 24px; }
 }
 
-/* Articles and Posts pages: each section is a head and rows of the home page's groups, so every row is full whatever the width. The section's tier (data-tier) sets how much is made of its first story: feature, a wide card across two columns, or a plain grid. */
-.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
-.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
-.mom-stories-row.papyrus-group { margin-top: 0; }
-.mom-stories-row + .mom-stories-row { margin-top: var(--space-7); }
-.mom-stories-row[data-count="3"] > .rh-wide { grid-column: span 2; }
-.papyrus-group-more a { color: inherit; }
-/* With room for columns, the site title card hangs in the last column beside the top section, so that section's head and first row stop one column short of it */
-@media (min-width: 675px) {
-  .mom-stories-section[data-rank="0"] > .papyrus-group-head, .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row { margin-right: calc((100% + var(--space-5)) / var(--mom-cols, 3)); }
+/* Prominence rows (Papyrus epic PPY-3c4b68). Ranking only sorts; the editors' stars set how large a Story is drawn and for how long, like a department-store display window.
+   A lead (five stars, inside its window) is the largest card, a feature (four stars, inside its window) the middle one, and every other Story is a minimum card, always.
+   The markup names layouts only (`papyrus-row--lead`, `data-tier`); no rating or dwell is in it. The Articles and Posts pages, a section's front, a language edition's pages,
+   a tag's listing and the home page's groups all draw the same rows, and every rule is under .mom-page so it holds over the layout rules Papyrus carries in a page's own style element.
+   One column on a phone, two on a tablet, three from 900px, never more than three across at any width. Every picture stays 16:9 in its .mom-media frame (the frame's own width
+   sets its height on the 4px rhythm), and a card never stretches to the height of the card beside it. No borders, no hairlines. */
+.mom-page .papyrus-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin: 0; min-width: 0; }
+.mom-page .papyrus-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12) var(--space-5); align-items: start; min-width: 0; }
+.mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; grid-row: auto; min-width: 0; }
+.mom-page .papyrus-slot > * { height: auto; }
+.mom-page .papyrus-slot > .mom-story-card { padding-bottom: 0; }
+.mom-page .papyrus-slot[data-tier="lead"] > .mom-story-card .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 21px / 24px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 14px; line-height: 21px; }
+/* The group of a home page section: its head, then the rows; the rows take the whole group however many cards it holds */
+.papyrus-group:has(> .papyrus-rows) { grid-template-columns: minmax(0, 1fr); }
+.papyrus-group > .papyrus-rows { grid-column: 1 / -1; }
+.papyrus-group > .papyrus-rows + .mom-more, .mom-stories-section > .papyrus-rows + .mom-more { margin-top: var(--space-7); }
+
+/* Posts in rows: a lead is a cover (a 16:9 picture over its headline), a feature a brief (a square picture beside its headline) and a minimum a line (headline and date) */
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: var(--space-3); }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-media { width: 100%; }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font: 800 21px / 24px var(--font-text); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief { grid-template-columns: 90px minmax(0, 1fr); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .mom-media { width: 90px; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .rh-brief-title { font: 800 18px / 21px var(--font-text); }
+.mom-page .papyrus-slot[data-tier="minimum"] > .mom-post-line { height: 100%; }
+
+/* A tablet: two across. A lead and a feature take the whole row, and so does the card left alone by an odd count, so no cell is empty. */
+@media (min-width: 480px) {
+  .mom-page .papyrus-rows { gap: var(--space-8); }
+  .mom-page .papyrus-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1), .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(n), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A card that has the whole row to itself, or a feature's two columns, draws its picture beside its words */
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card .mom-story-card-headline { font-size: 21px; line-height: 24px; }
+  .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 675px) and (max-width: 1133.25px) {
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo .mom-story-card-headline { font-size: 21px; line-height: 24px; }
-}
-/* Very wide displays: a section's rows sit two across, as the home page's featured sections do, so a card stays the size it is on a laptop instead of 900px wide. A row of one stays full width because it is already a picture beside its words. */
-@media (min-width: 1380px) {
-  .mom-stories-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: var(--space-7); align-items: start; }
-  .mom-stories-section > * { min-width: 0; margin-top: 0; }
-  .mom-stories-section > .papyrus-group-head, .mom-stories-section > .mom-more, .mom-stories-section > .mom-stories-row[data-count="1"] { grid-column: 1 / -1; }
-  .mom-stories-section > .papyrus-group-head { margin-bottom: 0; }
-}
+/* On a tablet the card a feature row leaves, and the third card of a row of three, have the whole row: they draw their picture beside their words too */
 @media (min-width: 480px) and (max-width: 674.25px) {
-  .mom-stories-row[data-count="3"] > .rh-wide ~ *, .mom-stories-row[data-count="3"]:not(:has(> .rh-wide)) > :nth-child(3) { grid-column: span 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) { grid-column: 1 / -1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 21px; line-height: 24px; }
 }
-@media (max-width: 479.25px) {
-  .mom-stories-row[data-count] > .rh-wide { grid-column: 1 / -1; }
-  .mom-stories-section .rh-first .mom-story-card-headline { font: 800 18px / 21px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+/* Three across, never more, however wide the window: a lead spans two columns and two rows with two minimum cards stacked beside it, a feature spans two columns with
+   one beside it (on the right, and on the left in a mirrored row, so the featured cards alternate down the page), and a card alone in a row spans it */
+@media (min-width: 675px) {
+  .mom-page .papyrus-row, .mom-page .papyrus-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(3) { grid-column: 3; grid-row: 2; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(1) { grid-column: 2 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A minimum card alone in a row keeps the width of a minimum card: its picture is one column of three, its words the other two */
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  /* Back to a stacked card where a tablet widened it */
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card { display: flex; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 18px; line-height: 21px; }
+}
+/* Very wide windows: the Articles and Posts pages set their sections in two columns, a section never split, so a card stays the size it is on a laptop */
+@media (min-width: 1380px) {
+  .mom-stories { column-count: 2; column-gap: var(--space-5); }
+  .mom-stories > .mom-page-top { column-span: all; }
+  .mom-stories > .mom-stories-section { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
+}
+/* The Articles and Posts pages: a head over each section's rows */
+.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
+/* The site title card hangs over the page header; the first section starts below it */
+@media (min-width: 675px) { .mom-stories-section[data-rank="0"] { margin-top: calc(var(--space-12) * 3); } }
+.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
+.papyrus-group-more a { color: inherit; }
+
+/* On a very wide window a section front's rows stay as wide as they are on a laptop: three across, never more, so a card is never stretched across a monitor */
+.mom-sf-cards > .papyrus-rows { max-width: 1215px; }
+
+/* A section front with no five-star Story in its window has no lead: the site title card and the conversations take the head of the page, and the rows follow */
+@media (min-width: 675px) {
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side { grid-column: 1 / -1; height: auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--mom-cols, 3), minmax(0, 1fr)); grid-template-rows: auto; column-gap: var(--space-5); align-items: start; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-card { grid-column: 1; grid-row: 1; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-rail { grid-column: 2 / -1; grid-row: 1; margin: 0 0 0 var(--space-5); }
 }
 
 /* Latest Posts mosaic: three columns wide, two at tablet, one at phone. Each cell spans its count (a tile spans two); dense packing fills any hole. */
@@ -1955,7 +2093,7 @@ body.mom .home-page-excerpt { font-size: 14px; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 5) { display: none; }
 }
 @media (min-width: 1380px) and (max-width: 1649.25px) {
-  .mom-sf-cards > :nth-child(n + 11), .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
+  .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 6) { display: none; }
 }
 
