@@ -2,6 +2,8 @@ import re
 
 from behave import then, when
 
+from reference_list_steps import CARD_ADDRESS  # noqa: E402
+
 SECTION = re.compile(r'<section class="mom-section mom-refs-section(?: mom-video-section)?" aria-label="([^"]*)" data-rank="(\d+)"(?: data-tier="(\w+)")?>(.*?)</section>', re.S)
 
 
@@ -37,20 +39,9 @@ def step_item_order(context, label, first, second):
     assert one != -1 and two != -1 and one < two, f"{first!r} at {one}, {second!r} at {two}"
 
 
-@then('the references section "{label}" has the "{tier}" layout')
-def step_tier(context, label, tier):
-    assert _section(context, label)[2] == tier
-
-
-@then('the references section "{label}" has the "{tier}" layout with one card on its own row')
-def step_feature(context, label, tier):
-    body = _section(context, label)[3]
-    assert _section(context, label)[2] == tier and body.count('data-count="1"') == 1 and body.index('data-count="1"') < body.index('data-count="2"' if 'data-count="2"' in body else 'data-count="3"')
-
-
 @then("no card on the page links to the same address twice")
 def step_unique(context):
-    hrefs = re.findall(r'<a class="mom-reference-card" href="([^"]*)"', context.page)
+    hrefs = CARD_ADDRESS.findall(context.page)
     assert hrefs and len(hrefs) == len(set(hrefs)), hrefs
 
 

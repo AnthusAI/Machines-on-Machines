@@ -60,7 +60,7 @@ def step_thread_count(context, count, heading_id):
 
 @then('the reference card for "{address}" is drawn with the "{composition}" placeholder art')
 def step_reference_art(context, address, composition):
-    card = re.search(rf'<a class="mom-reference-card" href="{re.escape(address)}">.*?</a>', context.page, re.S)
+    card = re.search(rf'<a class="(?:mom-reference-card[^"]*|rh-brief rh-finding)" href="{re.escape(address)}".*?</a>', context.page, re.S)   # a card, or a brief on a Findings front
     assert card, f"no card for {address}"
     assert f"mom-art-{composition}" in card.group(0), card.group(0)[:300]
 
@@ -577,7 +577,7 @@ def step_card_night_css(context, path):
 @then("an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings")
 def step_real_rated_card(context):
     page = (context.output_directory / "findings" / "index.html").read_text()
-    assert "mom-reference-card" in page and 'class="home-page-tile"' not in page
+    assert ("mom-reference-card" in page or "rh-brief rh-finding" in page) and 'class="home-page-tile"' not in page   # a card, or a brief on a Findings front
     assert "of 5 stars" not in page and "mom-stars" not in page and "home-page-stars" not in page
 
 

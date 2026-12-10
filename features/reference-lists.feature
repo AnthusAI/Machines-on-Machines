@@ -1,4 +1,5 @@
 Feature: Every video and finding can be reached, however many are filed under a section
+  Findings are drawn as newspaper fronts sized by the editors' stars (features/findings-fronts.feature); the layout scenarios here are the Videos page's.
   The Videos page and the Findings page show every accepted Reference whether a publication files all, some or none of them under a newsroom
   section. References that are in no section never get a heading, not "All videos" and not "Not in a section yet": at the top a lead of the four most
   recent, best ones, then a block for each section with its best few (the section's name links to its own list and the block says "More <section>
@@ -27,7 +28,6 @@ Feature: Every video and finding can be reached, however many are filed under a 
     Examples:
       | route     | kind     | first |
       | /videos/  | videos   | 60    |
-      | /findings/ | findings | 50    |
 
   Scenario Outline: Some filed under a section: the lead takes the best of the rest, and each section has a block
     Given the "some" Reference case is projected
@@ -42,7 +42,6 @@ Feature: Every video and finding can be reached, however many are filed under a 
     Examples:
       | route      | kind     |
       | /videos/   | videos   |
-      | /findings/ | findings |
 
   Scenario Outline: Everything filed under a section: only blocks, no lead, no list and no empty sentence
     Given the "all" Reference case is projected
@@ -55,11 +54,6 @@ Feature: Every video and finding can be reached, however many are filed under a 
       | /videos/   |
       | /findings/ |
 
-  Scenario: Everything filed under a section: the first block of Findings has the feature layout
-    Given the "all" Reference case is projected
-    When I open the case page "/findings/"
-    Then the first block is "Privacy & Security" with the "feature" layout
-
   Scenario Outline: Only a few References: the lead holds the unfiled ones and nothing else is drawn for them
     Given the "few" Reference case is projected
     When I open the case page "<route>"
@@ -69,7 +63,6 @@ Feature: Every video and finding can be reached, however many are filed under a 
     Examples:
       | route      | kind     |
       | /videos/   | videos   |
-      | /findings/ | findings |
 
   Scenario Outline: Nothing accepted yet: the page says so and draws no block
     Given the "empty" Reference case is projected

@@ -296,15 +296,6 @@ class ReferencesBySectionTest(unittest.TestCase):
         placed = [name for _, group in self.labels(references) for name in group]
         self.assertEqual(sorted(placed), ["1", "2", "3", "4", "5"])
 
-    def test_row_sizes_fill_whole_rows_by_tier(self):
-        self.assertEqual(hooks._reference_row_sizes("feature", 20), [1, 3, 3])
-        self.assertEqual(hooks._reference_row_sizes("feature", 5), [1, 2, 2])
-        self.assertEqual(hooks._reference_row_sizes("feature", 3), [3])
-        self.assertEqual(hooks._reference_row_sizes("wide", 20), [3, 3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 20), [3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 1), [1])
-        self.assertEqual(hooks._reference_row_sizes("wide", 4), [2, 2])
-
 
 class TierCardTest(unittest.TestCase):
     """The card hook is told a tier by a prominence row and maps it to the site's cards."""

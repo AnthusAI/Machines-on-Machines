@@ -541,7 +541,7 @@ def _language_links(html: str, page) -> str:
                                     page.settings.identity.production_url or "", mom.lucide_icon("languages"))
 
 
-SOURCE_TEXT = re.compile(r'<(span|a) class="(mom-reference-card-title|mom-reference-card-summary)"')
+SOURCE_TEXT = re.compile(r'<(span|a) class="(mom-reference-card-title|mom-reference-card-summary|rh-brief-title mom-finding-title|rh-brief-blurb papyrus-brief-blurb mom-finding-summary)"')
 
 
 def _mark_source_language(html: str, page) -> str:
@@ -1838,9 +1838,9 @@ def _lifted_from_stream(stream_body: str, count: int) -> tuple[str, list[str]]:
     return STREAM_GRID.sub(grid, stream_body, count=1), cards
 
 
-def _blocks_html(source: str, list_kind: str, resolve, lead_present: bool) -> str:
-    """One block per section that has a page, from the whole ranked selection: only the References filed under such a section, in the order given."""
-    tiles = [tile for tile in TILE_ITEM.findall(source) if _is_filed(tile, resolve) and not (list_kind == "findings" and _is_video(tile))]
+def _blocks_html(source: str, list_kind: str, resolve) -> str:
+    """One block per section that has a page, from the whole ranked selection: only the References filed under such a section, in the order given (Videos)."""
+    tiles = [tile for tile in TILE_ITEM.findall(source) if _is_filed(tile, resolve)]
     ranked = _ranked_references("".join(f"<li>{tile}</li>" for tile in tiles))
     sections = _references_by_section(ranked, NO_SECTION)
     noun = list_kind
@@ -1848,7 +1848,7 @@ def _blocks_html(source: str, list_kind: str, resolve, lead_present: bool) -> st
     def list_href(label):
         found = resolve(label)
         return (found[1], f"{found[0]}{noun}/") if found else None
-    return "".join(_reference_section(rank, label, references, noun, list_href, lead_present) for rank, (label, references) in enumerate(sections))
+    return "".join(_reference_section(rank, label, references, noun, list_href) for rank, (label, references) in enumerate(sections))
 
 
 def _chunk_page(html: str, page, resolve) -> str:
@@ -1863,6 +1863,8 @@ def _reference_list_page(html: str, page, resolve) -> str:
     if not found_kind:
         return html
     list_kind = found_kind.group(1)
+    if list_kind == "findings":
+        return _findings_fronts(html, page, resolve)
     blocks = BLOCKS_REGION.search(html)
     keep = _keeps(list_kind, blocks is not None, resolve)
     lead_mark = LEAD_MARK.search(html)
@@ -1878,7 +1880,7 @@ def _reference_list_page(html: str, page, resolve) -> str:
     if blocks:
         source = BLOCKS_SOURCE.search(blocks.group(2))
         source_tiles = TILE_ITEM.findall(source.group(1)) if source else []
-        blocks_html = _blocks_html(source.group(1), list_kind, resolve, lead_present) if source else ""
+        blocks_html = _blocks_html(source.group(1), list_kind, resolve) if source else ""
         budget = int(SOURCE_COUNT.search(blocks.group(1)).group(1)) if SOURCE_COUNT.search(blocks.group(1)) else 0
         proven_nothing_unfiled = bool(source) and len(source_tiles) < budget and not any(keep(tile) for tile in source_tiles)
         html = html.replace(blocks.group(0), blocks_html)
@@ -1893,6 +1895,131 @@ def _reference_list_page(html: str, page, resolve) -> str:
         opening, noun, _body, closing = stream_now.groups()
         has_items = bool(LIST_TILE_ITEM.search(stream_body)) or "data-reference-more" in stream_body
         only_the_empty_sentence = "home-page-empty" in stream_body and not has_items and not lead_present and not blocks_html
+        keep_region = (has_items or only_the_empty_sentence) and not proven_nothing_unfiled
+        html = html[:stream_now.start()] + (f"{opening}{stream_body}</section>" if keep_region else "") + html[stream_now.end():]
+    return html
+
+# ---------------------------------------------------------------------------------------------- Findings as newspaper fronts
+# Findings and each section's own Findings page are newspaper fronts (Papyrus epic "Star-sized Reference lists"; the Stories' fronts, PPY-3c4b68). The stars set
+# the sizes: an accepted five-star Reference inside its display window leads, a four-star one inside its window is a feature, and every other Reference is a brief
+# in the side column beside them, in the page's ranked order. The window counts from the day the Reference was accepted. `page.prominent_references` is Papyrus's
+# plan; nothing here reads a rating. A block with nothing inside a window is a grid of briefs, never the old large cards.
+#   /findings/: a front of the References in no section (from the first page of the list), then one front per section (its own References, from the whole
+#   ranked selection), then the rest of the list, which loads more as the reader scrolls.
+#   /<section>/findings/: a front of the section's References, then the rest of its list.
+# A brief leads to somebody else's page, so it opens in a new tab and says so with the external-link icon, like the home page's Findings.
+FINDINGS_TOP_BLOCK = "sectionFront"   # one lead, two features (`listings.prominence.slots.sectionFront`)
+FINDINGS_SECTION_BLOCK = "group"      # one lead, one feature (`listings.prominence.slots.group`)
+FINDINGS_TOP_BRIEFS = 8               # brief candidates beside the top front's main column, best first; the side column shows the whole ones that fit
+FINDINGS_SECTION_BRIEFS = 8           # the same for a section's front
+FINDINGS_GRID_BRIEFS = 6              # a block with nothing inside a display window: two rows of three briefs
+KEYED_TILE_ITEM = re.compile(r'<li data-key="([^"]*)">(<article class="home-page-tile".*?</article>)</li>', re.S)
+TILE_ADDRESS = re.compile(r'<h3 class="home-page-title"><a href="([^"]*)"')
+TIER_REFERENCE_CLASSES = {"lead": "mom-tier-lead", "feature": "mom-tier-feature"}
+
+
+def _finding_brief(record: dict) -> str:
+    """A minimum Reference on a front: a small square picture, the headline (no star rating and no word on who accepted it, as on every Reference card), the site and the date with
+    the external-link icon, and the summary as a blurb (three lines, shown whole where the side column has room: core's `papyrus-brief-blurb`). It opens the
+    source in a new tab. The headline and the blurb are the source's words (`mom-finding-*`: a language edition marks them as English)."""
+    href, title = str(record.get("url") or "#"), str(record.get("title") or record.get("url") or "Untitled")
+    dated = record.get("acceptedAt") or record.get("sourceDate")
+    meta = " · ".join(part for part in (str(record.get("host") or ""), _date_text(dated) if dated else "") if part)
+    paper = "paper" if mom.is_research_paper_location(href) or mom.is_research_paper_location(record.get("host")) else None
+    picture = mom.card_image(record.get("image") or None, "", href or title, paper, square=True)
+    summary = str(record.get("summary") or "").strip()
+    blurb = f'<span class="rh-brief-blurb papyrus-brief-blurb mom-finding-summary">{_e(summary)}</span>' if summary else ""
+    return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
+            f'<span class="rh-brief-title mom-finding-title">{_e(title)}</span>'
+            f'<span class="mom-card-date">{_e(meta)}{mom.lucide_icon("external-link")}</span>{blurb}</span></a>')
+
+
+def _finding_featured(record: dict, tier: str, section: str | None) -> str:
+    """A lead or a feature on a front: the site's Reference card with its summary, a video one click-to-play."""
+    href, title = str(record.get("url") or "#"), str(record.get("title") or record.get("url") or "Untitled")
+    dated = record.get("acceptedAt") or record.get("sourceDate")
+    return mom.reference_card(
+        title=title, href=href, status=record.get("status"), summary=record.get("summary") or None,
+        image=record.get("image") or None, host=record.get("host") or None, meta_date=_date_text(dated) if dated else None,
+        section=section, player=_video_player(href, title), class_name=TIER_REFERENCE_CLASSES[tier],
+    )
+
+
+def _finding_section_shown(record: dict, resolve, show_section: bool, section_names: dict) -> str | None:
+    """On the overview, a Reference whose section has no page here names that section on its card, so it can be told apart."""
+    name = record.get("section")
+    if not show_section or not name or resolve(name) is not None:
+        return None
+    return section_names.get(name, name)
+
+
+def _reference_front(page, keys: list[str], block: str, briefs: int, resolve, show_section: bool = False) -> tuple[str, list[str]]:
+    """`(markup, keys shown)`: the References named by `keys` (their keys or addresses, in the page's ranked order) drawn as a newspaper front. Nothing featured:
+    a grid of the first FINDINGS_GRID_BRIEFS as briefs."""
+    placed = page.prominent_references(keys, block=block, briefs=briefs)
+    if not any(found.featured for found in placed):
+        placed = placed[:FINDINGS_GRID_BRIEFS]
+    names = _section_names_in(page)
+
+    def render(found, _index, _count):
+        if found.tier == "minimum":
+            return _finding_brief(found.entry)
+        return _finding_featured(found.entry, found.tier, _finding_section_shown(found.entry, resolve, show_section, names))
+    return _rows_markup(placed, block, render), [str(found.entry.get("key")) for found in placed]
+
+
+def _findings_section(page, rank: int, label: str, references: list, list_href, resolve) -> tuple[str, bool]:
+    """One section's front on Findings, its title linking to the section's own list, and "More <Title> findings…" when the section has more than the front holds."""
+    keys = [unescape(found.group(1)) for found in (TILE_ADDRESS.search(reference.markup) for reference in references) if found]   # a stock tile names its Reference by its address
+    front, shown = _reference_front(page, keys, FINDINGS_SECTION_BLOCK, FINDINGS_SECTION_BRIEFS, resolve)
+    found = list_href(label)
+    title, href = found if found else (unescape(label), None)
+    more = _more_list_link(title, "findings", href) if href and len(references) > len(shown) else ""
+    return (
+        f'<section class="mom-section mom-refs-section" aria-label="{_e(title)}" data-rank="{rank}">'
+        f'<header class="papyrus-group-head"><h2 class="mom-section-title">{_linked_title(_e(title), href)}</h2></header>{front}{more}</section>'
+    ), bool(front)
+
+
+def _without_keys(stream_body: str, keys: set[str]) -> str:
+    """The list's first page without the References a front above it shows."""
+    return KEYED_TILE_ITEM.sub(lambda found: "" if found.group(1) in keys else found.group(0), stream_body)
+
+
+def _findings_fronts(html: str, page, resolve) -> str:
+    """The Findings page or a section's Findings page drawn as newspaper fronts (see above). The list below starts with what the fronts do not show."""
+    blocks = BLOCKS_REGION.search(html)
+    keep = _keeps("findings", blocks is not None, resolve)
+    stream = STREAM_REGION.search(html)
+    stream_body = _filtered_items(stream.group(3), keep, show_section=blocks is not None) if stream else ""
+    first_page = [found.group(1) for found in KEYED_TILE_ITEM.finditer(stream_body)]
+    top, shown = _reference_front(page, first_page, FINDINGS_TOP_BLOCK, FINDINGS_TOP_BRIEFS, resolve, show_section=blocks is not None)
+    stream_body = _without_keys(stream_body, set(shown))
+    top_html = f'<section class="mom-section mom-refs-lead" aria-label="{_e(page.title)}">{top}</section>' if top else ""
+
+    sections_html, proven_nothing_unfiled = "", False
+    if blocks:
+        source = BLOCKS_SOURCE.search(blocks.group(2))
+        source_tiles = TILE_ITEM.findall(source.group(1)) if source else []
+        filed = [tile for tile in source_tiles if _is_filed(tile, resolve) and not _is_video(tile)]
+        sections = _references_by_section(_ranked_references("".join(f"<li>{tile}</li>" for tile in filed)), NO_SECTION)
+
+        def list_href(label):
+            found = resolve(label)
+            return (found[1], f"{found[0]}findings/") if found else None
+        sections_html = "".join(_findings_section(page, rank, label, references, list_href, resolve)[0] for rank, (label, references) in enumerate(sections))
+        budget = int(SOURCE_COUNT.search(blocks.group(1)).group(1)) if SOURCE_COUNT.search(blocks.group(1)) else 0
+        proven_nothing_unfiled = bool(source) and len(source_tiles) < budget and not any(keep(tile) for tile in source_tiles)
+        html = html.replace(blocks.group(0), sections_html)
+    if top_html or sections_html:
+        top_html = front_style_html() + top_html   # core's layout rules and fill script, once on the page
+    html = LEAD_MARK.sub(lambda _found: top_html, html, count=1)
+
+    if stream:
+        stream_now = STREAM_REGION.search(html)
+        opening, _noun, _body, _closing = stream_now.groups()
+        has_items = bool(LIST_TILE_ITEM.search(stream_body)) or "data-reference-more" in stream_body
+        only_the_empty_sentence = "home-page-empty" in stream_body and not has_items and not top and not sections_html
         keep_region = (has_items or only_the_empty_sentence) and not proven_nothing_unfiled
         html = html[:stream_now.start()] + (f"{opening}{stream_body}</section>" if keep_region else "") + html[stream_now.end():]
     return html
@@ -2295,17 +2422,7 @@ ARTICLE_TYPE, POST_TYPE = "article", "post"
 UNSECTIONED_LABELS = {ARTICLE_TYPE: "More stories", POST_TYPE: "More posts"}
 STORIES_SECTION_STREAM_ROWS = 4   # rows of minimum Stories a section sends after its featured ones (the candidates its side column fits as many of as it can); the section says how many it has and links to the rest
 SECTION_BLOCK = "group"           # the slots of a section of Stories on these pages (`listings.prominence.slots.group`: one lead, one feature)
-# The tiers of the References pages (Findings and Videos), which are not Stories and have no display window: a block's tier follows the rank of its section
-TIER_FEATURE, TIER_WIDE, TIER_PLAIN = "feature", "wide", "plain"
-FEATURE_TIER_RANKS = 1   # rank 0 only: the first section (the one holding the best-ranked Reference) has a large feature, drawn like a home page solo card
-WIDE_TIER_RANKS = 3      # ranks 1 and 2: one feature card across two columns, then a grid
 STORIES_PER_ROW = 3
-
-
-def _reference_tier(rank: int) -> str:
-    if rank < FEATURE_TIER_RANKS:
-        return TIER_FEATURE
-    return TIER_WIDE if rank < WIDE_TIER_RANKS else TIER_PLAIN
 
 
 def _recency(entry) -> str:
@@ -2441,7 +2558,6 @@ def _sectioned_page(page, brand: mom.Brand, entries, story_type: str, title: str
 # inside each section. Sections are ordered by their most recently updated Reference, and thin out by the same tiers. A Reference filed under no section is
 # never given one: those come last, named for the page.
 VIDEOS_PER_SECTION = 2 * STORIES_PER_ROW   # a section's block on Videos is its best videos in two whole rows of the card grid, then "More <section> videos…"
-REFERENCES_SHOWN = {TIER_FEATURE: 7, TIER_WIDE: 6, TIER_PLAIN: 3}   # whole rows: a feature then two rows of three, two rows of three, one row of three
 TILE_ITEM = re.compile(r'<li>(<article class="home-page-tile".*?</article>)</li>', re.S)
 SECTION_CHIP = re.compile(r'<span class="home-page-chip" data-kind="section">(.*?)</span>', re.S)
 ACCEPTED_AT = re.compile(r'Accepted <time datetime="([^"]*)"')
@@ -2474,14 +2590,6 @@ def _references_by_section(references, unsectioned: str) -> list[tuple[str, list
     return ranked + ([(unsectioned, sections[unsectioned])] if unsectioned in sections else [])
 
 
-def _reference_row_sizes(tier: str, count: int) -> list[int]:
-    """Row lengths for one section's References: the best one on a row of its own as a feature (top tier, when a few follow it), then rows of whole threes."""
-    shown = min(count, REFERENCES_SHOWN[tier])
-    if tier == TIER_FEATURE and shown > STORIES_PER_ROW:
-        return [1] + _row_sizes(shown - 1)
-    return _row_sizes(shown)
-
-
 def _reference_rows_html(cards: list[str], sizes: list[int]) -> str:
     """Each row is its own list, so its data-count (the cards in it) sets its columns and the row is full at any width."""
     queue = iter(cards)
@@ -2496,22 +2604,16 @@ def _more_list_link(title: str, noun: str, href: str) -> str:
     return f'<p class="mom-more"><a class="mom-more-link" href="{_e(href)}">More {_e(title)} {noun}{MORE_ELLIPSIS}</a></p>'
 
 
-def _reference_section(rank: int, label: str, references: list, noun: str, list_href, lead_present: bool) -> str:
-    """One section's block on Videos or Findings: its best few References, the title linking to the section's own list, and "More <Title> <noun>…" when the section has more.
-    Findings blocks are taller for the better-ranked sections; every Videos block is the same: VIDEOS_PER_SECTION cards, two whole rows of the site's card grid."""
-    if noun == "videos":
-        tier = None
-        sizes = _row_sizes(min(len(references), VIDEOS_PER_SECTION))
-    else:
-        tier = _reference_tier(rank + (1 if lead_present else 0))
-        sizes = _reference_row_sizes(tier, len(references))
+def _reference_section(rank: int, label: str, references: list, noun: str, list_href) -> str:
+    """One section's block on Videos: its best VIDEOS_PER_SECTION videos, two whole rows of the site's card grid, the title linking to the section's own list,
+    and "More <Title> videos…" when the section has more. (Findings sections are newspaper fronts: `_findings_section`.)"""
+    sizes = _row_sizes(min(len(references), VIDEOS_PER_SECTION))
     shown = sum(sizes)
     found = list_href(label)
     title, href = found if found else (unescape(label), None)
     more = _more_list_link(title, noun, href) if href and len(references) > shown else ""
-    tier_attribute = f' data-tier="{tier}"' if tier else ""
     return (
-        f'<section class="mom-section mom-refs-section" aria-label="{_e(title)}" data-rank="{rank}"{tier_attribute}>'
+        f'<section class="mom-section mom-refs-section" aria-label="{_e(title)}" data-rank="{rank}">'
         f'<header class="papyrus-group-head"><h2 class="mom-section-title">{_linked_title(_e(title), href)}</h2></header>'
         f'{_reference_rows_html([reference.markup for reference in references[:shown]], sizes)}{more}</section>'
     )

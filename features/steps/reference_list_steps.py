@@ -19,7 +19,8 @@ from image_ratio_steps import served_directory_origin  # noqa: E402
 from projection_support import REPOSITORY_ROOT, project_reference_case  # noqa: E402
 
 MEASURE_SCRIPT = REPOSITORY_ROOT / "tools" / "measure_reference_lists.cjs"
-CARD_ADDRESS = re.compile(r'<a class="mom-reference-card(?:-title)?" href="([^"]*)"')   # a card is a link, or, when it plays a video, a box whose headline is the link
+# a card is a link, or, when it plays a video, a box whose headline is the link; on a newspaper front a lead or feature card carries its tier class and a brief is a row
+CARD_ADDRESS = re.compile(r'<a class="(?:mom-reference-card(?:-title)?(?: mom-tier-(?:lead|feature))?|rh-brief rh-finding)" href="([^"]*)"')
 LEAD = re.compile(r'<section class="mom-section mom-refs-lead"[^>]*>(.*?)</section>', re.S)
 BLOCK = re.compile(r'<section class="mom-section mom-refs-section(?: mom-video-section)?" aria-label="([^"]*)" data-rank="(\d+)"(?: data-tier="(\w+)")?>(.*?)</section>', re.S)
 HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1>", re.S)
@@ -62,7 +63,7 @@ def _stream_markup(page):
 
 
 def _cards(markup):
-    return re.findall(r'<a class="mom-reference-card[^"]*".*?</a>|<div class="mom-reference-card[^"]*".*?</div>', markup, re.S)
+    return re.findall(r'<a class="mom-reference-card[^"]*".*?</a>|<div class="mom-reference-card[^"]*".*?</div>|<a class="rh-brief rh-finding".*?</a>', markup, re.S)
 
 
 def _blocks(page):
@@ -227,12 +228,6 @@ def step_nothing(context):
 @then('the first block is "{label}"')
 def step_first_block_named(context, label):
     assert _blocks(context.page)[0][0] == label, _blocks(context.page)[0][:3]
-
-
-@then('the first block is "{label}" with the "{tier}" layout')
-def step_first_block(context, label, tier):
-    first = _blocks(context.page)[0]
-    assert (first[0], first[2]) == (label, tier), first[:3]
 
 
 @then("the lead holds both unfiled {kind} in one row of {size:d}")
