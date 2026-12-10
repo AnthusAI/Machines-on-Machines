@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="gaming" depends="gaming"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="gaming" count="12" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="12" section="gaming" depends="gaming"}
 
 ::include{kind="block" name="section-more" part="posts" shown="12" section="gaming" depends="gaming"}
 

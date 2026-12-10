@@ -2486,6 +2486,13 @@ def _section_front_articles(page, articles, stream_rows: int) -> tuple[object, s
     """`(top, rows, shown)` for the articles of a section front: the Story of the top slot beside the site title card (the lead the stars chose, or None), the rows of
     everything else, and how many articles are shown. The top slot is the section's lead slot: only a five-star Story inside its display window takes it, so a section
     with none has an empty top slot, and its four-star Stories are the features of its first rows. `articles` are the section's articles in the ranking order."""
+    selection = post_spotlight.read_selection(POSTS_SPOTLIGHT, "sectionArticleSlugs")
+    if any(entry.slug in selection for entry in articles):
+        placed = post_spotlight.place_posts(page, articles, "sectionFront", stream_rows, selection)
+        top = placed[0].entry if placed and placed[0].tier == "lead" else None
+        rest = [placement for placement in placed if placement.entry is not top]
+        rows = _rows_markup(rest, "sectionFront", lambda item, index, count: card(item.entry, page, None, index, count, item.tier))
+        return top, (front_style_html() + rows if rows else rows), len(placed)
     first = page.prominent(articles, block="sectionFront", stream_rows=stream_rows)
     top = first[0].entry if first and first[0].tier == "lead" else None
     rest = [entry for entry in articles if entry is not top]
@@ -2522,11 +2529,22 @@ def _stories_head(label: str, total: int, shown: int, href: str | None, list_hre
 LIST_PATH_FORMATS = {ARTICLE_TYPE: ARTICLES_PATH_FORMAT, POST_TYPE: POSTS_PATH_FORMAT}
 
 
+def _post_index_card(placement, page, index, count):
+    entry = placement.entry
+    if placement.tier == "minimum" and (getattr(entry, "image", None) or getattr(entry, "image_dark", None)):
+        return _brief_card(entry)
+    return card(entry, page, "post", index, count, placement.tier)
+
+
+def _post_front_rows(page, stories, stream_rows, spotlight):
+    placed = post_spotlight.place_posts(page, stories, SECTION_BLOCK, stream_rows, spotlight)
+    rows = _rows_markup(placed, SECTION_BLOCK, lambda item, index, count: _post_index_card(item, page, index, count))
+    return (front_style_html() + rows if rows else rows), len(placed)
+
+
 def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None, spotlight=None) -> str:
-    if spotlight:
-        placed = post_spotlight.place_posts(page, stories, SECTION_BLOCK, STORIES_SECTION_STREAM_ROWS, spotlight)
-        html = _rows_markup(placed, SECTION_BLOCK, lambda item, index, count: card(item.entry, page, "post", index, count, item.tier))
-        rows, shown = (front_style_html() + html if html else html), len(placed)
+    if story_type == POST_TYPE:
+        rows, shown = _post_front_rows(page, stories, STORIES_SECTION_STREAM_ROWS, spotlight or {})
     else:
         rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
     href = _stories_more_href(stories, resolve)
@@ -2651,6 +2669,19 @@ def _section_block(name, attributes, page):
         if name == "section-stories":
             return rows
         return f'<p class="mom-more"><a class="mom-more-link" href="{_e(ARTICLES_PATH_FORMAT.format(section=section))}">More articles{MORE_ELLIPSIS}</a></p>' if articles > shown else ""
+    if part == "posts" and name in ("section-posts", "section-more"):
+        entries = page.ranked(_section_stories(page, section, POST_TYPE))
+        selection = post_spotlight.read_selection(POSTS_SPOTLIGHT)
+        limit = int(attributes["shown"])
+        if not any(entry.slug in selection for entry in entries):
+            if name == "section-posts":
+                return '<div class="rh-mosaic mom-sf-post-grid">' + "".join(card(entry, page, "post") for entry in entries[:limit]) + "</div>"
+            shown = limit
+        else:
+            rows, shown = _post_front_rows(page, entries, (limit + STORIES_PER_ROW - 1) // STORIES_PER_ROW, selection)
+            if name == "section-posts":
+                return rows
+        return f'<p class="mom-more"><a class="mom-more-link" href="{_e(POSTS_PATH_FORMAT.format(section=section))}">More posts{MORE_ELLIPSIS}</a></p>' if posts > shown else ""
     heading, total, address = {
         "articles": ("Articles", articles, ARTICLES_PATH_FORMAT), "posts": ("Posts", posts, POSTS_PATH_FORMAT),
     }[part]
