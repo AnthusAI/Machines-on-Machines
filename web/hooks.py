@@ -22,6 +22,7 @@ from typing import NamedTuple
 
 import languages
 import mom_components as mom
+import post_spotlight
 from papyrus_content.markus_renderer.video import IFRAME_ALLOW, REGISTRY as VIDEO_PROVIDERS, VideoRequest, parse_address
 from papyrus_content.projection.standard.prominence_blocks import style_html as front_style_html
 
@@ -2423,6 +2424,7 @@ UNSECTIONED_LABELS = {ARTICLE_TYPE: "More stories", POST_TYPE: "More posts"}
 STORIES_SECTION_STREAM_ROWS = 4   # rows of minimum Stories a section sends after its featured ones (the candidates its side column fits as many of as it can); the section says how many it has and links to the rest
 SECTION_BLOCK = "group"           # the slots of a section of Stories on these pages (`listings.prominence.slots.group`: one lead, one feature)
 STORIES_PER_ROW = 3
+POSTS_SPOTLIGHT = Path(__file__).with_name("posts-spotlight.json")
 
 
 def _recency(entry) -> str:
@@ -2520,8 +2522,13 @@ def _stories_head(label: str, total: int, shown: int, href: str | None, list_hre
 LIST_PATH_FORMATS = {ARTICLE_TYPE: ARTICLES_PATH_FORMAT, POST_TYPE: POSTS_PATH_FORMAT}
 
 
-def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None) -> str:
-    rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
+def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None, spotlight=None) -> str:
+    if spotlight:
+        placed = post_spotlight.place_posts(page, stories, SECTION_BLOCK, STORIES_SECTION_STREAM_ROWS, spotlight)
+        html = _rows_markup(placed, SECTION_BLOCK, lambda item, index, count: card(item.entry, page, "post", index, count, item.tier))
+        rows, shown = (front_style_html() + html if html else html), len(placed)
+    else:
+        rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
     href = _stories_more_href(stories, resolve)
     # A section that shows only its best stories leads on to its complete, paged list; one that shows them all has nothing more to list
     list_href = LIST_PATH_FORMATS[story_type].format(section=href.strip("/")) if href and len(stories) > shown else None
@@ -2548,7 +2555,8 @@ def _sectioned_page(page, brand: mom.Brand, entries, story_type: str, title: str
     sections = _stories_by_section(entries, story_type, rank, strings)
     if not sections:
         return f'<div class="mom-page mom-section-page">{top}<p class="mom-empty">{_e(EMPTY_TEXT)}</p></div>'
-    blocks = "".join(_stories_section(page, number, label, stories, resolve, story_type, strings) for number, (label, stories) in enumerate(sections))
+    spotlight = post_spotlight.read_selection(POSTS_SPOTLIGHT) if story_type == POST_TYPE else None
+    blocks = "".join(_stories_section(page, number, label, stories, resolve, story_type, strings, spotlight) for number, (label, stories) in enumerate(sections))
     return f'<div class="mom-page mom-section-page mom-stories">{top}{blocks}</div>'
 
 
