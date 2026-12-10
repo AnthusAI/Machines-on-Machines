@@ -161,17 +161,17 @@ class StoriesLayoutTest(unittest.TestCase):
 
     def tiers(self, html):
         import re
-        return re.findall(r'data-tier="(\w+)"', html)
+        return re.findall(r'data-tier="(\w+)"', re.sub(r'<(style|script) data-papyrus="prominence">.*?</\1>', "", html, flags=re.S))   # not core's layout rules
 
     def test_a_section_with_a_five_star_story_in_its_window_leads_with_it(self):
         html = self.section({"s2": 5})
-        self.assertIn('papyrus-row--lead', html)
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="lead">', html)
         self.assertEqual(self.tiers(html).count("lead"), 1)
 
     def test_a_section_with_only_a_four_star_story_has_a_feature_and_no_lead(self):
         html = self.section({"s3": 4})
         self.assertEqual((self.tiers(html).count("lead"), self.tiers(html).count("feature")), (0, 1))
-        self.assertIn("papyrus-row--feature", html)
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="feature">', html)
 
     def test_a_section_of_threes_and_unrated_stories_has_only_minimum_cards(self):
         for ratings in ({}, {f"s{number}": 3 for number in range(8)}, {"s0": 2, "s1": 1}):
@@ -200,7 +200,7 @@ class StoriesLayoutTest(unittest.TestCase):
                     self.assertLessEqual(int(found), 3)
 
     def test_a_post_section_draws_its_tiers_with_the_post_cards(self):
-        self.assertIn("papyrus-row--lead", self.section({"s2": 5}, kind="post"))
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="lead">', self.section({"s2": 5}, kind="post"))
 
     def test_the_head_says_how_many_stories_there_are_when_some_are_not_shown(self):
         self.assertIn("12 stories", hooks._stories_head("Math & Science", 12, 6, None, None))
@@ -296,15 +296,6 @@ class ReferencesBySectionTest(unittest.TestCase):
         placed = [name for _, group in self.labels(references) for name in group]
         self.assertEqual(sorted(placed), ["1", "2", "3", "4", "5"])
 
-    def test_row_sizes_fill_whole_rows_by_tier(self):
-        self.assertEqual(hooks._reference_row_sizes("feature", 20), [1, 3, 3])
-        self.assertEqual(hooks._reference_row_sizes("feature", 5), [1, 2, 2])
-        self.assertEqual(hooks._reference_row_sizes("feature", 3), [3])
-        self.assertEqual(hooks._reference_row_sizes("wide", 20), [3, 3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 20), [3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 1), [1])
-        self.assertEqual(hooks._reference_row_sizes("wide", 4), [2, 2])
-
 
 class TierCardTest(unittest.TestCase):
     """The card hook is told a tier by a prominence row and maps it to the site's cards."""
@@ -327,7 +318,7 @@ class TierCardTest(unittest.TestCase):
         brief = hooks.card(entry, self.page, "large", 2, 5, "minimum")
         self.assertTrue(brief.startswith('<a class="rh-brief"'), brief)
         self.assertIn('<span class="rh-brief-title">', brief)
-        self.assertIn('<span class="rh-brief-blurb">One sentence about it.</span>', brief)
+        self.assertIn('<span class="rh-brief-blurb papyrus-brief-blurb">One sentence about it.</span>', brief)
 
     def test_a_post_is_a_cover_a_brief_or_a_line(self):
         entry = story("a", "science", "2026-12-01", "post")

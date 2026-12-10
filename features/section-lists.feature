@@ -1,7 +1,7 @@
 Feature: A section's own list of videos and of findings
   Every newsroom section has a list of every video filed under it (`/<section>/videos/`) and a list of every accepted source filed under it that is not a
-  video (`/<section>/findings/`), this week's best first. Each begins with a lead of the best four, then one list with no heading that loads as the reader
-  scrolls. A section with nothing says so. These are the pages the "More <section> videos…" and "More <section> findings…" links on Videos and Findings,
+  video (`/<section>/findings/`), this week's best first. A videos list begins with a lead of the best four, a findings list with a newspaper front
+  (features/findings-fronts.feature), then one list with no heading that loads as the reader scrolls. A section with nothing says so. These are the pages the "More <section> videos…" and "More <section> findings…" links on Videos and Findings,
   and the Findings panel on the section's front page, lead to.
 
   Scenario Outline: A section's list reaches all of its References
@@ -16,7 +16,11 @@ Feature: A section's own list of videos and of findings
     Examples:
       | route              | kind     | title                          | sentence                                                                                                         |
       | /security/videos/  | videos   | Privacy & Security videos      | Every video filed under Privacy & Security, this week's best first.                                              |
-      | /security/findings/ | findings | Privacy & Security findings    | Every source filed under Privacy & Security that our editors and Cyclotron have accepted, this week's best first. |
+
+  Scenario: A section's list of findings is titled for its section
+    Given the "all" Reference case is projected
+    When I open the case page "/security/findings/"
+    Then the page title is "Privacy & Security findings" and its sentence is "Every source filed under Privacy & Security that our editors and Cyclotron have accepted, this week's best first."
 
   Scenario: A section's list of findings has no video
     Given the "all" Reference case is projected

@@ -45,7 +45,7 @@ REFERENCE_LIST_PAGES = (
     # (file, page values) for the two pages that show the best of each section
     ("videos.md", {"CLASSES": "mom-videos ", "TITLE": "Videos", "LEAD": "Videos we think are worth watching.", "KIND": "videos", "NOUN": "videos", "MEDIUM": ' medium="video" minStars="3"', "SECTION": "",
                    "EMPTY": "No videos have been accepted yet.", "LIST_ID": "untagged", "groups": True, "HALFTONE": ' halftone="true"'}),
-    ("findings.md", {"CLASSES": "", "TITLE": "Findings", "LEAD": "Every source our editors and Cyclotron have accepted. Each card says who accepted it.", "KIND": "findings", "NOUN": "findings",
+    ("findings.md", {"CLASSES": "", "TITLE": "Findings", "LEAD": "Every source our editors and Cyclotron have accepted.", "KIND": "findings", "NOUN": "findings",
                      "MEDIUM": "", "SECTION": "", "EMPTY": "Nothing has been accepted yet.", "LIST_ID": "untagged", "groups": True, "HALFTONE": ' halftone="true"'}),
 )
 COLLECTION_TYPES = (("articles", "article", "Articles"), ("posts", "post", "Posts"))

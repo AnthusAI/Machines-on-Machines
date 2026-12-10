@@ -27,7 +27,7 @@ Feature: A video on a platform the site can embed plays in its card when the rea
     When the tile is drawn as a card
     Then the Play button's face is the site's placeholder art
 
-  Scenario: The headline, the stars and the source line stay below the player
+  Scenario: The headline and the source line stay below the player
     Given a reference tile for the address "https://www.youtube.com/watch?v=SnbkIm56TfI" titled "How I located a livestream"
     When the tile is drawn as a card
     Then the card's headline links to "https://www.youtube.com/watch?v=SnbkIm56TfI"

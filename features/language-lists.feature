@@ -36,7 +36,7 @@ Feature: Findings, Videos and Conversations exist in each language, listing the 
 
   Scenario: The cards say their words in the language and mark the source's words
     When I open the language page "/es/findings/"
-    Then the cards' status reads "Aceptado automáticamente" and not "Accepted automatically"
+    Then the cards say neither "Aceptado automáticamente" nor "Accepted automatically"
     And the cards' titles carry lang "en"
 
   Scenario: The forum's words are in the language

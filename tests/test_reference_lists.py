@@ -54,6 +54,25 @@ def page_html(kind, stream_items, source_items=None, lead=4, more=True, empty=Fa
 PAGE = SimpleNamespace(kind="custom", path="/videos/", title="Videos")
 
 
+def findings_page(featured=()):
+    """The Findings page with Papyrus's plan stood in for: every Reference named is a brief, except those in `featured`, which are features."""
+    from papyrus_content.projection.standard.prominence_blocks import Placement
+
+    def prominent_references(references, block="group", briefs=None):
+        names_ = [str(reference).rsplit("/", 1)[-1] for reference in references]
+        records = [{"key": name, "url": f"https://example.org/{name}", "title": name, "status": "accepted"} for name in names_]
+        main = [record for record in records if record["key"] in featured]
+        rest = [record for record in records if record["key"] not in featured]
+        if main and briefs is not None:
+            rest = rest[:briefs]
+        return tuple(Placement(record, "feature", "solo", 0, 0, 3) for record in main) + tuple(Placement(record, "minimum", "stream", 1, 0, 3) for record in rest)
+    return SimpleNamespace(kind="custom", path="/findings/", title="Findings", language="en", primary_language="en", strings={}, prominent_references=prominent_references)
+
+
+def finding_names(html):
+    return re.findall(r'<a class="(?:rh-brief rh-finding|mom-reference-card mom-tier-\w+)" href="https://example.org/([^"]+)"', html)
+
+
 def run(html, page=PAGE):
     return hooks._reference_list_page(html, page, resolve)
 
@@ -167,7 +186,7 @@ class BlocksTest(unittest.TestCase):
     def test_the_title_links_to_the_sections_own_list(self):
         html = self.blocks()
         self.assertIn('<a class="mom-section-title-link" href="/security/videos/">Privacy &amp; Security</a>', html)
-        findings = run(page_html("findings", [keyed("u1")], source_items=self.source()))
+        findings = run(page_html("findings", [keyed("u1")], source_items=self.source()), findings_page())
         self.assertIn('href="/security/findings/"', findings)
 
     def test_more_link_says_the_section_and_noun_and_only_appears_when_there_is_more(self):
@@ -178,7 +197,7 @@ class BlocksTest(unittest.TestCase):
         science = html[html.index('aria-label="Math &amp; Science"'):]
         self.assertNotIn("mom-more-link", science)
         findings_source = [plain(f"p{number}", "Privacy &amp; Security") for number in range(8)] + [plain("s1", "Math &amp; Science")]
-        findings = run(page_html("findings", [keyed("u1")], source_items=findings_source, lead=1), SimpleNamespace(kind="custom", path="/findings/", title="Findings"))
+        findings = run(page_html("findings", [keyed("u1")], source_items=findings_source, lead=1), findings_page())
         self.assertIn(">More Privacy &amp; Security findings…</a>", findings)
 
     def test_a_videos_block_is_its_best_videos_in_two_whole_rows_of_the_card_grid(self):
@@ -199,15 +218,32 @@ class BlocksTest(unittest.TestCase):
         for forbidden in ("setUpVideoRow", "scrollBy", "scrollLeft"):
             self.assertNotIn(forbidden, script)
 
-    def test_the_tier_of_a_findings_block_depends_on_whether_there_is_a_lead(self):
-        many = [plain(f"p{number}", "Privacy &amp; Security") for number in range(9)] + [plain(f"s{number}", "Math &amp; Science") for number in range(9)]
-        findings_page = SimpleNamespace(kind="custom", path="/findings/", title="Findings")
-        with_lead = run(page_html("findings", [keyed("u1")], source_items=many, lead=1), findings_page)
-        without = run(page_html("findings", [], source_items=many, lead=1, more=False), findings_page)
-        self.assertEqual(re.findall(r'data-rank="(\d)" data-tier="(\w+)"', with_lead), [("0", "wide"), ("1", "wide")])
-        self.assertEqual(re.findall(r'data-rank="(\d)" data-tier="(\w+)"', without), [("0", "feature"), ("1", "wide")])
-        self.assertEqual(len(names(with_lead[with_lead.index('aria-label="Privacy'):with_lead.index('aria-label="Math &amp; Science"')])), 6)
-        self.assertEqual(len(names(without[without.index('aria-label="Privacy'):without.index('aria-label="Math &amp; Science"')])), 7)
+    def test_a_findings_section_is_a_front_of_its_own_references(self):
+        many = [plain(f"p{number}", "Privacy &amp; Security") for number in range(12)] + [plain(f"s{number}", "Math &amp; Science") for number in range(3)]
+        html = run(page_html("findings", [keyed("u1")], source_items=many, lead=1), findings_page(featured={"p3"}))
+        security = html[html.index('aria-label="Privacy'):html.index('aria-label="Math &amp; Science"')]
+        main = security[security.index("papyrus-front-main"):security.index("papyrus-front-rail")]
+        self.assertEqual(finding_names(main), ["p3"])
+        self.assertEqual(finding_names(security[security.index("papyrus-front-rail"):]), [f"p{number}" for number in range(12) if number != 3][:hooks.FINDINGS_SECTION_BRIEFS])
+        science = html[html.index('aria-label="Math &amp; Science"'):]
+        self.assertIn("papyrus-front-grid", science)
+        self.assertNotIn("papyrus-front-main", science)
+        self.assertEqual(finding_names(science.split("mom-refs-stream")[0]), ["s0", "s1", "s2"])
+
+    def test_a_findings_section_with_nothing_featured_shows_two_rows_of_briefs(self):
+        many = [plain(f"p{number}", "Privacy &amp; Security") for number in range(9)]
+        html = run(page_html("findings", [keyed("u1")], source_items=many, lead=1), findings_page())
+        security = html[html.index('aria-label="Privacy'):]
+        self.assertEqual(finding_names(security.split("mom-refs-stream")[0]), [f"p{number}" for number in range(hooks.FINDINGS_GRID_BRIEFS)])
+
+    def test_the_findings_list_starts_after_what_the_top_front_shows(self):
+        stream = [keyed(f"u{number}") for number in range(10)]
+        html = run(page_html("findings", stream, lead=1), findings_page(featured={"u4"}))
+        top = html[html.index("mom-refs-lead"):html.index("mom-refs-stream")]
+        shown = finding_names(top)
+        listed = names(html[html.index("mom-refs-stream"):])
+        self.assertEqual(shown, ["u4", *[f"u{number}" for number in range(10) if number != 4][:hooks.FINDINGS_TOP_BRIEFS]])
+        self.assertEqual(sorted(shown + listed), sorted(f"u{number}" for number in range(10)))
 
     def test_no_block_head_shows_a_count(self):
         many = [plain(f"p{number}", "Privacy &amp; Security") for number in range(12)]
@@ -215,7 +251,7 @@ class BlocksTest(unittest.TestCase):
 
     def test_videos_never_make_a_block_on_findings(self):
         source = [plain("v1", "Math &amp; Science", video=True), plain("f1", "Privacy &amp; Security")]
-        html = run(page_html("findings", [keyed("u1")], source_items=source), SimpleNamespace(kind="custom", path="/findings/", title="Findings"))
+        html = run(page_html("findings", [keyed("u1")], source_items=source), findings_page())
         self.assertEqual(re.findall(r'aria-label="([^"]*)" data-rank', html), ["Privacy &amp; Security"])
 
     def test_the_order_in_the_page_is_lead_then_blocks_then_stream(self):

@@ -366,7 +366,7 @@ def step_list_hreflang(context, tag):
     assert "en" in found and tag in found and found["en"] != found[tag], found
 
 
-TITLE = re.compile(r'<(?:span|a) class="mom-reference-card-title"[^>]*>([^<]*)</(?:span|a)>')
+TITLE = re.compile(r'<(?:span|a) class="(?:mom-reference-card-title|rh-brief-title mom-finding-title)"[^>]*>([^<]*)</(?:span|a)>')
 
 
 @when('I read its first items as "{name}"')
@@ -381,15 +381,15 @@ def step_same_items(context, name):
     assert TITLE.findall(main_of(context.language_page))[:6] == context.items[name]
 
 
-@then('the cards\' status reads "{words}" and not "{english}"')
+@then('the cards say neither "{words}" nor "{english}"')
 def step_cards_status(context, words, english):
     page = main_of(context.language_page)
-    assert words in page and english not in page
+    assert words not in page and english not in page
 
 
 @then('the cards\' titles carry lang "{tag}"')
 def step_cards_lang(context, tag):
-    assert re.search(rf'<(?:span|a) class="mom-reference-card-title" lang="{tag}"', main_of(context.language_page))
+    assert re.search(rf'<(?:span|a) class="(?:mom-reference-card-title|rh-brief-title mom-finding-title)" lang="{tag}"', main_of(context.language_page))
 
 
 @then('the page says "{a}", "{b}", "{c}", "{d}" and "{e}" and none of "{x}", "{y}", "{z}"')
@@ -436,5 +436,5 @@ def step_edition_section_rows(context, shown):
     html = context.edition_section
     stories = html.count("mom-story-card-headline") + html.count("rh-brief-title")   # a minimum Story is a brief
     assert stories == shown, stories
-    assert 'class="papyrus-rows"' in html and "papyrus-row--stream" in html
+    assert 'class="papyrus-rows papyrus-front"' in html and ("papyrus-front-grid" in html or "papyrus-front-rail" in html)
     assert "mom-more-link" in html
