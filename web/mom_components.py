@@ -62,14 +62,10 @@ def display_length(text: str) -> int:
 def brand_words(brand: Brand) -> list[str]:
     return [brand.lead, brand.on, brand.lead, brand.on]
 
-REFERENCE_STATUS_LABELS = {
-    "accepted-human": (None, "human"),   # an editor's acceptance is the normal case and says nothing a reader can use, so it has no chip
-    "accepted-cyclotron": ("Accepted by Cyclotron", "machine"),
-    "accepted-agent": ("Accepted by AI", "machine"),
-    "accepted-rule": ("Accepted by a rule", "machine"),
-    "accepted-automatic": ("Accepted automatically", "machine"),
-    "recommended": ("Recommended by Cyclotron, not yet accepted", "pending"),
-}
+# A public Reference card names one state only: a Reference nobody has accepted yet. Every accepted Reference looks the same, whoever or whatever accepted it,
+# and shows no star rating: the page's layout already gives the better References more room, and nothing accepted automatically is ever made prominent
+# (Ryan, 2026-12-10).
+RECOMMENDED_STATUS = ("Recommended by Cyclotron, not yet accepted", "pending")
 THREAD_AUTHOR_ROLES = {"AI": "machine", "Editor": "human"}
 
 
@@ -353,37 +349,21 @@ def confidence_meter(confidence) -> str:
     )
 
 
-def reference_status(status: str | None, actor: str | None) -> tuple[str | None, str]:
-    if status == "recommended":
-        return REFERENCE_STATUS_LABELS["recommended"]
-    return REFERENCE_STATUS_LABELS.get(f"accepted-{actor}", REFERENCE_STATUS_LABELS["accepted-automatic"])
+def reference_status(status: str | None) -> tuple[str | None, str]:
+    """The chip a Reference card carries: the words for a Reference not yet accepted, and none for an accepted one."""
+    return RECOMMENDED_STATUS if status == "recommended" else (None, "accepted")
 
 
-STAR_POINTS = "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-
-
-def star_rating(stars) -> str:
-    """Filled and outlined Lucide stars, so the count reads by shape, with the count in words for screen readers."""
-    count = max(0, min(5, int(stars)))
-    marks = "".join(
-        f'<svg class="mom-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="{"currentColor" if position < count else "none"}" '
-        f'stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="star"><polygon points="{STAR_POINTS}"/></svg>'
-        for position in range(5)
-    )
-    return f'<span class="mom-stars" role="img" aria-label="{count} of 5 stars">{marks}</span>'
-
-
-def reference_card(title: str, href: str = "#", status: str | None = None, actor: str | None = None, summary: str | None = None,
+def reference_card(title: str, href: str = "#", status: str | None = None, summary: str | None = None,
                    image: str | None = None, image_seed=None, image_tone: str | None = None, site_name: str | None = None,
                    host: str | None = None, meta_date: str | None = None, confidence=None, kind: str | None = None,
-                   stars=None, class_name: str | None = None, section: str | None = None, player: dict | None = None) -> str:
+                   class_name: str | None = None, section: str | None = None, player: dict | None = None) -> str:
     """`player` (`src`, `title`, `allow`) makes the card a click-to-play video: its picture (or the site's placeholder art) is a Play button, and pressing it swaps in the provider's own embed, loaded from `src`, in the picture's place (assets/mom.js does the swap; no frame exists until then). A button is interactive, so it cannot sit inside the card's link: the card is then a plain box and its headline carries the link."""
-    label, role = reference_status(status, actor)
+    label, role = reference_status(status)
     seed = image_seed or href or title
     chosen_kind = kind or ("paper" if is_research_paper_location(href) or is_research_paper_location(host) else None)
     site_html = f'<span class="mom-reference-card-site">{_text(site_name)}</span>' if site_name else ""
     meter = confidence_meter(confidence) if confidence is not None and status == "recommended" else ""
-    rating = star_rating(stars) if stars and status != "recommended" else ""
     meta = " · ".join(part for part in (host, section, meta_date) if part)
     status_html = f'<span class="mom-reference-status mom-reference-status-{role}">{_text(label)}</span>' if label else ""
     summary_html = f'<span class="mom-reference-card-summary">{_text(summary)}</span>' if summary else ""
@@ -400,14 +380,14 @@ def reference_card(title: str, href: str = "#", status: str | None = None, actor
             f'<span class="mom-reference-card-media">{media_frame(play_button, "mom-video-frame")}</span>'
             + status_html
             + f'<a class="mom-reference-card-title" href="{_text(href)}">{_text(title)}</a>'
-            + summary_html + rating + meter + date_html + "</div>"
+            + summary_html + meter + date_html + "</div>"
         )
     return (
         f'<a class="{join_class_names("mom-reference-card", class_name)}" href="{_text(href)}">'
         f'<span class="mom-reference-card-media">{card_image(image, "", seed, chosen_kind, image_tone)}{site_html}</span>'
         + status_html
         + f'<span class="mom-reference-card-title">{_text(title)}</span>'
-        + summary_html + rating + meter + date_html + "</a>"
+        + summary_html + meter + date_html + "</a>"
     )
 
 

@@ -4,7 +4,7 @@
 <div class="mom-page mom-wire mom-refs-page" data-list-kind="findings">
 ::endraw
 
-::include{kind="block" name="page-top" halftone="true" title="Hallazgos" lead="Cada fuente que nuestros editores y Cyclotron han aceptado. Cada tarjeta dice quién la aceptó."}
+::include{kind="block" name="page-top" halftone="true" title="Hallazgos" lead="Cada fuente que nuestros editores y Cyclotron han aceptado."}
 
 ::raw
 <p class="mom-original-notice">Los elementos de esta página están en su idioma original, el inglés.</p>
