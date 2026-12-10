@@ -11,7 +11,7 @@ Use `papyrus stories list --sort updated --bucket none` and `papyrus references 
 
 ## Decide what belongs together
 
-For each record, inspect its text or source and inventory the current associations, including incoming links where available. Use the newsroom record view if the CLI omits links. Discover candidates with `papyrus stories suggest-associations` when available. Otherwise use `papyrus stories suggest-links`, accepted Concept search, and newsroom search. Suggestions, shared tags, and search scores are leads. Read enough of both records to identify what a reader gains from the link.
+For each record, inspect its text or source and inventory the current associations, including incoming links where available. Use the newsroom record view if the CLI omits links. Discover candidates with `papyrus stories suggest-associations` when available. Otherwise use `papyrus stories links suggest`, accepted Concept search, and newsroom search. Suggestions, shared tags, and search scores are leads. Read enough of both records to identify what a reader gains from the link.
 
 Evaluate existing and proposed associations together. For each, decide whether it earns its place, adds something distinct, duplicates a better link, or needs removal review.
 
@@ -28,11 +28,11 @@ Use `papyrus guide tag-and-link` and the installed commands' help for exact synt
 
 | Intended association | Papyrus command |
 | --- | --- |
-| Story, Article, or Post → Concept | `stories link-concept --story … --concept …` |
-| Reference → Concept | `references link-concept --reference … --concept …` |
-| Story ↔ Story, Article, or Post | `stories link-story --story … --to …` |
-| Story ↔ accepted Reference for further reading | `stories link-story --story … --reference …` |
-| Story → Reference actually used | `stories link-reference --story … --reference … --role consulted\|cited\|based_on` |
+| Story, Article, or Post → Concept | `stories concepts link --story … --concept …` |
+| Reference → Concept | `references concepts link --reference … --concept …` |
+| Story ↔ Story, Article, or Post | `stories related link --story … --to …` |
+| Story ↔ accepted Reference for further reading | `stories related link --story … --reference …` |
+| Story → Reference actually used | `stories references link --story … --reference … --role consulted\|cited\|based_on` |
 | Reference → Reference | `references link --reference … --to-reference … --predicate related_to\|cites\|supports\|contradicts` |
 
 Use stable IDs or lineage keys and a short note that explains the connection. Respect predicate direction. Resolve ambiguous Concepts by key. A citation edge records source use and does not add a citation to the article text.
