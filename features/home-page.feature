@@ -38,7 +38,7 @@ Feature: The home page puts stories first and weaves the newsroom in
 
   Scenario: The findings page lists accepted sources only
     When I open the page "/findings/"
-    Then the page contains "Accepted automatically"
+    Then the page does not contain "Accepted automatically"
     And the page does not contain "Accepted by an editor"
     And the page does not contain "Not accepted yet"
     And the page does not contain "Found by machines"
@@ -181,12 +181,9 @@ Feature: The home page puts stories first and weaves the newsroom in
   Scenario: The section with the most recent update comes first
     Then sections with newer updates come first on the Articles page
 
-  Scenario: An accepted reference shows its star rating, and a suggested one does not
-    Then an accepted card rated 4 shows "4 of 5 stars"
-    And an accepted card with no rating shows no stars
-    And a suggested card shows no stars
-    And the card reads the rating from the stock tile's data-stars
-    And an accepted Reference rated 4 stars in the published data shows as our card with "4 of 5 stars" on Findings
+  Scenario: A Reference card shows no star rating and no badge for who accepted it
+    Then a card drawn from a stock tile rated 3 stars and accepted automatically shows no stars and no badge
+    And an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings
 
   Scenario: The videos page lists only References of the video medium
     When I open the page "/videos/"

@@ -1293,14 +1293,11 @@ def _tile_to_reference_card(found, section_names=None) -> str:
     accepted = re.search(r'Accepted <time datetime="([^"]*)">[^<]*</time>', inner)
     published = re.search(r'Published <time datetime="([^"]*)">[^<]*</time>', inner)
     percent = _first(r'home-page-confidence-value">(\d+)% confidence', inner)
-    actor_text = _plain(_first(r'<p class="home-page-actor">(.*?)</p>', inner) or "")
-    actor = "human" if actor_text == "Accepted by an editor" else None
-    stars = _first(r'data-stars="([1-5])"', inner)
     section = _first(r'<span class="home-page-chip" data-kind="section" data-shown="true">(.*?)</span>', inner)
     return mom.reference_card(
-        title=title, href=href, status=status, actor=actor, image=unescape(image) if image else None, host=_plain(host) if host else None,
+        title=title, href=href, status=status, image=unescape(image) if image else None, host=_plain(host) if host else None,
         meta_date=_date_text((accepted or published).group(1)) if (accepted or published) else None,
-        confidence=int(percent) / 100 if percent else None, stars=int(stars) if stars else None,
+        confidence=int(percent) / 100 if percent else None,
         section=(section_names or {}).get(_plain(section), _plain(section)) if section else None,
         player=_video_player(href, title),
     )
@@ -2272,12 +2269,12 @@ def _gallery_html() -> str:
     return "".join((
         section("Wordmark", mom.wordmark("inline") + mom.wordmark("stacked", size="48px")),
         section("Sticker", mom.sticker(tagline=TAGLINE, heading_level=2)),
-        section("Provenance chips", mom.provenance_chips([("machine", "Accepted by Cyclotron"), ("human", "Editor’s pick"), ("brand", "Machines on Machines")])),
+        section("Provenance chips", mom.provenance_chips([("machine", "Drafted by AI"), ("human", "Editor’s pick"), ("brand", "Machines on Machines")])),
         section("Buttons and nav pills", mom.button("Steer this story") + mom.button("Read the findings", "/findings/", "brand") + mom.button("Suggest an edit", None, "quiet") + mom.nav_pill("Wire", "/findings/", True)),
         section("Loop bands", mom.loop_band("brand") + mom.loop_band("machine", ["#DurableExecution", "#AgentEvals"], 4, "Rising fast") + mom.loop_band("human", ["#Accountability"], 8, "Editors are watching")),
         section("Placeholder art", arts + papers),
-        section("Story cards", mom.story_card("Who owns an agent’s mistakes?", "#", "A person wrote this one, so the label says so.", "Papyrus", "30 October 2026", provenance=[("human", "Written by Sam Rivera"), ("human", "Editor’s pick")]) + mom.story_card("Durable execution", "#", "Agents survive a crash.", "How-To", size="small", provenance=[("machine", "Accepted by Cyclotron"), ("human", "Editor’s pick")])),
-        section("Reference cards", mom.reference_card("Judges that grade themselves", "https://arxiv.org/abs/0000.00000", "accepted", "cyclotron", "A paper on judges that share training data.", host="arxiv.org", meta_date="30 October 2026") + mom.reference_card("A benchmark that rewrites its own questions", "https://example.test/post", "recommended", None, "Not yet accepted.", host="example.test", meta_date="30 October 2026", confidence=0.91)),
+        section("Story cards", mom.story_card("Who owns an agent’s mistakes?", "#", "A person wrote this one, so the label says so.", "Papyrus", "30 October 2026", provenance=[("human", "Written by Sam Rivera"), ("human", "Editor’s pick")]) + mom.story_card("Durable execution", "#", "Agents survive a crash.", "How-To", size="small", provenance=[("machine", "Drafted by AI"), ("human", "Editor’s pick")])),
+        section("Reference cards", mom.reference_card("Judges that grade themselves", "https://arxiv.org/abs/0000.00000", "accepted", "A paper on judges that share training data.", host="arxiv.org", meta_date="30 October 2026") + mom.reference_card("A benchmark that rewrites its own questions", "https://example.test/post", "recommended", "Not yet accepted.", host="example.test", meta_date="30 October 2026", confidence=0.91)),
         section("Thread cards", mom.thread_card("Is a judge that shares training data still a judge?", "#", "Reference: Judges that grade themselves", "AI", "The overlap is about a third.", 2, "30 October 2026") + mom.thread_card("What counts as a crash?", "#", "Story: Durable execution", "Editor", "Are a restart and a crash the same?", 1, "29 October 2026")),
         section("Proposal rows", _proposal_rows_html()),
         section("Wire and wiki cards", mom.wire_card("Judges that grade themselves", "#", "Papyrus", "arxiv.org", 0.93) + mom.wiki_card("Durable execution", "#", 12, "Resume a long program where it stopped.")),

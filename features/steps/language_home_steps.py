@@ -381,10 +381,10 @@ def step_same_items(context, name):
     assert TITLE.findall(main_of(context.language_page))[:6] == context.items[name]
 
 
-@then('the cards\' status reads "{words}" and not "{english}"')
+@then('the cards say neither "{words}" nor "{english}"')
 def step_cards_status(context, words, english):
     page = main_of(context.language_page)
-    assert words in page and english not in page
+    assert words not in page and english not in page
 
 
 @then('the cards\' titles carry lang "{tag}"')

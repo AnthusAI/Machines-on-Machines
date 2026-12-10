@@ -4,7 +4,7 @@
 <div class="mom-page mom-wire mom-refs-page" data-list-kind="findings">
 ::endraw
 
-::include{kind="block" name="page-top" halftone="true" title="发现" lead="我们的编辑和 Cyclotron 接受的每一个来源。每张卡片都会说明由谁接受。"}
+::include{kind="block" name="page-top" halftone="true" title="发现" lead="我们的编辑和 Cyclotron 接受的每一个来源。"}
 
 ::raw
 <p class="mom-original-notice">本页的内容保持原文语言：英文。</p>

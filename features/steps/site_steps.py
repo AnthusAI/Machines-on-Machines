@@ -574,11 +574,11 @@ def step_card_night_css(context, path):
     assert ":root:not([data-theme=light]) .mom-card-image-night { display: contents; }" in text
 
 
-@then('an accepted Reference rated 4 stars in the published data shows as our card with "{label}" on Findings')
-def step_real_rated_card(context, label):
+@then("an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings")
+def step_real_rated_card(context):
     page = (context.output_directory / "findings" / "index.html").read_text()
-    assert f'aria-label="{label}"' in page
-    assert 'class="home-page-tile"' not in page
+    assert "mom-reference-card" in page and 'class="home-page-tile"' not in page
+    assert "of 5 stars" not in page and "mom-stars" not in page and "home-page-stars" not in page
 
 
 @then("a thread card puts its anchor, title, picture, latest message and meta directly in the card")
@@ -784,25 +784,12 @@ def _mom():
     return __import__("mom_components")
 
 
-@then('an accepted card rated {stars:d} shows "{label}"')
-def step_card_stars(context, stars, label):
-    assert f'aria-label="{label}"' in _mom().reference_card("A source", "/x", stars=stars)
-
-
-@then("an accepted card with no rating shows no stars")
-def step_card_no_stars(context):
-    assert "mom-stars" not in _mom().reference_card("A source", "/x")
-
-
-@then("a suggested card shows no stars")
-def step_suggested_no_stars(context):
-    assert "mom-stars" not in _mom().reference_card("A source", "/x", status="recommended", stars=4)
-
-
-@then("the card reads the rating from the stock tile's data-stars")
-def step_tile_stars(context):
-    tile = re.search(r"(.)(.*)", '"<h3 class="home-page-title"><a href="/x">A source</a></h3><span class="home-page-stars" data-stars="3"></span>', re.S)
-    assert 'aria-label="3 of 5 stars"' in _hooks()._tile_to_reference_card(SimpleNamespace(group=lambda index: ("accepted", tile.group(2))[index - 1]))
+@then("a card drawn from a stock tile rated 3 stars and accepted automatically shows no stars and no badge")
+def step_tile_no_stars(context):
+    inner = ('<h3 class="home-page-title"><a href="/x">A source</a></h3><span class="home-page-stars" data-stars="3"><span class="home-page-visually-hidden">3 of 5 stars</span></span>'
+             '<p class="home-page-actor">Accepted automatically</p>')
+    card = _hooks()._tile_to_reference_card(SimpleNamespace(group=lambda index: ("accepted", inner)[index - 1]))
+    assert "mom-stars" not in card and "of 5 stars" not in card and "mom-reference-status" not in card and "Accepted" not in card, card
 
 
 @then("the spine shows no reading progress")

@@ -108,7 +108,7 @@
   "notFound.heading": "Página no encontrada",
   "notFound.text": "Esa página no está aquí. Puede que se haya movido o que la dirección tenga un error.",
   "notFound.back": "Volver al inicio",
-  "list.findings.lead": "Cada fuente que nuestros editores y Cyclotron han aceptado. Cada tarjeta dice quién la aceptó.",
+  "list.findings.lead": "Cada fuente que nuestros editores y Cyclotron han aceptado.",
   "list.findings.empty": "Todavía no se ha aceptado nada.",
   "list.findings.noun": "hallazgos",
   "list.videos.lead": "Videos que creemos que vale la pena ver.",
