@@ -960,9 +960,10 @@ def step_file_allows_agent(context, agent):
     assert f"\nUser-agent: {agent}\nAllow: /\n" in context.file_text, context.file_text
 
 
-@then("the file blocks nobody")
-def step_file_blocks_nobody(context):
-    assert "Disallow" not in context.file_text, context.file_text
+@then("the file blocks only the private story history")
+def step_file_blocks_only_history(context):
+    blocked = [line for line in context.file_text.splitlines() if line.startswith("Disallow")]
+    assert blocked and set(blocked) == {"Disallow: /_story-history/"}, context.file_text
 
 
 @then("the file points to the sitemap")

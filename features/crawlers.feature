@@ -8,5 +8,5 @@ Feature: Search and AI crawlers are told plainly that they may read the site
     Then the file allows everyone with "User-agent: *"
     And the file allows "Googlebot" to read everything
     And the file allows "Google-Extended" to read everything
-    And the file blocks nobody
+    And the file blocks only the private story history
     And the file points to the sitemap
