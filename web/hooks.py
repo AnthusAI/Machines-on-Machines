@@ -51,9 +51,8 @@ ADS_PATH = Path(__file__).with_name("ads.json")
 IN_CONTENT_AD_AFTER_PARAGRAPH = {"story": 4, "pullquote": 3, "aside": 2}  # the aside goes early so the words that follow can flow around it
 IN_CONTENT_AD_MINIMUM_PARAGRAPHS = 7
 SECTION_AD_CARD_POSITION = 5
-# The home page's pre-programmed choices (named by the section's address): which topic sections carry a "Worth Watching" card of videos, how many videos it holds,
-# which sections carry an advertisement as one more card, how many videos the Videos section shows, and how many concepts end the page.
-HOME_WORTH_WATCHING_SECTIONS = ("agents", "music", "history")
+# The home page's pre-programmed choices (named by the section's address): how many videos a topic section's "Worth Watching" card holds (web/pages/home.md asks
+# for that many of the section's own videos), which sections carry an advertisement as one more card, how many videos the Videos section shows, and how many concepts end the page.
 HOME_WORTH_WATCHING_VIDEOS = 2
 HOME_AD_CARD_SECTIONS = ("science", "art")
 HOME_VIDEOS_SHOWN = 6
@@ -1562,11 +1561,12 @@ def _more_links_say_what(html: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- the home page's video, conversation and concept sections
-# The home page asks the engine once for the best videos of the week (the site's rolling bucket, then stars; the ranking the Videos page and the section pages use). The
-# videos are handed out here: first to the Worth Watching cards of HOME_WORTH_WATCHING_SECTIONS (HOME_WORTH_WATCHING_VIDEOS each, in the order the sections are listed),
-# then to the Videos section, so a video appears once on the page. No Reference is filed under a section yet in production, so a section's card is not about the
-# section; it is the next best videos. A part with nothing to show is left out of the page.
+# A topic section's Worth Watching card holds only that section's own videos, as a section page's panel does (Ryan, 2026-12-10): web/pages/home.md asks the engine,
+# once per section in web/sections.json, for the best HOME_WORTH_WATCHING_VIDEOS videos filed under it (the ranking the Videos page and the section pages use), each in
+# a `home:section-videos:<id>` region. A section with no video of its own has no card. Those includes come before the Videos section's, and the engine's page ledger
+# never places a Reference twice, so the Videos section is the best of the rest, filed or not. A part with nothing to show is left out of the page.
 HOME_VIDEOS_REGION = re.compile(r'<!--home:videos-->(.*?)<!--/home:videos-->', re.S)
+HOME_SECTION_VIDEOS_REGION = re.compile(r'<!--home:section-videos:([a-z0-9-]+)-->(.*?)<!--/home:section-videos-->', re.S)
 HOME_CONVERSATIONS_REGION = re.compile(r'<!--home:conversations-->(.*?)<!--/home:conversations-->', re.S)
 HOME_GROUP_ANY = re.compile(r'(<section class="papyrus-group [^"]*" data-section="([^"]*)"[^>]*data-count=")(\d+)(">)(.*?)(</section>)', re.S)
 LAST_MORE_LINK = '<p class="mom-more">'
@@ -1591,27 +1591,32 @@ def _worth_watching_card(tiles: list[str]) -> str:
     )
 
 
-def _in_group(html: str, name: str, change) -> str:
-    """`change(found)` for the home page's group of the section called `name`, if it has one."""
-    return HOME_GROUP_ANY.sub(lambda found: change(found) if found.group(2) == name else found.group(0), html)
+def _tile_href(tile: str) -> str:
+    found = re.search(r'<a href="([^"]*)"', tile)
+    return found.group(1) if found else tile
 
 
 def _home_videos(html: str) -> str:
-    """Worth Watching cards inside the chosen topic sections, then the Videos section with the videos that are left."""
+    """A Worth Watching card in each topic section that has videos of its own, then the Videos section with the best of the rest."""
+    own: dict[str, list[str]] = {}
+
+    def lift(found):
+        own[found.group(1)] = TILE_ITEM.findall(found.group(2))[:HOME_WORTH_WATCHING_VIDEOS]
+        return ""
+    html = HOME_SECTION_VIDEOS_REGION.sub(lift, html)
+
+    def with_card(found):
+        tiles = own.get(found.group(2))
+        if not tiles:
+            return found.group(0)
+        return found.group(1) + found.group(3) + found.group(4) + _before_last_more_link(found.group(5), _worth_watching_card(tiles)) + found.group(6)
+    html = HOME_GROUP_ANY.sub(with_card, html)
     region = HOME_VIDEOS_REGION.search(html)
     if not region:
         return html
-    queue = TILE_ITEM.findall(region.group(1))
+    in_cards = {_tile_href(tile) for tiles in own.values() for tile in tiles}
+    queue = [tile for tile in TILE_ITEM.findall(region.group(1)) if _tile_href(tile) not in in_cards]   # the ledger already sees to this; a tile is never shown twice
     html = html.replace(region.group(0), "@@home-videos@@")
-
-    def with_card(found):
-        nonlocal queue
-        if not queue:
-            return found.group(0)
-        taken, queue = queue[:HOME_WORTH_WATCHING_VIDEOS], queue[HOME_WORTH_WATCHING_VIDEOS:]
-        return found.group(1) + found.group(3) + found.group(4) + _before_last_more_link(found.group(5), _worth_watching_card(taken)) + found.group(6)
-    for name in HOME_WORTH_WATCHING_SECTIONS:
-        html = _in_group(html, name, with_card)
     shown = queue[:HOME_VIDEOS_SHOWN]
     section = ""
     if shown:

@@ -2,9 +2,11 @@ Feature: The home page is made of whole sections, and videos, conversations and 
   The home page leads with the lead story and the site title card, and nothing else: conversations used to sit under the site title card in that top
   row, where they did not work, so they are a section of their own near the bottom. After the topic sections and the Top Posts, the home page ends with
   these sections, each with the standard section heading (the title, and a link to all of it): Videos, then Findings, then Conversations, then, last of
-  all, Concepts. Videos are a section of their own, no longer a floating card of videos in general. A "Worth Watching" card, which Ryan likes, is tied to
-  a few topic sections that a short list in `web/hooks.py` names (HOME_WORTH_WATCHING_SECTIONS); it holds the best one or two videos by the ranking the
-  Videos page uses (this week's first, then an editor's stars), and a video appears once on the page. The other topic sections show stories only, and an
+  all, Concepts. Videos are a section of their own, no longer a floating card of videos in general. A "Worth Watching" card, which Ryan likes, sits in
+  a topic section only when that section has videos of its own: it holds the best one or two videos filed under the section, by the ranking the Videos page
+  and the section pages use (this week's first, then an editor's stars), as a section page's panel does. General videos stay in the Videos section, and a
+  video appears once on the page. (A fixed list of sections used to take the week's best videos whatever their section, so a talk about history could sit
+  under Agents; Ryan, 2026-12-10.) The other topic sections show stories only, and an
   advertisement is one more card in the few topic sections that a second list names (HOME_AD_CARD_SECTIONS). A part with nothing to show is left out.
 
   Background:
@@ -54,32 +56,34 @@ Feature: The home page is made of whole sections, and videos, conversations and 
     When the home page's Concepts section is made
     Then the section is not drawn
 
-  Scenario: Worth Watching is not a floating card, and only the named topic sections have one
+  Scenario: Worth Watching is not a floating card, and a card holds one or two videos
     When I open the page "/"
     Then no "Worth Watching" card is outside a topic section
-    And every "Worth Watching" card is in a topic section that the home page's list names
+    And every "Worth Watching" card holds one or two videos
 
-  Scenario Outline: Worth Watching holds one or two videos, in the sections the list names, in the list's order
-    Given a home page with the topic sections "security, agents, science, music, history, art"
-    And the engine offers <offered> videos, best first
+  Scenario: The home page asks, for every section, for that section's own videos, before the Videos section's
+    Then the home page asks for the best 2 videos filed under each section of "web/sections.json", in that order, before the Videos section's videos
+
+  Scenario Outline: A section's Worth Watching card holds only its own videos, and the Videos section the best of the rest
+    Given a home page with the topic sections "security, agents, music, history"
+    And the engine offers the sections' own videos "<own>" and the best of the rest "<rest>"
     When the home page's videos are placed
     Then the "Worth Watching" cards are in "<cards in>" with videos "<card videos>"
     And the Videos section shows videos "<section videos>"
     And every video is on the page once
 
     Examples:
-      | offered | cards in             | card videos          | section videos            |
-      | 14      | agents, music, history | 1 2, 3 4, 5 6      | 7 8 9 10 11 12            |
-      | 7       | agents, music, history | 1 2, 3 4, 5 6      | 7                         |
-      | 5       | agents, music, history | 1 2, 3 4, 5        | none                      |
-      | 1       | agents                 | 1                  | none                      |
+      | own                          | rest                 | cards in       | card videos | section videos |
+      | agents: 1 2, music: 3        | 4 5 6 7 8 9 10       | agents, music  | 1 2, 3      | 4 5 6 7 8 9    |
+      | history: 1 2                 | none                 | history        | 1 2         | none           |
+      | none                         | 1 2 3                | none           | none        | 1 2 3          |
 
-  Scenario: A listed section that the page does not have gives its videos to the next one
-    Given a home page with the topic sections "security, music, art"
-    And the engine offers 8 videos, best first
+  Scenario: Videos filed under a section the page does not show go into no other section's card
+    Given a home page with the topic sections "security, music"
+    And the engine offers the sections' own videos "agents: 1 2" and the best of the rest "3 4"
     When the home page's videos are placed
-    Then the "Worth Watching" cards are in "music" with videos "1 2"
-    And the Videos section shows videos "3 4 5 6 7 8"
+    Then the page has no "Worth Watching" card
+    And the Videos section shows videos "3 4"
 
   Scenario: With no videos, the page has no Worth Watching card and no Videos section
     Given a home page with the topic sections "security, agents, music"
@@ -108,13 +112,28 @@ Feature: The home page is made of whole sections, and videos, conversations and 
     When the home page's conversations are made from a page with no conversations
     Then the section is not drawn
 
-  Scenario: The stylesheet draws the Worth Watching card flat across its section's columns, with no borders
+  Scenario: The stylesheet draws the Worth Watching card flat across its section's columns, in the quiet panel tone, with no borders
+    The card used the dark brand colour, which round the light video cards read as a heavy outline that outweighed the stories (Ryan, 2026-12-10). It is
+    the panel tone, one step off the page like Latest Posts and Findings, and its heading and panel still make the videos one group.
     Then the stylesheet "/css/site-theme.css" draws the Worth Watching card as a flat panel across the columns of its section
+    And the stylesheet "/css/site-theme.css" draws every Worth Watching panel in the quiet panel tone, not the brand colour
 
-  # On a wide display the topic sections sit in two columns. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so rows of two would
+  Scenario: On a wide window the Worth Watching card is as wide as the front's main column, so its video cards stay laptop-sized
+    With one section across a 2000-pixel window the card spanned the whole page and each of its two videos was about 870 pixels wide (Ryan, 2026-12-10).
+    From 1800 real pixels until the sections go two across, the card takes the main column under the lead, its right edge on the lead's.
+    Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the width of the front's main column from 2400px designed until the sections go two across
+
+  # On a very wide display the topic sections sit in two columns. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so rows of two would
   # leave a blank hole under the shorter one. The columns are filled by the browser and balanced, a section never splits, and the next section follows at once.
   Scenario: On wide displays the topic sections fill two balanced columns instead of rows that leave blank holes
     Then the stylesheet "/css/site-theme.css" flows the topic sections into two balanced columns and never splits a section
+
+  Scenario: Only a very wide display gets two columns of sections; a laptop or a 2000-pixel window keeps one
+    The two columns' rows never line up across, which reads badly where the extra column adds little (Ryan, 2026-12-10). The switch is 3200px as
+    designed, which the site's 75% scale makes 2400 real pixels: wider than any laptop window and the 2000-pixel window Ryan reads on, so only an external
+    monitor, where each column is still as wide as a laptop's single front, gets two columns. The home page's top row, the page header's site card and the
+    Articles and Posts pages switch at the same width.
+    Then the stylesheet "/css/site-theme.css" sets the sections in two columns only from 3200px designed, 2400 real pixels
 
   Scenario Outline: The footer has two variants, chosen by the kind of page
     An index page is wide, so its footer has the page margins and width of the index pages' content and fills the page where the content fills it. A single-column content page has the footer centred under its column, as before. Every page that is not a single-column content page, including a special page nobody named, has the index footer. The masthead is the same everywhere.

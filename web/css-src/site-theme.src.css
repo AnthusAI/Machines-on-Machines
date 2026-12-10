@@ -143,7 +143,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 }
 /* The page header on Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
    Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns until the article rows go two
-   sections across (1840px designed), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
+   sections across (3200px designed, 2400 real pixels), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
 @media (min-width: 900px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }
   .mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }
@@ -151,7 +151,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .papyrus-group-head,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .mom-refs-row:first-of-type { margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }
 }
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }
 }
 /* On the home page the site card and the sentence under it count toward the top row's height, so when they are taller than the lead the row grows
@@ -160,8 +160,8 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 @media (min-width: 900px) {
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { height: auto; min-height: 0; }
 }
-/* From 1840px the sections go two across and the first one sits under the lead, not under the halftone, so only narrower windows need the guard */
-@media (min-width: 900px) and (max-width: 1839px) {
+/* From 3200px the sections go two across and the first one sits under the lead, not under the halftone, so only narrower windows need the guard */
+@media (min-width: 900px) and (max-width: 3199px) {
   /* With the script the latest posts sit between the top row and that heading, so only a page without it needs the guard */
   html:not(.mom-js) .mom-home-top:has(.mom-halftone) + .rh-features > .rh-group:first-child > .papyrus-group-head { padding-right: calc(100% / 3 + var(--space-5)); }
 }
@@ -668,7 +668,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-halftone { grid-column: -2 / -1; grid-row: 1 / -1; }
 }
 /* The home page's article rows keep three columns until they go two sections across, so its top row keeps the same three: the site card's column is exactly one of theirs */
-@media (min-width: 1512px) and (max-width: 1839px) {
+@media (min-width: 1512px) and (max-width: 3199px) {
   .rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-lead { grid-column: span 2; }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { grid-column: 3 / -1; display: flex; flex-direction: column; }
@@ -872,8 +872,9 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-grid,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-grid { margin-right: calc((100% + var(--space-8)) / 3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Very wide windows: the Articles and Posts pages set their sections in two columns, a section never split, so a card stays the size it is on a laptop */
-@media (min-width: 1840px) {
+/* Very wide displays only (3200px designed, 2400 real pixels: an external monitor, never a laptop window): the Articles and Posts pages set their sections in
+   two columns, a section never split, so a card stays the size it is on a laptop. Narrower, two columns misalign vertically for too little gain (Ryan, 2026-12-10). */
+@media (min-width: 3200px) {
   .mom-stories { column-count: 2; column-gap: var(--space-5); }
   .mom-stories > .mom-page-top { column-span: all; }
   .mom-stories > .mom-stories-section { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
@@ -920,10 +921,10 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .rh-panel[data-index="1"] .papyrus-group-more { color: var(--on-human); }
 .rh-tile { display: flex; flex-direction: column; padding: var(--space-6); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .rh-tile .mom-card-image { border-radius: var(--radius-xl); }
-.rh-mosaic .home-page-references { min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--brand); color: var(--on-brand); }
+/* A section page's Worth Watching: the same quiet panel as the home page's */
+.rh-mosaic .home-page-references { min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .rh-mosaic .home-page-references .mom-reference-card { background: var(--paper); border-radius: var(--radius-xl); }
-.rh-mosaic .home-page-references .mom-section-head .mom-section-title, .rh-mosaic .home-page-references .mom-section-link { color: var(--on-brand); }
-.rh-mosaic .home-page-references .mom-section-link { color: var(--on-brand-accent); }
+.rh-mosaic .home-page-references .mom-section-head .mom-section-title { color: var(--ink); }
 @media (max-width: 899px) and (min-width: 640px) {
   .rh-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -934,10 +935,13 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 /* The featured sections stack in rank order (each carries its rank, because the page writes them column after column). */
 .rh-features { display: grid; grid-template-columns: minmax(0, 1fr); }
 .rh-features > * { order: var(--mom-rank, 0); }
-/* Very wide displays: the featured sections sit in two columns instead of one section stretched over the whole window, so their cards stay the size they are on a laptop.
+/* Very wide displays only: the featured sections sit in two columns instead of one section stretched over the whole window, so their cards stay the size they are on a laptop.
+   The switch is 3200px designed, which the site's 75% scale makes 2400 real pixels: above every laptop window (a 16-inch MacBook Pro at its most space is 2056) and
+   the M3's 2000-pixel window, so only an external monitor gets it, where each column is still as wide as a laptop's single front. The two columns' rows never line up
+   across, which reads badly on anything narrower (Ryan, 2026-12-10).
    The page puts each section, in rank order, into the shorter column by its height in rows of cards, and writes the columns one after the other; the second column
    starts where the page says, and a section never splits. So the two columns end together and a short section is followed by the next one at once, not left with a blank hole beside a taller one. */
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .rh-features { display: block; column-count: 2; column-gap: var(--space-5); margin-top: var(--space-12); }
   .rh-features > * { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
   .rh-features > [data-column-start] { break-before: column; }
@@ -1024,7 +1028,6 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card, .papyrus-slot)) { display: none; }
 .mom-sf-videos { margin-top: var(--space-12); }
 .mom-sf-videos > .home-page-references { grid-column: 1 / -1; }
-.mom-sf-videos .home-page-references .mom-more-link { color: var(--on-brand-accent); }
 .mom-sf-videos .home-page-references > .mom-more { margin-top: var(--space-5); }
 .mom-sf-posts-block .mom-sf-posts { margin-top: 0; }
 .mom-sf-posts .mom-section-head { margin-bottom: var(--space-5); }
@@ -1096,7 +1099,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
 }
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .mom-js .mom-home-posts { grid-column: 3; grid-row: 1; min-height: 0; contain: size; }
   /* Short, wide rows: whatever height the lead leaves, the space under the last whole post is less than one row */
   .mom-home-posts-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: var(--space-8) var(--space-6); overflow: hidden; }
@@ -1151,11 +1154,18 @@ body.mom .home-page-excerpt { font-size: 17px; }
 
 .mom-article-body .citationslist li, .mom-article-body .citationslist a { overflow-wrap: anywhere; }
 
-/* Home: a Worth Watching card inside a topic section (a flat brand panel across the section's columns, holding one or two video cards) */
-.rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--brand); color: var(--on-brand); }
+/* Home: a Worth Watching card inside a topic section (a flat panel across the section's columns, holding one or two video cards). It is the quiet panel
+   tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
+   outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
+.rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
+/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
+   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
+   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+@media (min-width: 2400px) and (max-width: 3199px) {
+  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+}
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
-.mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--on-brand); }
-.mom-worth-watching .mom-section-link { color: var(--on-brand-accent); }
+.mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
 .mom-worth-watching .home-page-grid { gap: var(--space-4); }
 .mom-worth-watching .mom-reference-card { background: var(--paper); border-radius: var(--radius-xl); }
 /* Home: the Videos, Conversations and Concepts sections each have the standard section head, then their own grid */
