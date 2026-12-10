@@ -26,3 +26,16 @@ Feature: An editorial spotlight makes selected archive posts visible on the Post
     Then the spotlight places "Current spotlight fixture lead" at lead
     And the spotlight places "Archive spotlight fixture five" at minimum
     And the spotlight places "Archive spotlight fixture four" at minimum
+
+
+  Scenario: History's selected posts stand out on their section while compact briefs can show real art
+    Given the archive posts were selected for a spotlight 0 days ago
+    When I open the page "/posts/"
+    Then the spotlight places "History feature with real art" at feature
+    And the post "History compact with real art" has real artwork as a compact brief
+    And the post "History compact with no art" has no artwork as a compact brief
+    When I open the page "/history/"
+    Then the History article "History article feature with real art" is featured on the section page
+    And the spotlight places "History feature with real art" at feature
+    And "History feature with real art" keeps its original date on the card
+    And the post "History compact with real art" has real artwork as a compact brief

@@ -1200,7 +1200,7 @@ def _home_group(context, label):
 def step_section_whole_rows(context, path):
     phone, _ = stylesheet_versions(context, path)
     assert ".mom-sf-post-grid > :nth-child(n + 11) { display: none; }" in phone
-    assert ".mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card)) { display: none; }" in phone
+    assert ".mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card, .papyrus-slot)) { display: none; }" in phone
     assert ".rh-mosaic > .rh-post { grid-column: span 1;" in phone
 
 

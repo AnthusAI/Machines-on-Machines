@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="full-self-driving" depends="full-self-driving"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="full-self-driving" count="12" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="12" section="full-self-driving" depends="full-self-driving"}
 
 ::include{kind="block" name="section-more" part="posts" shown="12" section="full-self-driving" depends="full-self-driving"}
 
