@@ -456,13 +456,14 @@ def _large_card_classes(index: int, count: int | None) -> str:
     return " ".join(classes)
 
 
-def _brief_markup(title, url, image, image_dark, date, with_cover=False) -> str:
+def _brief_markup(title, url, image, image_dark, date, with_cover=False, blurb=None) -> str:
     """A post as a compact row: a small square picture beside the headline and the date, no blurb and no by-line (nobody writes a post). The home page's Latest Posts and an article's Posts use it.
     With a cover, the picture is a 16:9 cover above the headline instead (the posts beside the home page's lead)."""
     picture = mom.card_image(_card_image(image), "", url or title, image_dark=_card_image(image_dark), square=not with_cover)
     card_class = "rh-brief rh-brief-cover" if with_cover else "rh-brief"
     return (f'<a class="{card_class}" href="{_e(url or "#")}">{picture}<span class="rh-brief-text">'
-            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(_date_text(date))}</span></span></a>')
+            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(_date_text(date))}</span>'
+            f'{f"<span class=\"rh-brief-blurb\">{_e(blurb)}</span>" if blurb else ""}</span></a>')
 
 
 def _brief_card(entry) -> str:
@@ -478,9 +479,12 @@ TIER_CARD_CLASSES = {"lead": "rh-large mom-tier-lead mom-story-card-lead", "feat
 
 
 def _tier_card(entry, page, variant, tier: str, index: int) -> str:
-    """One card of a prominence row, in the size its tier asks for."""
+    """One card of a prominence row, in the size its tier asks for. A minimum Story is a brief (small picture, headline, date, blurb), like the short items a
+    newspaper sets beside its main story, so the lead and the features stand out by size."""
     if variant in POST_VARIANTS:
         return card(entry, page, POST_TIER_VARIANTS[tier], index)
+    if tier == "minimum":
+        return _brief_markup(entry.title, entry.url or entry.link, entry.image, entry.image_dark, entry.date, blurb=entry.summary_text or None)
     strings = page.strings if _translated(page) else None
     return _story_card(entry, "large", TIER_CARD_CLASSES[tier], strings, eager=tier == "lead" and index == 0)
 
@@ -2180,6 +2184,76 @@ def _social_image_urls(html: str) -> str:
     return SOCIAL_IMAGE_META.sub(lambda found: found.group(1) + _e(_social_image_url(found.group(2))) + found.group(3), html)
 
 
+# ---------------------------------------------------------------------------------------------- newspaper fronts
+# Ryan, 2026-12-10: a block of Stories reads like a newspaper front. The stars choose the sizes (Papyrus's prominence rows: lead, feature, minimum); this
+# arranges them: the lead and the features in a main column two thirds wide, the briefs (minimum Stories) in a side column beside it, never below it. Copy
+# lengths vary, so the server does not decide how many briefs fit: it sends every candidate, best first, and the browser shows as many whole briefs as fit
+# beside the main column (the side column is as tall as the main column and hides the briefs that would run past it; see `.mom-front-rail` in the site CSS).
+# A block with no lead or feature is a grid of briefs.
+PROMINENCE_ROWS_START = re.compile(r'<div class="papyrus-rows" data-block="([\w-]+)">')
+PROMINENCE_ROW_START = re.compile(r'\s*<div class="papyrus-row[^"]*"[^>]*>')
+PROMINENCE_SLOT = re.compile(r'\s*<div class="papyrus-slot" data-tier="(\w+)">(.*?)</div>', re.S)
+
+
+def _parse_prominence_rows(html: str, start: int) -> tuple[list[tuple[str, str]], int] | None:
+    """The `(tier, card markup)` slots of the `papyrus-rows` block whose content starts at `start`, in reading order, and where the block ends. A card holds no
+    `<div>` (they are `<a>` and `<span>` elements), so a slot ends at its first `</div>`."""
+    slots, position = [], start
+    while True:
+        row = PROMINENCE_ROW_START.match(html, position)
+        if row is None:
+            break
+        position = row.end()
+        while (slot := PROMINENCE_SLOT.match(html, position)) is not None:
+            slots.append((slot.group(1), slot.group(2)))
+            position = slot.end()
+        closing = re.compile(r"\s*</div>").match(html, position)
+        if closing is None:
+            return None
+        position = closing.end()
+    closing = re.compile(r"\s*</div>").match(html, position)
+    return (slots, closing.end()) if closing is not None and slots else None
+
+
+def _front_columns(slots: list[tuple[str, str]]) -> tuple[list, list, list]:
+    """`(main, rail, grid)`: the featured cards of the main column; every brief for the side column, best first; and, for a block with nothing featured,
+    its briefs as a grid."""
+    main = [slot for slot in slots if slot[0] != "minimum"]
+    briefs = [slot for slot in slots if slot[0] == "minimum"]
+    return (main, briefs, []) if main else ([], [], briefs)
+
+
+def _front_slot(tier: str, card_markup: str, where: str) -> str:
+    return f'<div class="papyrus-slot" data-tier="{tier}" data-place="{where}">{card_markup}</div>'
+
+
+def _newspaper_front(block: str, slots: list[tuple[str, str]]) -> str:
+    main, rail, more = _front_columns(slots)
+    top = ""
+    if main:
+        top = (f'<div class="mom-front-top"><div class="mom-front-main">{"".join(_front_slot(t, c, "main") for t, c in main)}</div>'
+               f'<div class="mom-front-rail">{"".join(_front_slot(t, c, "rail") for t, c in rail)}</div></div>')
+    below = f'<div class="mom-front-more">{"".join(_front_slot(t, c, "more") for t, c in more)}</div>' if more else ""
+    return f'<div class="papyrus-rows mom-front" data-block="{block}">{top}{below}</div>'
+
+
+def _newspaper_fronts(html: str) -> str:
+    """Every block of prominence rows on the page, drawn as a newspaper front."""
+    parts, position = [], 0
+    for found in PROMINENCE_ROWS_START.finditer(html):
+        if found.start() < position:
+            continue
+        parsed = _parse_prominence_rows(html, found.end())
+        if parsed is None:
+            continue
+        slots, end = parsed
+        parts.append(html[position:found.start()])
+        parts.append(_newspaper_front(found.group(1), slots))
+        position = end
+    parts.append(html[position:])
+    return "".join(parts)
+
+
 def page_finish(html, page):
     resolve = _section_resolver(page)
     html = _social_image_urls(html)
@@ -2189,6 +2263,7 @@ def page_finish(html, page):
     html = _rail_conversations(html)
     html = _home_reserve_stories(html)
     html = _home_groups(html, resolve)
+    html = _newspaper_fronts(html)
     html = _home_videos(html)
     html = _home_ad_cards(html, page)
     html = _home_conversations(html)
@@ -2279,7 +2354,7 @@ def _gallery_html() -> str:
 ARTICLE_TYPE, POST_TYPE = "article", "post"
 # What the stories with no section are called, by the type the page shows
 UNSECTIONED_LABELS = {ARTICLE_TYPE: "More stories", POST_TYPE: "More posts"}
-STORIES_SECTION_STREAM_ROWS = 2   # whole rows of minimum cards a section shows after its featured Stories; the section says how many it has and links to the rest
+STORIES_SECTION_STREAM_ROWS = 4   # rows of minimum Stories a section sends after its featured ones (the candidates its side column fits as many of as it can); the section says how many it has and links to the rest
 SECTION_BLOCK = "group"           # the slots of a section of Stories on these pages (`listings.prominence.slots.group`: one lead, one feature)
 # The tiers of the References pages (Findings and Videos), which are not Stories and have no display window: a block's tier follows the rank of its section
 TIER_FEATURE, TIER_WIDE, TIER_PLAIN = "feature", "wide", "plain"

@@ -35,30 +35,38 @@ def step_story_order(context, label, first, second):
     assert one != -1 and two != -1 and one < two, f"{first!r} at {one}, {second!r} at {two}"
 
 
-@then('the section "{label}" shows only minimum cards in whole rows, with no lead and no feature')
+@then('the section "{label}" shows only minimum cards, with no lead and no feature')
 def step_all_minimum(context, label):
     body = _section(context, label)[2]
     assert 'data-tier="lead"' not in body and 'data-tier="feature"' not in body, label
-    assert 'data-tier="minimum"' in body and "papyrus-row--lead" not in body and "papyrus-row--feature" not in body, label
+    assert 'data-tier="minimum"' in body and "mom-front-main" not in body and "mom-front-more" in body, label
 
 
-@then('the section "{label}" has a lead drawn across two columns and two rows')
+@then('the section "{label}" has a lead in its main column with minimum cards beside it')
 def step_lead(context, label):
     body = _section(context, label)[2]
-    assert body.count('data-tier="lead"') == 1 and body.count("papyrus-row--lead") == 1, label
-    assert re.search(r'<div class="papyrus-row papyrus-row--lead" data-columns="3"><div class="papyrus-slot" data-tier="lead">', body), label
+    main, rail = _front_columns(body)
+    assert main.count('data-tier="lead"') == 1 and main.index('data-tier="lead"') == main.index("data-tier="), label
+    assert 'data-tier="minimum"' in rail and 'data-tier="lead"' not in rail, label
 
 
 @then('the section "{label}" has a feature and no lead')
 def step_feature_only(context, label):
     body = _section(context, label)[2]
-    assert body.count('data-tier="feature"') == 1 and 'data-tier="lead"' not in body, label
-    assert "papyrus-row--feature" in body, label
+    main, _ = _front_columns(body)
+    assert main.count('data-tier="feature"') == 1 and 'data-tier="lead"' not in body, label
+
+
+def _front_columns(body):
+    """The markup of a newspaper front's main column and its side column."""
+    main = body.split('<div class="mom-front-main">', 1)[1].split('<div class="mom-front-rail">', 1)[0]
+    rail = body.split('<div class="mom-front-rail">', 1)[1].split('<div class="mom-front-more">', 1)[0]
+    return main, rail
 
 
 @then('the section "{label}" shows each story once')
 def step_once(context, label):
-    links = re.findall(r'<div class="papyrus-slot" data-tier="\w+"><a class="[^"]*" href="([^"]*)"', _section(context, label)[2])
+    links = re.findall(r'<div class="papyrus-slot" data-tier="\w+"[^>]*><a class="[^"]*" href="([^"]*)"', _section(context, label)[2])
     assert len(links) == len(set(links)), links
 
 

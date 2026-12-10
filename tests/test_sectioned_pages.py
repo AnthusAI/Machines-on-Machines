@@ -318,11 +318,16 @@ class TierCardTest(unittest.TestCase):
     def tearDown(self):
         hooks._story_card, hooks._is_wiki = self.original
 
-    def test_a_story_is_a_lead_card_a_feature_card_or_the_plain_card(self):
+    def test_a_story_is_a_lead_card_a_feature_card_or_a_brief(self):
         entry = story("a", "science", "2026-12-01", "article")
+        entry.image = entry.image_dark = entry.link = None
+        entry.summary_text = "One sentence about it."
         self.assertIn("mom-story-card-lead", hooks.card(entry, self.page, None, 0, 5, "lead"))
         self.assertIn("mom-tier-feature", hooks.card(entry, self.page, None, 1, 5, "feature"))
-        self.assertEqual(hooks.card(entry, self.page, "large", 2, 5, "minimum"), "story|rh-large mom-tier-minimum|False")
+        brief = hooks.card(entry, self.page, "large", 2, 5, "minimum")
+        self.assertTrue(brief.startswith('<a class="rh-brief"'), brief)
+        self.assertIn('<span class="rh-brief-title">', brief)
+        self.assertIn('<span class="rh-brief-blurb">One sentence about it.</span>', brief)
 
     def test_a_post_is_a_cover_a_brief_or_a_line(self):
         entry = story("a", "science", "2026-12-01", "post")
