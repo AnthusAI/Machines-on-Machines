@@ -1919,7 +1919,7 @@ TIER_REFERENCE_CLASSES = {"lead": "mom-tier-lead", "feature": "mom-tier-feature"
 
 
 def _finding_brief(record: dict) -> str:
-    """A minimum Reference on a front: a small square picture, the headline, who accepted it (the page promises every card says so), the site and the date with
+    """A minimum Reference on a front: a small square picture, the headline, the status chip and the stars a Reference card carries (an editor's acceptance has no chip), the site and the date with
     the external-link icon, and the summary as a blurb (three lines, shown whole where the side column has room: core's `papyrus-brief-blurb`). It opens the
     source in a new tab. The headline and the blurb are the source's words (`mom-finding-*`: a language edition marks them as English)."""
     href, title = str(record.get("url") or "#"), str(record.get("title") or record.get("url") or "Untitled")
@@ -1929,10 +1929,11 @@ def _finding_brief(record: dict) -> str:
     picture = mom.card_image(record.get("image") or None, "", href or title, paper, square=True)
     label, role = mom.reference_status(record.get("status"), "human" if record.get("actor") == "human" else None)
     status = f'<span class="mom-reference-status mom-reference-status-{role}">{_e(label)}</span>' if label else ""
+    rating = mom.star_rating(record["stars"]) if record.get("stars") and record.get("status") == "accepted" else ""   # lists of accepted References show the stars (Ryan, 2026-11-04)
     summary = str(record.get("summary") or "").strip()
     blurb = f'<span class="rh-brief-blurb papyrus-brief-blurb mom-finding-summary">{_e(summary)}</span>' if summary else ""
     return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
-            f'<span class="rh-brief-title mom-finding-title">{_e(title)}</span>{status}'
+            f'<span class="rh-brief-title mom-finding-title">{_e(title)}</span>{status}{rating}'
             f'<span class="mom-card-date">{_e(meta)}{mom.lucide_icon("external-link")}</span>{blurb}</span></a>')
 
 

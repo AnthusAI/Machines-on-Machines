@@ -7,7 +7,7 @@ Feature: Findings are newspaper fronts sized by the editors' stars
 
   /findings/ is a front of the findings in no section, then a front for each section, then the rest of the list, which loads as the reader scrolls.
   /<section>/findings/ is a front of the section's findings, then the rest of its list. A brief links to somebody else's page: it opens in a new tab and says
-  so with the external-link icon, it says who accepted the finding, and its headline and blurb are the source's words. The top front takes its candidates
+  so with the external-link icon, it carries a Reference card's status chip (an editor's acceptance has none), and its headline and blurb are the source's words. The top front takes its candidates
   from the first page of the list, so it never repeats a finding the list or its data files hold.
 
   Scenario: The top front features the two newest four-star findings and sets the next as briefs beside them
@@ -57,7 +57,7 @@ Feature: Findings are newspaper fronts sized by the editors' stars
     Given the "some" Reference case is projected
     When I open the case page "/findings/"
     Then every brief opens its source in a new tab with the external-link icon
-    And every brief says who accepted it
+    And every brief accepted automatically says so, as a Reference card does
     And every brief's blurb carries the class core clamps and fills
 
   Scenario: A featured finding is the site's Reference card with its summary, sized by its tier

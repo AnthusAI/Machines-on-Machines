@@ -854,6 +854,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-title { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-summary { font-size: 24px; line-height: 33px; }
 .mom-refs-page .mom-refs-section > .papyrus-group-head { margin-bottom: var(--space-7); }
+.rh-finding .mom-reference-status { justify-self: start; width: fit-content; max-width: 100%; height: auto; min-height: 24px; padding-block: 4px; line-height: 1.2; margin: 2px 0; }
 .mom-refs-page .mom-refs-section { margin-top: var(--space-12); }
 @media (min-width: 900px) {
   .papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-title { font-size: 46px; line-height: 50px; }
@@ -864,11 +865,13 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   }
   .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-reference-card > .mom-reference-card-media { grid-column: 1; grid-row: 1 / span 6; margin: 0; }
   .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-reference-card > :not(.mom-reference-card-media) { grid-column: 2; }
-  /* The site card hangs over the page header into the last column beside the first front: that front's side column starts below it */
-  .mom-refs-page:has(> .mom-page-top > .mom-halftone) .mom-refs-lead .papyrus-front-rail,
-  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] .papyrus-front-rail { padding-top: var(--mom-site-card-clearance, 200px); }
-  .mom-refs-page:has(> .mom-page-top > .mom-halftone) .mom-refs-lead .papyrus-front-grid,
-  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] .papyrus-front-grid { margin-right: calc((100% + var(--space-8)) / 3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The site card hangs over the page header into the last column beside the first front: that front's side column starts below it. The card overhangs by
+     about 0.6 to 0.73 of a column's width, so the side column (a grid item, whose padding in percent is measured against its own column) starts four-fifths of
+     its width down, as the concept grid's spacer does */
+  .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-rail,
+  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-rail { padding-top: 80%; }
+  .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-grid,
+  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-grid { margin-right: calc((100% + var(--space-8)) / 3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Very wide windows: the Articles and Posts pages set their sections in two columns, a section never split, so a card stays the size it is on a laptop */
 @media (min-width: 1840px) {

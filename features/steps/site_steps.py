@@ -60,7 +60,7 @@ def step_thread_count(context, count, heading_id):
 
 @then('the reference card for "{address}" is drawn with the "{composition}" placeholder art')
 def step_reference_art(context, address, composition):
-    card = re.search(rf'<a class="mom-reference-card" href="{re.escape(address)}">.*?</a>', context.page, re.S)
+    card = re.search(rf'<a class="(?:mom-reference-card[^"]*|rh-brief rh-finding)" href="{re.escape(address)}".*?</a>', context.page, re.S)   # a card, or a brief on a Findings front
     assert card, f"no card for {address}"
     assert f"mom-art-{composition}" in card.group(0), card.group(0)[:300]
 

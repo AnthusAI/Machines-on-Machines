@@ -80,7 +80,7 @@ def step_brief_new_tab(context):
         assert 'target="_blank" rel="noopener noreferrer"' in brief and 'data-icon="external-link"' in brief, brief
 
 
-@then("every brief says who accepted it")
+@then("every brief accepted automatically says so, as a Reference card does")
 def step_brief_status(context):
     for brief in BRIEF_CARD.findall(context.page):
         assert re.search(r'<span class="mom-reference-status mom-reference-status-(human|machine)">Accepted', brief), brief
