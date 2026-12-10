@@ -153,6 +153,30 @@ def step_ci_dispatch(context):
     assert "workflow_dispatch" in triggers(workflow)
 
 
+@then("after the release pull request merges it dispatches the CI and deploy workflow on main")
+def step_deploy_after_merge(context):
+    job = context.workflow["jobs"]["deploy-main"]
+    assert job["needs"] == "release-pr" and "!cancelled()" in job["if"]
+    steps = "\n".join(step["run"] for step in job["steps"])
+    assert steps.index('gh pr view "$RELEASE_PR"') < steps.index("gh workflow run deploy.yml --repo \"$REPO\" --ref main")
+
+
+@then("every run deploys main's head when it has no successful deploy and none is running")
+def step_deploy_backstop(context):
+    step = context.workflow["jobs"]["deploy-main"]["steps"][-1]
+    assert "if" not in step
+    assert "deploy%20%2F%20deploy" in step["run"] and 'select(.conclusion == "success")' in step["run"]
+    assert 'select(.status != "completed")' in step["run"]
+
+
+@then("a dispatch on main deploys like a push to main")
+def step_dispatch_deploys(context):
+    _, workflow = load("deploy.yml")
+    for name in ("current-main", "deploy"):
+        condition = workflow["jobs"][name]["if"]
+        assert "github.event_name == 'workflow_dispatch'" in condition and "github.ref == 'refs/heads/main'" in condition, name
+
+
 @given("every workflow in this repository")
 def step_all(context):
     context.workflows = {path.name: yaml.safe_load(path.read_text()) for path in WORKFLOWS.glob("*.yml")}
