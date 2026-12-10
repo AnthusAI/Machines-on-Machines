@@ -317,56 +317,6 @@
     leaveOutOfThePostsSectionWhatIsShownAbove();
   }
 
-  // A newspaper front's side column shows as many whole briefs as fit beside the main column (CSS). The room left under the last brief that fits is filled
-  // with words: each shown brief's blurb, from the top, is shown whole when every shown brief still fits with it.
-  function railItemFits(rail, item) {
-    var railBox = rail.getBoundingClientRect();
-    var box = item.getBoundingClientRect();
-    return box.left < railBox.right - 1 && box.bottom <= railBox.bottom + 1;
-  }
-
-  function fillFrontRail(rail) {
-    var blurbs = rail.querySelectorAll(".rh-brief-blurb");
-    for (var i = 0; i < blurbs.length; i++) blurbs[i].removeAttribute("data-whole");
-    var items = Array.prototype.slice.call(rail.children);
-    var shown = items.filter(function (item) { return railItemFits(rail, item); });
-    if (!shown.length) return;
-    var lastShown = shown[shown.length - 1];
-    for (var j = 0; j < shown.length; j++) {
-      var blurb = shown[j].querySelector(".rh-brief-blurb");
-      if (!blurb) continue;
-      blurb.setAttribute("data-whole", "");
-      if (!railItemFits(rail, lastShown)) blurb.removeAttribute("data-whole");   // too long to show whole here; a later, shorter one may fit
-    }
-  }
-
-  function fillFrontRails() {
-    var rails = document.querySelectorAll(".mom-front-rail");
-    for (var i = 0; i < rails.length; i++) fillFrontRail(rails[i]);
-  }
-
-  var railsFrameRequested = false;
-  function fillFrontRailsOnNextFrame() {
-    if (railsFrameRequested) return;
-    railsFrameRequested = true;
-    window.requestAnimationFrame(function () {
-      railsFrameRequested = false;
-      fillFrontRails();
-    });
-  }
-
-  function setUpFrontRails() {
-    var mains = document.querySelectorAll(".mom-front-main");
-    if (!mains.length) return;
-    if (window.ResizeObserver) {
-      var observer = new ResizeObserver(fillFrontRailsOnNextFrame);
-      for (var i = 0; i < mains.length; i++) observer.observe(mains[i]);
-    }
-    window.addEventListener("resize", fillFrontRailsOnNextFrame);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fillFrontRailsOnNextFrame);
-    fillFrontRails();
-  }
-
   function onScrollOrResize() {
     moveBands();
     drawHalftonesOnNextFrame();
@@ -627,7 +577,6 @@
     setUpForum();
     setUpHalftones();
     setUpPostsBesideTheLead();
-    setUpFrontRails();
     onScrollOrResize();
   });
 })();

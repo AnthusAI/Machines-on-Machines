@@ -13,7 +13,8 @@ def _unescape(text):
 
 
 def _sections(context):
-    return [(_unescape(label), int(rank), body) for label, rank, body in SECTION.findall(context.page)]
+    # Core's layout rules and fill script ride with the first front on the page; they are not the section's cards
+    return [(_unescape(label), int(rank), re.sub(r'<(style|script) data-papyrus="prominence">.*?</\1>', "", body, flags=re.S)) for label, rank, body in SECTION.findall(context.page)]
 
 
 def _section(context, label):
@@ -39,7 +40,7 @@ def step_story_order(context, label, first, second):
 def step_all_minimum(context, label):
     body = _section(context, label)[2]
     assert 'data-tier="lead"' not in body and 'data-tier="feature"' not in body, label
-    assert 'data-tier="minimum"' in body and "mom-front-main" not in body and "mom-front-more" in body, label
+    assert 'data-tier="minimum"' in body and "papyrus-front-main" not in body and "papyrus-front-grid" in body, label
 
 
 @then('the section "{label}" has a lead in its main column with minimum cards beside it')
@@ -59,8 +60,8 @@ def step_feature_only(context, label):
 
 def _front_columns(body):
     """The markup of a newspaper front's main column and its side column."""
-    main = body.split('<div class="mom-front-main">', 1)[1].split('<div class="mom-front-rail">', 1)[0]
-    rail = body.split('<div class="mom-front-rail">', 1)[1].split('<div class="mom-front-more">', 1)[0]
+    main = body.split('<div class="papyrus-front-main">', 1)[1].split('<div class="papyrus-front-rail">', 1)[0]
+    rail = body.split('<div class="papyrus-front-rail">', 1)[1].split('<div class="papyrus-front-grid">', 1)[0]
     return main, rail
 
 
@@ -131,7 +132,8 @@ def step_no_section(context, label):
 
 @then("the page has no featured card in any section")
 def step_none_featured(context):
-    assert 'data-tier="lead"' not in context.page and 'data-tier="feature"' not in context.page
+    drawn = re.sub(r'<(style|script) data-papyrus="prominence">.*?</\1>', "", context.page, flags=re.S)   # not core's layout rules
+    assert 'data-tier="lead"' not in drawn and 'data-tier="feature"' not in drawn
 
 
 @then('the file "{path}" contains "{text}"')

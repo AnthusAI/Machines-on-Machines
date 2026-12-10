@@ -805,52 +805,47 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: auto; grid-row: auto; }
   .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 24px; line-height: 28px; }
 }
-/* A newspaper front (Ryan, 2026-12-10; `_newspaper_fronts` in web/hooks.py): the lead and the features in a main column two thirds wide, the briefs in a side
-   column filled to about the same height; briefs never go below them. A block with no lead or feature is a grid of briefs. On a phone everything is one column, featured cards first. */
-.mom-page .mom-front { display: flex; flex-direction: column; gap: var(--space-8); }
-.mom-front-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: start; }
-.mom-front-main, .mom-front-rail { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
-.mom-front-rail { gap: var(--space-5); }
-/* On a phone the briefs follow the featured cards in one column: the first six of the candidates */
-@media (max-width: 639px) { .mom-front-rail > .papyrus-slot[data-tier="minimum"]:nth-child(n+7) { display: none; } }
-.mom-front-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-8); }
-.mom-page .mom-front .papyrus-slot { min-width: 0; }
+/* A newspaper front (Ryan, 2026-12-10). Core draws it (`papyrus-front`, `-top`, `-main`, `-rail`, `-grid`): the main column two thirds wide, the side column as
+   tall as the main one and clipped to the briefs that fit, the three-line blurb clamp and its fill script. This is only MoM's type, colour and picture rules. */
+.papyrus-front { --papyrus-rows-gap: var(--space-8); }
+.papyrus-front .papyrus-front-rail { gap: var(--space-5); }
+.papyrus-front .papyrus-front-grid { gap: var(--space-5) var(--space-8); }
 /* Type on a front: the lead's headline the largest, then a feature's, then a brief's; the reading text larger than a plain card's (Ryan, 2026-12-10) */
-.mom-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
-.mom-front .papyrus-slot[data-tier="lead"] .mom-blurb { font-size: 26px; line-height: 36px; }
-.mom-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
-.mom-front .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 24px; line-height: 33px; }
-.mom-front .papyrus-slot[data-tier="minimum"] .rh-brief-title { font-size: 23px; line-height: 29px; }
+.papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.papyrus-front .papyrus-slot[data-tier="lead"] .mom-blurb { font-size: 26px; line-height: 36px; }
+.papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.papyrus-front .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 24px; line-height: 33px; }
+.papyrus-front .papyrus-slot[data-tier="minimum"] .rh-brief-title { font-size: 23px; line-height: 29px; }
 @media (min-width: 900px) {
-  .mom-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font-size: 46px; line-height: 50px; }
-  .mom-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 32px; line-height: 36px; }
+  .papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font-size: 46px; line-height: 50px; }
+  .papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 32px; line-height: 36px; }
 }
+/* Core switches its layout at breakpoints written in rem (40rem and 56rem), and a media query reads rem against the browser's 16px, not against this site's
+   scaled root font. This stylesheet is scaled with the root (sync_design_assets.py), so its own breakpoints land at 480px and 675px, where the approved look
+   changes. Where the two differ the site states core's switches again at its own breakpoints (the side column, its fitting and the grid of briefs). */
 @media (min-width: 640px) {
-  .mom-front-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* From a tablet up the briefs stay beside the featured cards, never under them. The side column is exactly as tall as the main column (it adds no height of
-     its own: `contain: size`, stretched to the row) and shows as many whole briefs as fit: it wraps into further columns, which are clipped, so a brief that
-     would run past the main column moves out of sight whole instead of being cut. The server sends every candidate, best first. */
-  .mom-front-top { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: stretch; }
-  .mom-front-rail { contain: size; flex-wrap: wrap; align-content: flex-start; overflow: hidden; column-gap: var(--space-8); }
-  .mom-front-rail > .papyrus-slot { width: 100%; }
-  .mom-front-rail .rh-brief { grid-template-columns: 64px minmax(0, 1fr); }
-  .mom-front-rail .rh-brief .mom-media { width: 64px; }
+  .papyrus-front .papyrus-front-top { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; column-gap: var(--space-6); }
+  .papyrus-front .papyrus-front-rail { contain: size; flex-wrap: wrap; align-content: flex-start; overflow: hidden; column-gap: var(--space-8); }
+  .papyrus-front .papyrus-front-rail > .papyrus-slot, .papyrus-front .papyrus-front-rail > .papyrus-slot[data-tier="minimum"]:nth-child(n+7) { display: block; width: 100%; }
+  .papyrus-front .papyrus-front-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .papyrus-front .papyrus-front-rail .rh-brief { grid-template-columns: 64px minmax(0, 1fr); }
+  .papyrus-front .papyrus-front-rail .rh-brief .mom-media { width: 64px; }
 }
 @media (min-width: 900px) {
-  .mom-front-top { column-gap: var(--space-8); }
-  .mom-front-rail .rh-brief { grid-template-columns: 96px minmax(0, 1fr); }
-  .mom-front-rail .rh-brief .mom-media { width: 96px; }
-  .mom-front-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .papyrus-front .papyrus-front-top { column-gap: var(--space-8); }
+  .papyrus-front .papyrus-front-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .papyrus-front .papyrus-front-rail .rh-brief { grid-template-columns: 96px minmax(0, 1fr); }
+  .papyrus-front .papyrus-front-rail .rh-brief .mom-media { width: 96px; }
   /* Where the page header's site card hangs over the first section (the Articles and Posts pages), the side column of that section starts below it */
-  .mom-page:has(> .mom-page-top > .mom-site-card-slot) .mom-stories-section:first-of-type .mom-front-rail { padding-top: var(--mom-site-card-clearance, 200px); }
+  .mom-page:has(> .mom-page-top > .mom-site-card-slot) .mom-stories-section:first-of-type .papyrus-front-rail { padding-top: var(--mom-site-card-clearance, 200px); }
   /* A feature in the main column is smaller than the lead: its picture beside its words, each half the column, on a panel so the two read as one card */
-  .mom-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card {
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card {
     background: var(--panel); border-radius: var(--radius-2xl); padding: var(--space-5);
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-content: start;
   }
-  .mom-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
-  .mom-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 2; }
-  .mom-front-rail > .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 24px; line-height: 28px; }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .papyrus-front .papyrus-front-rail > .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 24px; line-height: 28px; }
 }
 /* Very wide windows: the Articles and Posts pages set their sections in two columns, a section never split, so a card stays the size it is on a laptop */
 @media (min-width: 1840px) {
@@ -1046,9 +1041,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .rh-brief-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .rh-brief-title { font: 800 17px / 22px var(--font-text); }
 .rh-brief:has(.rh-brief-blurb) { align-items: start; }
-.rh-brief-blurb { font-size: 22px; line-height: 30px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-/* A side column with room left after its last brief shows that brief's whole blurb (assets/mom.js, `fillFrontRails`) */
-.rh-brief-blurb[data-whole] { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.rh-brief-blurb.papyrus-brief-blurb { font-size: 22px; line-height: 30px; }   /* core clamps it to three lines and its script shows it whole where there is room */
 .rh-brief:hover .rh-brief-title, .rh-brief:focus-visible .rh-brief-title { text-decoration: underline; }
 @media (min-width: 900px) { .rh-brief-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1512px) { .rh-brief-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

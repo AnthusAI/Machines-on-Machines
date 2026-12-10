@@ -23,6 +23,7 @@ from typing import NamedTuple
 import languages
 import mom_components as mom
 from papyrus_content.markus_renderer.video import IFRAME_ALLOW, REGISTRY as VIDEO_PROVIDERS, VideoRequest, parse_address
+from papyrus_content.projection.standard.prominence_blocks import style_html as front_style_html
 
 SITE_HOST = "machines-on-machines.anth.us"
 TAGLINE = "Information About Information Systems"
@@ -463,7 +464,7 @@ def _brief_markup(title, url, image, image_dark, date, with_cover=False, blurb=N
     card_class = "rh-brief rh-brief-cover" if with_cover else "rh-brief"
     return (f'<a class="{card_class}" href="{_e(url or "#")}">{picture}<span class="rh-brief-text">'
             f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(_date_text(date))}</span>'
-            f'{f"<span class=\"rh-brief-blurb\">{_e(blurb)}</span>" if blurb else ""}</span></a>')
+            f'{f"<span class=\"rh-brief-blurb papyrus-brief-blurb\">{_e(blurb)}</span>" if blurb else ""}</span></a>')
 
 
 def _brief_card(entry) -> str:
@@ -2184,74 +2185,15 @@ def _social_image_urls(html: str) -> str:
     return SOCIAL_IMAGE_META.sub(lambda found: found.group(1) + _e(_social_image_url(found.group(2))) + found.group(3), html)
 
 
-# ---------------------------------------------------------------------------------------------- newspaper fronts
-# Ryan, 2026-12-10: a block of Stories reads like a newspaper front. The stars choose the sizes (Papyrus's prominence rows: lead, feature, minimum); this
-# arranges them: the lead and the features in a main column two thirds wide, the briefs (minimum Stories) in a side column beside it, never below it. Copy
-# lengths vary, so the server does not decide how many briefs fit: it sends every candidate, best first, and the browser shows as many whole briefs as fit
-# beside the main column (the side column is as tall as the main column and hides the briefs that would run past it; see `.mom-front-rail` in the site CSS).
-# A block with no lead or feature is a grid of briefs.
-PROMINENCE_ROWS_START = re.compile(r'<div class="papyrus-rows" data-block="([\w-]+)">')
-PROMINENCE_ROW_START = re.compile(r'\s*<div class="papyrus-row[^"]*"[^>]*>')
-PROMINENCE_SLOT = re.compile(r'\s*<div class="papyrus-slot" data-tier="(\w+)">(.*?)</div>', re.S)
-
-
-def _parse_prominence_rows(html: str, start: int) -> tuple[list[tuple[str, str]], int] | None:
-    """The `(tier, card markup)` slots of the `papyrus-rows` block whose content starts at `start`, in reading order, and where the block ends. A card holds no
-    `<div>` (they are `<a>` and `<span>` elements), so a slot ends at its first `</div>`."""
-    slots, position = [], start
-    while True:
-        row = PROMINENCE_ROW_START.match(html, position)
-        if row is None:
-            break
-        position = row.end()
-        while (slot := PROMINENCE_SLOT.match(html, position)) is not None:
-            slots.append((slot.group(1), slot.group(2)))
-            position = slot.end()
-        closing = re.compile(r"\s*</div>").match(html, position)
-        if closing is None:
-            return None
-        position = closing.end()
-    closing = re.compile(r"\s*</div>").match(html, position)
-    return (slots, closing.end()) if closing is not None and slots else None
-
-
-def _front_columns(slots: list[tuple[str, str]]) -> tuple[list, list, list]:
-    """`(main, rail, grid)`: the featured cards of the main column; every brief for the side column, best first; and, for a block with nothing featured,
-    its briefs as a grid."""
-    main = [slot for slot in slots if slot[0] != "minimum"]
-    briefs = [slot for slot in slots if slot[0] == "minimum"]
-    return (main, briefs, []) if main else ([], [], briefs)
-
-
-def _front_slot(tier: str, card_markup: str, where: str) -> str:
-    return f'<div class="papyrus-slot" data-tier="{tier}" data-place="{where}">{card_markup}</div>'
-
-
-def _newspaper_front(block: str, slots: list[tuple[str, str]]) -> str:
-    main, rail, more = _front_columns(slots)
-    top = ""
-    if main:
-        top = (f'<div class="mom-front-top"><div class="mom-front-main">{"".join(_front_slot(t, c, "main") for t, c in main)}</div>'
-               f'<div class="mom-front-rail">{"".join(_front_slot(t, c, "rail") for t, c in rail)}</div></div>')
-    below = f'<div class="mom-front-more">{"".join(_front_slot(t, c, "more") for t, c in more)}</div>' if more else ""
-    return f'<div class="papyrus-rows mom-front" data-block="{block}">{top}{below}</div>'
-
-
-def _newspaper_fronts(html: str) -> str:
-    """Every block of prominence rows on the page, drawn as a newspaper front."""
-    parts, position = [], 0
-    for found in PROMINENCE_ROWS_START.finditer(html):
-        if found.start() < position:
-            continue
-        parsed = _parse_prominence_rows(html, found.end())
-        if parsed is None:
-            continue
-        slots, end = parsed
-        parts.append(html[position:found.start()])
-        parts.append(_newspaper_front(found.group(1), slots))
-        position = end
-    parts.append(html[position:])
-    return "".join(parts)
+def _one_front_style(html: str) -> str:
+    """Core's layout rules and fill script ride with a front. A page may draw several (a block of a section page draws one that is thrown away, a hook page draws
+    its own beside the ones core draws), so only the first copy stays."""
+    style = front_style_html()
+    first = html.find(style)
+    if first == -1:
+        return html
+    end = first + len(style)
+    return html[:end] + html[end:].replace(style, "")
 
 
 def page_finish(html, page):
@@ -2263,7 +2205,7 @@ def page_finish(html, page):
     html = _rail_conversations(html)
     html = _home_reserve_stories(html)
     html = _home_groups(html, resolve)
-    html = _newspaper_fronts(html)
+    html = _one_front_style(html)
     html = _home_videos(html)
     html = _home_ad_cards(html, page)
     html = _home_conversations(html)
@@ -2399,30 +2341,29 @@ def _row_sizes(count: int) -> list[int]:
 
 
 def _rows_markup(placed, block: str, render) -> str:
-    """The `Placement` records of `page.prominent` as the standard prominence rows, the same markup a listing include with `prominence` draws
-    (`<div class="papyrus-rows">` of `papyrus-row` rows of `papyrus-slot` cards, in reading order). `render(placement, index, count)` draws one card.
-    The tier is a layout name (`lead`, `feature`, `minimum`): no rating and no dwell is in the markup. Nothing placed gives nothing."""
-    rows: dict[int, list] = {}
-    for found in placed:
-        rows.setdefault(found.row, []).append(found)
-    html = []
-    index = 0
-    for number in sorted(rows):
-        cards = rows[number]
-        first = cards[0]
-        classes = f"papyrus-row papyrus-row--{first.pattern}" + (" papyrus-row--mirrored" if first.mirrored else "")
-        slots = []
-        for found in cards:
-            slots.append(f'<div class="papyrus-slot" data-tier="{found.tier}">{render(found, index, len(placed))}</div>')
-            index += 1
-        html.append(f'<div class="{classes}" data-columns="{first.columns}">{"".join(slots)}</div>')
-    return f'<div class="papyrus-rows" data-block="{block}">{"".join(html)}</div>' if html else ""
+    """The `Placement` records of `page.prominent` drawn as core's newspaper front, the markup an `::include` with `prominence` draws (`prominence_blocks.front_html`):
+    the lead and the features in `papyrus-front-main`, every minimum Story as a brief in `papyrus-front-rail` beside it (a block with nothing featured is a
+    `papyrus-front-grid` of briefs), in reading order. `render(placement, index, count)` draws one card. The tier is a layout name (`lead`, `feature`,
+    `minimum`): no rating and no dwell is in the markup. Nothing placed gives nothing. (`_prominent_rows` adds core's layout rules and fill script, because core adds
+    them only to the fronts it draws itself; `page_finish` keeps the first copy on a page.)"""
+    main = [found for found in placed if found.featured]
+    briefs = [found for found in placed if not found.featured]
+    ordered = [*main, *briefs]
+    cards = [f'<div class="papyrus-slot" data-tier="{found.tier}">{render(found, index, len(ordered))}</div>' for index, found in enumerate(ordered)]
+    if not ordered:
+        return ""
+    head = f'<div class="papyrus-rows papyrus-front" data-block="{block}">'
+    if not main:
+        return head + f'<div class="papyrus-front-grid">{"".join(cards)}</div></div>'
+    return (head + f'<div class="papyrus-front-top"><div class="papyrus-front-main">{"".join(cards[:len(main)])}</div>'
+            f'<div class="papyrus-front-rail">{"".join(cards[len(main):])}</div></div></div>')
 
 
 def _prominent_rows(page, entries, block: str, variant=None, stream_rows=None, lead=None, feature=None) -> tuple[str, int]:
     """`(markup, shown)`: the rows a block of ranked Stories is drawn in, and how many of the Stories it shows. `variant` is the card hook's variant (a post's, or None for a story)."""
     placed = page.prominent(entries, block=block, lead=lead, feature=feature, stream_rows=stream_rows)
-    return _rows_markup(placed, block, lambda found, index, count: card(found.entry, page, variant, index, count, found.tier)), len(placed)
+    html = _rows_markup(placed, block, lambda found, index, count: card(found.entry, page, variant, index, count, found.tier))
+    return (front_style_html() + html if html else html), len(placed)   # `page_finish` keeps the first copy of core's layout rules and script on a page (`_one_front_style`)
 
 
 def _section_front_articles(page, articles, stream_rows: int) -> tuple[object, str, int]:
