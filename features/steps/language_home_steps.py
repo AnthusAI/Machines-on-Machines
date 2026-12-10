@@ -436,5 +436,5 @@ def step_edition_section_rows(context, shown):
     html = context.edition_section
     stories = html.count("mom-story-card-headline") + html.count("rh-brief-title")   # a minimum Story is a brief
     assert stories == shown, stories
-    assert 'class="papyrus-rows"' in html and "papyrus-row--stream" in html
+    assert 'class="papyrus-rows papyrus-front"' in html and ("papyrus-front-grid" in html or "papyrus-front-rail" in html)
     assert "mom-more-link" in html

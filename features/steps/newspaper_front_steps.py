@@ -1,4 +1,5 @@
-"""Steps for features/newspaper-fronts.feature: `_newspaper_fronts` in web/hooks.py, the side column's CSS and the site script that fills it."""
+"""Steps for features/newspaper-fronts.feature: the front a hook page draws (`_rows_markup` in web/hooks.py), the brief card, and the site's own rules.
+Papyrus core draws the front of an include and carries the fitting, the clamp and the fill script; this site keeps type, colour and picture rules."""
 
 import re
 from types import SimpleNamespace
@@ -17,10 +18,9 @@ def _card(name):
     return f'<a class="rh-brief" href="/articles/{name}/"><span class="rh-brief-title">{name}</span></a>'
 
 
-def _rows(lead, features, minimum):
-    slots = [("lead", name) for name in lead] + [("feature", name) for name in features] + [("minimum", name) for name in minimum]
-    body = "".join(f'<div class="papyrus-slot" data-tier="{tier}">{_card(name)}</div>' for tier, name in slots)
-    return f'<main><div class="papyrus-rows" data-block="group"><div class="papyrus-row papyrus-row--lead" data-columns="3">{body}</div></div><a class="mom-more">More</a></main>'
+def _placements(lead, features, minimum):
+    tiers = [("lead", name) for name in lead] + [("feature", name) for name in features] + [("minimum", name) for name in minimum]
+    return [SimpleNamespace(entry=name, tier=tier, featured=tier != "minimum") for tier, name in tiers]
 
 
 def _names(markup):
@@ -34,54 +34,68 @@ def _between(html, start, end):
     return rest.split(end, 1)[0] if end in rest else rest
 
 
-@given('prominence rows of a lead "{lead}", a feature "{feature}" and the minimum Stories "{minimum}"')
+@given('a hook page block of a lead "{lead}", a feature "{feature}" and the minimum Stories "{minimum}"')
 def step_rows(context, lead, feature, minimum):
-    context.html = _rows([lead], [feature], minimum.split(", "))
+    context.placed = _placements([lead], [feature], minimum.split(", "))
 
 
-@given('prominence rows of only the minimum Stories "{minimum}"')
+@given('a hook page block of only the minimum Stories "{minimum}"')
 def step_minimum_rows(context, minimum):
-    context.html = _rows([], [], minimum.split(", "))
+    context.placed = _placements([], [], minimum.split(", "))
 
 
-@given("a page with no prominence rows")
-def step_no_rows(context):
-    context.html = '<main><div class="mom-home-lead"><a class="mom-story-card">A card</a></div></main>'
+@given("a hook page that draws two fronts")
+def step_two_fronts(context):
+    placed = _placements(["L"], [], ["m1", "m2"])
+    context.hook_page = SimpleNamespace(prominent=lambda entries, **options: placed, strings=None)
 
 
-@when("the page is finished")
+@when("the fronts are drawn")
+def step_draw_fronts(context):
+    original = hooks.card
+    hooks.card = lambda entry, page, variant=None, index=0, count=None, tier=None: _card(entry)
+    context.add_cleanup(setattr, hooks, "card", original)
+    drawn = [hooks._prominent_rows(context.hook_page, ["x"], "group")[0] for _ in range(2)]
+    context.first, context.second = drawn
+
+
+@then("the page carries core's layout rules and fill script once, before the first front")
+def step_style_once(context):
+    page = context.first + context.second
+    assert context.first.startswith('<style data-papyrus="prominence">') and page.count('<script data-papyrus="prominence">') == 2
+    finished = hooks._one_front_style(page)
+    assert finished.count('<style data-papyrus="prominence">') == 1 and finished.count('<script data-papyrus="prominence">') == 1
+    assert finished.startswith('<style data-papyrus="prominence">') and finished.count('class="papyrus-rows papyrus-front"') == 2
+
+
+@when("the block is drawn")
 def step_finish(context):
-    context.finished = hooks._newspaper_fronts(context.html)
+    context.finished = hooks._rows_markup(context.placed, "group", lambda found, index, count: _card(found.entry))
 
 
 @then('the main column holds "{names}"')
 def step_main(context, names):
-    assert _names(_between(context.finished, '<div class="mom-front-main">', '<div class="mom-front-rail">')) == names.split(", ")
+    assert _names(_between(context.finished, '<div class="papyrus-front-main">', '<div class="papyrus-front-rail">')) == names.split(", ")
 
 
 @then('the side column holds "{names}"')
 def step_rail(context, names):
-    assert _names(_between(context.finished, '<div class="mom-front-rail">', "</main>")) == names.split(", ")
+    assert _names(_between(context.finished, '<div class="papyrus-front-rail">', "</div></div></div>")) == names.split(", ")
 
 
 @then("nothing is set below the main column")
 def step_nothing_below(context):
-    assert "mom-front-more" not in context.finished
+    assert "papyrus-front-grid" not in context.finished and 'class="papyrus-rows papyrus-front"' in context.finished
 
 
 @then("the block has no main column and no side column")
 def step_no_columns(context):
-    assert "mom-front-main" not in context.finished and "mom-front-rail" not in context.finished
+    assert "papyrus-front-main" not in context.finished and "papyrus-front-rail" not in context.finished
 
 
 @then('the grid below holds "{names}"')
 def step_grid(context, names):
-    assert _names(_between(context.finished, '<div class="mom-front-more">', "</main>")) == names.split(", ")
-
-
-@then("the page is unchanged")
-def step_unchanged(context):
-    assert context.finished == context.html
+    assert _names(_between(context.finished, '<div class="papyrus-front-grid">', "</div></div>")) == names.split(", ")
 
 
 @given('a minimum Story "{title}" with the blurb "{blurb}"')
@@ -100,7 +114,7 @@ def step_brief(context, title, blurb):
     assert context.card.startswith('<a class="rh-brief"'), context.card[:80]
     assert f'<span class="rh-brief-title">{title}</span>' in context.card
     assert 'class="mom-card-date"' in context.card
-    assert f'<span class="rh-brief-blurb">{blurb}</span>' in context.card
+    assert f'<span class="rh-brief-blurb papyrus-brief-blurb">{blurb}</span>' in context.card
 
 
 def _rule(selector):
@@ -109,35 +123,29 @@ def _rule(selector):
     return " ".join(found)
 
 
-@then("from a tablet up the side column is as tall as the main column and adds no height of its own")
-def step_rail_height(context):
-    assert "align-items: stretch" in _rule(".mom-front-top")
-    assert "contain: size" in _rule(".mom-front-rail")
+@then("this site's stylesheet and script draw no front of their own and set no blurb clamp or fill")
+def step_no_fitting(context):
+    assert "mom-front" not in SITE_CSS and "mom-front" not in SITE_SCRIPT
+    assert "fillFrontRail" not in SITE_SCRIPT and "data-whole" not in SITE_SCRIPT and "data-whole" not in SITE_CSS
+    assert "line-clamp" not in _rule(".rh-brief-blurb.papyrus-brief-blurb")
+    assert "_newspaper_fronts" not in (REPOSITORY_ROOT / "web" / "hooks.py").read_text(encoding="utf-8")
 
 
-@then("the side column wraps the briefs that do not fit into a column that is clipped, so none is cut")
-def step_rail_wraps(context):
-    rule = _rule(".mom-front-rail")
-    assert "flex-wrap: wrap" in rule and "overflow: hidden" in rule
-    assert "width: 100%" in _rule(".mom-front-rail > .papyrus-slot")
+@then("this site states the side column's switches at its own breakpoints, because core's are in rem and this site scales its root font")
+def step_breakpoints(context):
+    blocks = SITE_CSS.split("Core switches its layout at breakpoints written in rem", 1)[1].split("\n}\n", 1)[0]
+    assert "contain: size" in blocks and "flex-wrap: wrap" in blocks and "minmax(0, 2fr) minmax(0, 1fr)" in blocks
+    assert "repeat(3, minmax(0, 1fr))" in _rule(".papyrus-front-grid") or "papyrus-front-grid { grid-template-columns: repeat(3" in SITE_CSS
 
 
-@then("a brief's blurb shows three lines at most unless the page marks it whole")
-def step_clamp(context):
-    assert "line-clamp: 3" in _rule(".rh-brief-blurb")
-    assert "line-clamp: none" in _rule(".rh-brief-blurb[data-whole]")
-
-
-@then("the site script marks a shown brief's blurb whole only while every shown brief still fits")
-def step_script(context):
-    body = SITE_SCRIPT.split("function fillFrontRail(rail)", 1)[1].split("function fillFrontRails()", 1)[0]
-    assert 'setAttribute("data-whole"' in body and 'removeAttribute("data-whole")' in body and "railItemFits(rail, lastShown)" in body
-    assert "setUpFrontRails();" in SITE_SCRIPT
+@then("a brief's blurb carries the class core clamps and fills")
+def step_blurb_class(context):
+    assert "papyrus-brief-blurb" in hooks._brief_markup("T", "/a/", None, None, "2026-12-01", blurb="B")
 
 
 @then("a brief's blurb sets no color of its own")
 def step_color(context):
-    assert "color" not in _rule(".rh-brief-blurb").replace("line-clamp", "")
+    assert "color" not in _rule(".rh-brief-blurb.papyrus-brief-blurb")
 
 
 @then("the home page's section include asks for {count:d} Stories per section in prominence rows of {rows:d} stream rows")

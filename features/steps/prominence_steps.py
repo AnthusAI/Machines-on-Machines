@@ -64,7 +64,8 @@ def step_science_threes(context):
 
 def _articles_block(context):
     start = context.page.index('<div class="mom-sf-cards">')
-    return context.page[start:context.page.index("</main>")]
+    block = context.page[start:context.page.index("</main>")]
+    return re.sub(r'<(style|script) data-papyrus="prominence">.*?</\1>', "", block, flags=re.S)   # core's layout rules ride with the first front, they are not cards
 
 
 @then('the section page\'s lead slot holds "{title}"')
@@ -81,8 +82,8 @@ def step_drawn_once(context, title):
 @then('the section\'s articles open with a feature of "{title}" in the main column, with minimum cards beside it')
 def step_first_feature_row(context, title):
     block = _articles_block(context)
-    main = block.split('<div class="mom-front-main">', 1)[1].split('<div class="mom-front-rail">', 1)[0]
-    rail = block.split('<div class="mom-front-rail">', 1)[1]
+    main = block.split('<div class="papyrus-front-main">', 1)[1].split('<div class="papyrus-front-rail">', 1)[0]
+    rail = block.split('<div class="papyrus-front-rail">', 1)[1]
     assert re.findall(r'data-tier="(\w+)"', main)[0] == "feature" and title in main, main[:300]
     assert 'data-tier="minimum"' in rail
 
