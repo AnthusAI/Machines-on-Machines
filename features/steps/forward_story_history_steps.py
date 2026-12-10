@@ -8,6 +8,8 @@ from behave import then, when
 from lxml import html
 from PIL import Image, ImageChops
 
+from history_pages import expand_history, site_reader
+
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests/fixtures/forward-spime"
 
@@ -20,6 +22,10 @@ def follow(context):
     assert start.xpath('//a[@href=$target]', target=target)
     context.forward_route = target
     context.forward_page = html.parse(context.spime_site / target.strip("/") / "index.html")
+    pointers = context.forward_page.xpath('//details[@class="spime"]/@data-spime-url')
+    assert len(pointers) == 1 and pointers[0].startswith("/_story-history/"), pointers
+    assert not context.forward_page.xpath('//details[@class="spime"]//li'), "the history loads on demand, not inline"
+    context.forward_history_files = expand_history(context.forward_page.getroot(), site_reader(context.spime_site))
 
 
 @then("its published history runs from the latest change back to first publication")
