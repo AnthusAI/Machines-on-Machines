@@ -15,7 +15,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main, develop]
-  # Pull requests opened with GITHUB_TOKEN start no checks, so two workflows dispatch this one: release-pr.yml on develop (the release
+  # A release pull request merged by auto-merge is merged by GITHUB_TOKEN, and that push starts no workflow, so release-pr.yml dispatches this
+  # workflow on main to deploy it (a dispatch on main deploys like a push). Pull requests opened with GITHUB_TOKEN start no checks, so two workflows dispatch this one: release-pr.yml on develop (the release
   # pull request) and the Papyrus bump workflow on its bump branch. The `ci` job then reports on the pull request head; the deploy jobs
   # run only on a push to main.
   workflow_dispatch:
@@ -88,7 +89,7 @@ jobs:
     needs: record
     # GitHub skips every job downstream of a skipped one unless its condition checks status itself, and ci is skipped on a reuse, so the jobs
     # after record test record's own result.
-    if: ${{ !cancelled() && needs.record.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.record.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     outputs:
       is-main-head: ${{ steps.compare.outputs.is-main-head }}
@@ -115,7 +116,7 @@ jobs:
 
   deploy:
     needs: [record, current-main]
-    if: ${{ !cancelled() && needs.record.result == 'success' && needs.current-main.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.current-main.outputs.is-main-head == 'true' && needs.current-main.outputs.deploy-configured == 'true' }}
+    if: ${{ !cancelled() && needs.record.result == 'success' && needs.current-main.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.current-main.outputs.is-main-head == 'true' && needs.current-main.outputs.deploy-configured == 'true' }}
     permissions:
       id-token: write
       contents: read
