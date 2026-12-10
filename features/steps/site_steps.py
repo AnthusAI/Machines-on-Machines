@@ -577,7 +577,7 @@ def step_card_night_css(context, path):
 @then("an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings")
 def step_real_rated_card(context):
     page = (context.output_directory / "findings" / "index.html").read_text()
-    assert "mom-reference-card" in page and 'class="home-page-tile"' not in page
+    assert ("mom-reference-card" in page or "rh-brief rh-finding" in page) and 'class="home-page-tile"' not in page   # a card, or a brief on a Findings front
     assert "of 5 stars" not in page and "mom-stars" not in page and "home-page-stars" not in page
 
 

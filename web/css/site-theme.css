@@ -856,7 +856,6 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-title { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-summary { font-size: 24px; line-height: 33px; }
 .mom-refs-page .mom-refs-section > .papyrus-group-head { margin-bottom: var(--space-7); }
-.rh-finding .mom-reference-status { justify-self: start; width: fit-content; max-width: 100%; height: auto; min-height: 24px; padding-block: 4px; line-height: 1.2; margin: 2px 0; }
 .mom-refs-page .mom-refs-section { margin-top: var(--space-12); }
 @media (min-width: 900px) {
   .papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-title { font-size: 46px; line-height: 50px; }
@@ -2049,7 +2048,6 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-title { font: 800 19.5px / 22.5px var(--font-text); letter-spacing: -0.01em; }
 .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-summary { font-size: 18px; line-height: 24.75px; }
 .mom-refs-page .mom-refs-section > .papyrus-group-head { margin-bottom: var(--space-7); }
-.rh-finding .mom-reference-status { justify-self: start; width: fit-content; max-width: 100%; height: auto; min-height: 18px; padding-block: 3px; line-height: 1.2; margin: 1.5px 0; }
 .mom-refs-page .mom-refs-section { margin-top: var(--space-12); }
 @media (min-width: 675px) {
   .papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-title { font-size: 34.5px; line-height: 37.5px; }

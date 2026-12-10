@@ -80,10 +80,12 @@ def step_brief_new_tab(context):
         assert 'target="_blank" rel="noopener noreferrer"' in brief and 'data-icon="external-link"' in brief, brief
 
 
-@then("every brief accepted automatically says so, as a Reference card does")
-def step_brief_status(context):
-    for brief in BRIEF_CARD.findall(context.page):
-        assert re.search(r'<span class="mom-reference-status mom-reference-status-(human|machine)">Accepted', brief), brief
+@then("no brief or featured card prints a star rating or says who accepted it")
+def step_brief_unlabelled(context):
+    cards = BRIEF_CARD.findall(context.page) + re.findall(r'<a class="mom-reference-card mom-tier-\w+".*?</a>', context.page, re.S)
+    assert cards
+    for card in cards:
+        assert "mom-stars" not in card and "of 5 stars" not in card and "mom-reference-status" not in card and "Accepted" not in card, card
 
 
 @then("every brief's blurb carries the class core clamps and fills")
