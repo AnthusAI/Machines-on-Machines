@@ -275,7 +275,7 @@ def step_sections(context):
 @then("each section shows one row of three of its own Stories, whatever its rank")
 def step_counts(context):
     groups = re.findall(r'<section class="mom-section rh-edition-group".*?</section>', context.edition_home, re.S)
-    counts = [len(re.findall(r'mom-story-card-headline', group)) for group in groups]
+    counts = [len(re.findall(r'mom-story-card-headline|rh-brief-title', group)) for group in groups]   # a minimum Story is a brief
     assert counts[:5] == [3, 3, 3, 3, 3], counts
 
 
@@ -434,6 +434,7 @@ def step_edition_section(context, count):
 @then("the section page draws its articles in rows, with {shown:d} of them shown and a link to the rest")
 def step_edition_section_rows(context, shown):
     html = context.edition_section
-    assert html.count("mom-story-card-headline") == shown, html.count("mom-story-card-headline")
+    stories = html.count("mom-story-card-headline") + html.count("rh-brief-title")   # a minimum Story is a brief
+    assert stories == shown, stories
     assert 'class="papyrus-rows"' in html and "papyrus-row--stream" in html
     assert "mom-more-link" in html
