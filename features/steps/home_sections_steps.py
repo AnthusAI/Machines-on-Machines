@@ -104,12 +104,22 @@ def step_no_floating_card(context):
     assert "home-page-heading\">Worth Watching" not in context.page
 
 
-@then('every "Worth Watching" card is in a topic section that the home page\'s list names')
-def step_cards_in_listed_sections(context):
-    for name, _count, inside in GROUP.findall(context.page):
+@then('every "Worth Watching" card holds one or two videos')
+def step_cards_hold_videos(context):
+    for _name, _count, inside in GROUP.findall(context.page):
         if "mom-worth-watching" in inside:
-            assert name in hooks.HOME_WORTH_WATCHING_SECTIONS, name
             assert 1 <= len(re.findall(r'<li>', _section_div(inside))) <= hooks.HOME_WORTH_WATCHING_VIDEOS
+
+
+@then('the home page asks for the best {count:d} videos filed under each section of "{path}", in that order, before the Videos section\'s videos')
+def step_home_asks_section_videos(context, count, path):
+    root = __import__("pathlib").Path(__file__).resolve().parents[2]
+    sections = __import__("json").loads((root / path).read_text(encoding="utf-8"))["sections"]
+    template = (root / "web/pages/home.md").read_text(encoding="utf-8")
+    asked = re.findall(r'<!--home:section-videos:([a-z0-9-]+)-->\s*::endraw\s*::include\{kind="references" select="confident" bucket="week" medium="video" section="([^"]*)" count="(\d+)"\}\s*::raw\s*<!--/home:section-videos-->', template)
+    assert asked == [(section["id"], section["label"], str(count)) for section in sections], asked
+    assert count == hooks.HOME_WORTH_WATCHING_VIDEOS
+    assert template.rindex("<!--/home:section-videos-->") < template.index("<!--home:videos-->")
 
 
 def _section_div(inside: str) -> str:
@@ -126,6 +136,14 @@ def step_stylesheet(context, path):
     assert "border:" not in rule.group(1) and "outline" not in rule.group(1) and "box-shadow" not in rule.group(1)
 
 
+@then('the stylesheet "{path}" gives the Worth Watching card the width of the front\'s main column from 2400px designed until the sections go two across')
+def step_worth_watching_width(context, path):
+    text = (context.output_directory / path.lstrip("/")).read_text()
+    rule = ".rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }"
+    found = [match.start() for match in re.finditer(re.escape(rule), text)]
+    assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 1800px) and (max-width: 2399.25px)", "@media (min-width: 2400px) and (max-width: 3199px)"], [_media_before(text, p) for p in found]
+
+
 @then('the stylesheet "{path}" draws every Worth Watching panel in the quiet panel tone, not the brand colour')
 def step_worth_watching_quiet(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
@@ -133,7 +151,7 @@ def step_worth_watching_quiet(context, path):
     assert rules, "no Worth Watching rules"
     for selector, body in rules:
         assert "var(--brand)" not in body and "var(--on-brand" not in body, (selector, body)
-    panels = [body for selector, body in rules if selector.strip().endswith((".rh-group > .mom-worth-watching", ".rh-mosaic .home-page-references"))]
+    panels = [body for selector, body in rules if selector.strip().endswith((".rh-group > .mom-worth-watching", ".rh-mosaic .home-page-references")) and "background" in body]
     assert len(panels) >= 2 and all("background: var(--panel)" in body for body in panels), panels
 
 
@@ -199,11 +217,24 @@ def step_home_page(context, sections):
         context.group_names.append(name)
         context.groups += _group_markup(name, int(cards or 2))
     context.videos = 0
+    context.own_videos = {}
+    context.rest_videos = None
 
 
 @given("the engine offers {count:d} videos, best first")
 def step_engine_videos(context, count):
     context.videos = count
+
+
+def _numbers_of(text: str) -> list[int]:
+    return [] if text.strip() in ("", "none") else [int(number) for number in text.split()]
+
+
+@given('the engine offers the sections\' own videos "{own}" and the best of the rest "{rest}"')
+def step_engine_own_videos(context, own, rest):
+    context.own_videos = {} if own == "none" else {name.strip(): _numbers_of(numbers) for name, _, numbers in (entry.partition(":") for entry in own.split(", "))}
+    context.rest_videos = _numbers_of(rest)
+    context.videos = max([0, *context.rest_videos, *(number for numbers in context.own_videos.values() for number in numbers)])
 
 
 @given("the site has no advertisements")
@@ -213,10 +244,14 @@ def step_no_ads(context):
     context.add_cleanup(setattr, hooks, "_advertisements", original)
 
 
+def _references(numbers) -> str:
+    return f'<section class="home-page-references"><ul class="home-page-grid">{"".join(_tile(number) for number in numbers)}</ul></section>'
+
+
 def _home_markup(context) -> str:
-    tiles = "".join(_tile(number) for number in range(1, context.videos + 1))
-    region = f'<!--home:videos--><section class="home-page-references"><ul class="home-page-grid">{tiles}</ul></section><!--/home:videos-->'
-    return f'<div class="rh-features">{context.groups}</div>{region}'
+    rest = range(1, context.videos + 1) if context.rest_videos is None else context.rest_videos
+    own = "".join(f'<!--home:section-videos:{name}-->{_references(numbers)}<!--/home:section-videos-->' for name, numbers in context.own_videos.items())
+    return f'<div class="rh-features">{context.groups}</div>{own}<!--home:videos-->{_references(rest)}<!--/home:videos-->'
 
 
 @when("the home page's videos are placed")
@@ -227,8 +262,8 @@ def step_place_videos(context):
 @then('the "Worth Watching" cards are in "{names}" with videos "{videos}"')
 def step_cards(context, names, videos):
     placed = {name: _numbers(_section_div(inside)) for name, _count, inside in GROUP.findall(context.html) if "mom-worth-watching" in inside}
-    expected_names = [name for name in names.split(", ") if name]
-    expected_videos = [[int(number) for number in group.split()] for group in videos.split(", ") if group.strip()]
+    expected_names = [] if names == "none" else [name for name in names.split(", ") if name]
+    expected_videos = [] if videos == "none" else [[int(number) for number in group.split()] for group in videos.split(", ") if group.strip()]
     assert list(placed) == expected_names, placed
     assert [placed[name] for name in expected_names] == expected_videos, placed
     assert all(1 <= len(found) <= hooks.HOME_WORTH_WATCHING_VIDEOS for found in placed.values())
@@ -249,6 +284,11 @@ def step_once(context):
     numbers = _numbers(context.html)
     assert len(numbers) == len(set(numbers)), numbers
     assert set(numbers) <= set(range(1, context.videos + 1))
+
+
+@then('the page has no "Worth Watching" card')
+def step_no_card(context):
+    assert "mom-worth-watching" not in context.html and "home:section-videos" not in context.html
 
 
 @then('the page has no "Worth Watching" card and no Videos section')

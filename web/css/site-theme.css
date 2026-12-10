@@ -1160,6 +1160,12 @@ body.mom .home-page-excerpt { font-size: 17px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
+/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
+   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
+   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+@media (min-width: 2400px) and (max-width: 3199px) {
+  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+}
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
 .mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
 .mom-worth-watching .home-page-grid { gap: var(--space-4); }
@@ -2356,6 +2362,12 @@ body.mom .home-page-excerpt { font-size: 14px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
+/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
+   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
+   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+@media (min-width: 1800px) and (max-width: 2399.25px) {
+  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+}
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
 .mom-worth-watching-title { margin: 0; font: 400 24px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
 .mom-worth-watching .home-page-grid { gap: var(--space-4); }

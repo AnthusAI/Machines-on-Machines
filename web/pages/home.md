@@ -54,6 +54,106 @@
 ::endraw
 
 ::raw
+<!--home:section-videos:security-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Privacy & Security" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:ai-safety-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Safety & Alignment" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:agents-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Agents" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:science-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Math & Science" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:history-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="History" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:gaming-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Gaming" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:art-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Art" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:law-policy-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Law & Policy" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:full-self-driving-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Full Self Driving" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
+<!--home:section-videos:music-->
+::endraw
+
+::include{kind="references" select="confident" bucket="week" medium="video" section="Music" count="2"}
+
+::raw
+<!--/home:section-videos-->
+::endraw
+
+::raw
 <!--home:videos-->
 ::endraw
 
