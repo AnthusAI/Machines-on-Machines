@@ -136,6 +136,39 @@ def add_demo_video_sections() -> None:
     print(f"demo video sections on: videos with no section are filed under {', '.join(labels)} in turn, every third left unfiled (preview only, in memory)")
 
 
+def skip_unavailable_story_history() -> None:
+    """Preview only: an article page prints its Story's version history, which reads the Story's old pictures from the retired Amplify media bucket (gone since the move off Amplify) and compares
+    old versions, one of which holds a Vimeo address Papyrus cannot read (`vimeo.com/ID/hash`). Either stops the whole render, and neither has anything to do with index pages. This leaves the
+    history out of any page where it cannot be built (in memory, with a printed count); nothing is saved anywhere."""
+    from functools import cached_property
+
+    from papyrus_content.markus_renderer.content_markup import VideoMarkupError
+    from papyrus_content.projection.standard.spimes import SpimePresentation
+
+    original = SpimePresentation.history.func
+    comparison = SpimePresentation.comparison
+    skipped = [0]
+
+    def history(self):
+        try:
+            return original(self)
+        except Exception as error:  # noqa: BLE001 - preview only: any failure to read the history leaves it out
+            skipped[0] += 1
+            print(f"preview: left out a story history that cannot be read ({type(error).__name__}; {skipped[0]} so far)")
+            return None
+
+    def safe_comparison(self, event):
+        try:
+            return comparison(self, event)
+        except VideoMarkupError:
+            return ""
+
+    replacement = cached_property(history)
+    replacement.__set_name__(SpimePresentation, "history")
+    SpimePresentation.history = replacement
+    SpimePresentation.comparison = safe_comparison
+
+
 def add_public_languages(tags: list[str]) -> None:
     """Preview only: serve these enabled languages as public in this render, in memory, so their translated pages (under `/es/` for es-419) can be read before the owner makes
     the language public. The stored `languages.public` setting is read as always and never written; a language the site has not enabled is refused by Papyrus's own check."""
@@ -220,6 +253,7 @@ def main() -> None:
     parser.add_argument("--demo-references", help="preview only: a JSON file {story address: [reference mappings]} to show as related References")
     parser.add_argument("--demo-video-sections", action="store_true", help="preview only: file videos that carry no section under the first five sections in memory, so the Videos page's section rows can be seen")
     parser.add_argument("--public-language", action="append", default=[], metavar="TAG", help="preview only: serve this enabled language (es-419) as public in the render, in memory; repeat for several. The stored setting is never changed")
+    parser.add_argument("--skip-unavailable-story-history", action="store_true", help="preview only: leave out a story history that cannot be built (retired media bucket, an unreadable video address), instead of stopping the render")
     parser.add_argument("--no-render", action="store_true", help="serve the last render without rendering again")
     arguments = parser.parse_args()
     if arguments.papyrus_src:
@@ -227,6 +261,8 @@ def main() -> None:
     output_directory = Path(arguments.out)
     if arguments.public_language:
         add_public_languages(arguments.public_language)
+    if arguments.skip_unavailable_story_history:
+        skip_unavailable_story_history()
     if arguments.demo_links:
         add_demo_links()
     if arguments.demo_references:

@@ -23,9 +23,20 @@ Feature: No text on the site is too small to read
       | route                                                | width |
       | /                                                    | 375   |
       | /                                                    | 820   |
+      | /                                                    | 1280  |
       | /                                                    | 1440  |
       | /articles/                                           | 375   |
+      | /articles/                                           | 820   |
+      | /articles/                                           | 1280  |
+      | /articles/                                           | 1440  |
+      | /posts/                                              | 375   |
       | /posts/                                              | 820   |
+      | /posts/                                              | 1280  |
+      | /posts/                                              | 1440  |
+      | /security/                                           | 375   |
+      | /security/                                           | 820   |
+      | /security/                                           | 1280  |
+      | /security/                                           | 1440  |
       | /field-notes/                                        | 375   |
       | /field-notes/                                        | 820   |
       | /field-notes/the-agents-are-writing-the-benchmarks-now/ | 375   |

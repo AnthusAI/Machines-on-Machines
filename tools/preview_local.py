@@ -10,6 +10,7 @@ tests/fixtures/_data, which is copied into the output directory first because th
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -60,16 +61,18 @@ def static_directory_with_fixture_article_section(scratch_directory: Path) -> Pa
     return fixture_static_directory
 
 
-def project_directory(content: Path, static: Path, output: Path) -> subprocess.CompletedProcess:
+def project_directory(content: Path, static: Path, output: Path, ratings: dict | None = None) -> subprocess.CompletedProcess:
+    """`ratings` is `{file path under the content directory: 1 to 5}`: the editors' private star ratings, which Markdown files cannot carry (tests/project_with_stars.py)."""
+    runner = [sys.executable, str(REPOSITORY_ROOT / "tests" / "project_with_stars.py")] if ratings else [sys.executable, "-m", "papyrus.site_build"]
     return subprocess.run(
-        [sys.executable, "-m", "papyrus.site_build", "project-fixture", "--from-dir", str(content),
+        [*runner, "project-fixture", "--from-dir", str(content),
          "--static-dir", str(static), "--knowledge-dir", str(KNOWLEDGE_DIRECTORY), "--out", str(output)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, env={**os.environ, "MOM_FIXTURE_STARS": json.dumps(ratings or {})},
     )
 
 
 def project_fixture_site(output_directory: Path, home_page_data_directory: Path = HOME_PAGE_DATA_DIRECTORY, declares_sections: bool = True,
-                         content_directory: Path | None = None, languages: dict | None = None) -> subprocess.CompletedProcess:
+                         content_directory: Path | None = None, languages: dict | None = None, ratings: dict | None = None) -> subprocess.CompletedProcess:
     """Project the fixture site. `declares_sections=False` projects a publication that declares no newsroom sections: no section is filed, so no block and no section page.
     `content_directory` replaces the fixture content. `languages` (the shape of the editorial settings' `languages`: `primary`, `enabled`, `prefixes`, `public`) projects
     the site as Papyrus serves several languages, from the Stories' `language` and `languageGroup` front matter (see tools/language_source.py); without it the site is
@@ -81,12 +84,12 @@ def project_fixture_site(output_directory: Path, home_page_data_directory: Path 
         fixture_static_directory = static_directory_with_fixture_article_section(Path(scratch_directory))
         if not declares_sections:
             (fixture_static_directory / "sections.json").write_text(
-                json.dumps({"articleCards": 12, "postCards": 12, "videoCards": 6, "findingCards": 3, "sections": []}), encoding="utf-8",
+                json.dumps({"streamRows": 4, "postCards": 12, "videoCards": 6, "findingCards": 3, "sections": []}), encoding="utf-8",
             )
             sync_section_pages.write_files(web=fixture_static_directory)
         content = Path(content_directory or CONTENT_DIRECTORY)
         if languages is None:
-            return project_directory(content, fixture_static_directory, output_directory)
+            return project_directory(content, fixture_static_directory, output_directory, ratings)
         command = [sys.executable, str(Path(__file__).with_name("language_source.py")), str(content), str(fixture_static_directory), str(KNOWLEDGE_DIRECTORY),
                    str(output_directory), json.dumps(languages)]
         return subprocess.run(command, capture_output=True, text=True)

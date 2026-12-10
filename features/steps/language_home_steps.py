@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from behave import given, then, when
 
 from projection_support import REPOSITORY_ROOT  # noqa: E402
+from prominence_support import prominent_of  # noqa: E402
 
 import sys
 sys.path.insert(0, str(REPOSITORY_ROOT / "web"))
@@ -81,7 +82,7 @@ def step_tone(context):
 
 def stub_page(entries, strings, primary="en", language="es-419"):
     return SimpleNamespace(
-        kind="home", entries=entries, strings=strings, language=language, primary_language=primary, ranker=None, link_map={},
+        prominent=prominent_of(), kind="home", entries=entries, strings=strings, language=language, primary_language=primary, ranker=None, link_map={},
         untranslated={"tag": "en", "name": "English", "url": "/"},
         ranked=lambda found, bucket=None: list(found),
         link_in_language=lambda path: (path, True) if path.strip("/") in {section["id"] for section in hooks.SECTION_IDS} else (f"/es{path}", False),   # a section has no page in the language in the stub
@@ -158,7 +159,7 @@ def step_sectioned(context):
         entry.updated = "2026-11-10"
         entry.slug = entry.title
         entry.section = SimpleNamespace(is_type=False, label=entry.topic.title(), name=entry.topic, base=entry.topic)
-    context.sectioned = hooks._sectioned_page(mom.brand_of(strings), entries, "article", "Artículos", "Lead", lambda name: (f"/{name}/", name), None, strings, strings["site.tagline"])
+    context.sectioned = hooks._sectioned_page(stub_page(entries, strings), mom.brand_of(strings), entries, "article", "Artículos", "Lead", lambda name: (f"/{name}/", name), None, strings, strings["site.tagline"])
 
 
 @then('the named section\'s heading is the language\'s name and the other is its English name marked lang "en"')
@@ -262,7 +263,7 @@ def step_tie_order(context):
     assert re.findall(r"/es/publicaciones/post-(\d+)/", latest) == ["1", "2", "3"], latest
 
 
-@given("a language home with five sections of one article each, ranked in order")
+@given("a language home with five sections of five articles each, ranked in order")
 def step_sections(context):
     entries = [stub_entry("lead", "Lead", "/es/articles/lead/")] + [stub_entry(f"s{n}", f"Seccion {n}", f"/es/articles/s{n}/") for n in range(1, 6)]
     extra = [stub_entry(f"s{n}", f"Seccion {n} otro {k}", f"/es/articles/s{n}-{k}/") for n in range(1, 6) for k in range(1, 5)]
@@ -271,11 +272,11 @@ def step_sections(context):
     context.edition_home = hooks._edition_home(ranked_page(everything, rank))
 
 
-@then("the sections show 3, 3, 3 and then 2 Stories, as the English home's ranks do")
+@then("each section shows one row of three of its own Stories, whatever its rank")
 def step_counts(context):
     groups = re.findall(r'<section class="mom-section rh-edition-group".*?</section>', context.edition_home, re.S)
     counts = [len(re.findall(r'mom-story-card-headline', group)) for group in groups]
-    assert counts[:5] == [3, 3, 3, 2, 2], counts
+    assert counts[:5] == [3, 3, 3, 3, 3], counts
 
 
 @then('the page title is "{title}" and its heading is "{heading}"')
@@ -420,3 +421,19 @@ def step_footer_lists(context, findings, conversations):
 def step_list_title(context, title):
     assert re.search(rf"<title>{re.escape(title)} ·", context.language_page), re.search(r"<title>[^<]*", context.language_page)
     assert f'<h1 class="mom-page-title">{title}</h1>' in context.language_page
+
+
+@given("a language section page with {count:d} translated articles of one section")
+def step_edition_section(context, count):
+    entries = [stub_entry("agents", f"Artículo {number}", f"/es/agentes/articulo-{number}/") for number in range(count)]
+    page = stub_page(entries, SPANISH)
+    page.title, page.description, page.kind = "Agentes", "Máquinas que actúan.", "custom"
+    context.edition_section = hooks._edition_section(page, {"section": "agents"})
+
+
+@then("the section page draws its articles in rows, with {shown:d} of them shown and a link to the rest")
+def step_edition_section_rows(context, shown):
+    html = context.edition_section
+    assert html.count("mom-story-card-headline") == shown, html.count("mom-story-card-headline")
+    assert 'class="papyrus-rows"' in html and "papyrus-row--stream" in html
+    assert "mom-more-link" in html

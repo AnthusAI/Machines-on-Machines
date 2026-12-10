@@ -11,7 +11,7 @@
 <div class="mom-home-lead">
 ::endraw
 
-::include{kind="listing" type="article" section="full-self-driving" count="1" card="lead" layout="bare"}
+::include{kind="block" name="section-lead" rows="4" section="full-self-driving" depends="full-self-driving"}
 
 ::raw
 </div>
@@ -33,16 +33,16 @@
 </section>
 </div>
 </div>
-<div class="mom-story-grid mom-sf-cards">
+<div class="mom-sf-cards">
 ::endraw
 
-::include{kind="listing" type="article" section="full-self-driving" skip="1" count="12" layout="bare"}
+::include{kind="block" name="section-stories" section="full-self-driving" rows="4" depends="full-self-driving"}
 
 ::raw
 </div>
 ::endraw
 
-::include{kind="block" name="section-more" part="articles" shown="13" section="full-self-driving" depends="full-self-driving"}
+::include{kind="block" name="section-more" part="articles" rows="4" section="full-self-driving" depends="full-self-driving"}
 
 ::raw
 <div class="rh-mosaic mom-sf-videos">
