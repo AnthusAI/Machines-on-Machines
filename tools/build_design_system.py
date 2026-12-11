@@ -1,10 +1,10 @@
 """Build the folder Papyrus stores as this site's design system (`papyrus figures publish-design-system`) from the sources in this repository.
 
-Papyrus reads a design system as one folder (Papyrus docs/figures.md, "The design system as backend data"): `mapping.json` at its root, the tokens
-file and the fonts it names (paths relative to that root), the worked examples as `examples/NAME/figure.svg` + `figure.json`, and `settings.json`
-(the site settings, such as `publishRequiresRating`). Here those pieces live apart: the mapping, the fonts, the settings and the worked figures
-(`gallery/`) in `design/figures/`, and the tokens in `design/system/tokens.json`, which the site's stylesheets are built from too. This copies each
-into that one folder, byte for byte, at the path the mapping names it by; nothing is rewritten.
+Papyrus reads a design system as one folder (Papyrus docs/figures.md, "Two layouts"). This site keeps it in the native layout, the way a Claude
+design system keeps its files: `design/figures/design-system/` holds `design-system.json`, `tokens.json`, `figures.json`, the brand book `README.md`,
+the component guidelines and previews under `components/`, the stylesheets and `fonts/`. The worked figures (`gallery/`) and the site settings
+(`settings.json`) live beside it in `design/figures/`. This copies the folder whole, each gallery figure's source as `examples/NAME/figure.svg` +
+`figure.json`, and `settings.json`, byte for byte; nothing is rewritten. Papyrus publishes the brand book and guidelines as the design system's guide.
 
     python3 tools/build_design_system.py --out DIR     write the folder (DIR must be new or empty)
 
@@ -19,24 +19,21 @@ import shutil
 import sys
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
-FIGURES_ROOT = REPOSITORY_ROOT / "design" / "figures"
-GALLERY_ROOT = FIGURES_ROOT / "gallery"
-MAPPING_FILE = "mapping.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from figure_design_system import DESIGN_SYSTEM_ROOT, FIGURES_ROOT, GALLERY_ROOT, REPOSITORY_ROOT  # noqa: E402,F401
+
 SETTINGS_FILE = "settings.json"
 EXAMPLE_FILES = ("figure.svg", "figure.json")
 
 
 def design_system_files() -> dict[str, Path]:
     """Each file of the design system folder, by its path in the folder, and the repository file it is copied from."""
-    mapping = json.loads((FIGURES_ROOT / MAPPING_FILE).read_text(encoding="utf-8"))
     files = {
-        MAPPING_FILE: FIGURES_ROOT / MAPPING_FILE,
-        mapping["tokens_file"]: REPOSITORY_ROOT / mapping["tokens_file"],  # the mapping names the tokens by their path in this repository
-        SETTINGS_FILE: FIGURES_ROOT / SETTINGS_FILE,
+        path.relative_to(DESIGN_SYSTEM_ROOT).as_posix(): path
+        for path in sorted(DESIGN_SYSTEM_ROOT.rglob("*"))
+        if path.is_file() and not any(part.startswith(".") for part in path.relative_to(DESIGN_SYSTEM_ROOT).parts)
     }
-    for font in mapping["fonts"].values():
-        files[font["file"]] = FIGURES_ROOT / font["file"]  # and the fonts by their path in design/figures
+    files[SETTINGS_FILE] = FIGURES_ROOT / SETTINGS_FILE
     for svg in sorted(GALLERY_ROOT.glob("*/figure.svg")):
         for leaf in EXAMPLE_FILES:
             files[f"examples/{svg.parent.name}/{leaf}"] = svg.parent / leaf

@@ -60,7 +60,7 @@ def step_thread_count(context, count, heading_id):
 
 @then('the reference card for "{address}" is drawn with the "{composition}" placeholder art')
 def step_reference_art(context, address, composition):
-    card = re.search(rf'<a class="mom-reference-card" href="{re.escape(address)}">.*?</a>', context.page, re.S)
+    card = re.search(rf'<a class="(?:mom-reference-card[^"]*|rh-brief rh-finding)" href="{re.escape(address)}".*?</a>', context.page, re.S)   # a card, or a brief on a Findings front
     assert card, f"no card for {address}"
     assert f"mom-art-{composition}" in card.group(0), card.group(0)[:300]
 
@@ -574,11 +574,11 @@ def step_card_night_css(context, path):
     assert ":root:not([data-theme=light]) .mom-card-image-night { display: contents; }" in text
 
 
-@then('an accepted Reference rated 4 stars in the published data shows as our card with "{label}" on Findings')
-def step_real_rated_card(context, label):
+@then("an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings")
+def step_real_rated_card(context):
     page = (context.output_directory / "findings" / "index.html").read_text()
-    assert f'aria-label="{label}"' in page
-    assert 'class="home-page-tile"' not in page
+    assert ("mom-reference-card" in page or "rh-brief rh-finding" in page) and 'class="home-page-tile"' not in page   # a card, or a brief on a Findings front
+    assert "of 5 stars" not in page and "mom-stars" not in page and "home-page-stars" not in page
 
 
 @then("a thread card puts its anchor, title, picture, latest message and meta directly in the card")
@@ -784,25 +784,12 @@ def _mom():
     return __import__("mom_components")
 
 
-@then('an accepted card rated {stars:d} shows "{label}"')
-def step_card_stars(context, stars, label):
-    assert f'aria-label="{label}"' in _mom().reference_card("A source", "/x", stars=stars)
-
-
-@then("an accepted card with no rating shows no stars")
-def step_card_no_stars(context):
-    assert "mom-stars" not in _mom().reference_card("A source", "/x")
-
-
-@then("a suggested card shows no stars")
-def step_suggested_no_stars(context):
-    assert "mom-stars" not in _mom().reference_card("A source", "/x", status="recommended", stars=4)
-
-
-@then("the card reads the rating from the stock tile's data-stars")
-def step_tile_stars(context):
-    tile = re.search(r"(.)(.*)", '"<h3 class="home-page-title"><a href="/x">A source</a></h3><span class="home-page-stars" data-stars="3"></span>', re.S)
-    assert 'aria-label="3 of 5 stars"' in _hooks()._tile_to_reference_card(SimpleNamespace(group=lambda index: ("accepted", tile.group(2))[index - 1]))
+@then("a card drawn from a stock tile rated 3 stars and accepted automatically shows no stars and no badge")
+def step_tile_no_stars(context):
+    inner = ('<h3 class="home-page-title"><a href="/x">A source</a></h3><span class="home-page-stars" data-stars="3"><span class="home-page-visually-hidden">3 of 5 stars</span></span>'
+             '<p class="home-page-actor">Accepted automatically</p>')
+    card = _hooks()._tile_to_reference_card(SimpleNamespace(group=lambda index: ("accepted", inner)[index - 1]))
+    assert "mom-stars" not in card and "of 5 stars" not in card and "mom-reference-status" not in card and "Accepted" not in card, card
 
 
 @then("the spine shows no reading progress")
@@ -973,9 +960,10 @@ def step_file_allows_agent(context, agent):
     assert f"\nUser-agent: {agent}\nAllow: /\n" in context.file_text, context.file_text
 
 
-@then("the file blocks nobody")
-def step_file_blocks_nobody(context):
-    assert "Disallow" not in context.file_text, context.file_text
+@then("the file blocks only the private story history")
+def step_file_blocks_only_history(context):
+    blocked = [line for line in context.file_text.splitlines() if line.startswith("Disallow")]
+    assert blocked and set(blocked) == {"Disallow: /_story-history/"}, context.file_text
 
 
 @then("the file points to the sitemap")
@@ -1043,8 +1031,8 @@ def step_wide_mosaic_and_features(context, path):
 @then('the stylesheet "{path}" lays a section\'s rows two across on a very wide window')
 def step_wide_section_rows(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".mom-stories-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))" in text
-    assert '.mom-stories-section > .mom-stories-row[data-count="1"] { grid-column: 1 / -1; }' in text or '.mom-stories-row[data-count="1"] { grid-column: 1 / -1; }' in text
+    assert ".mom-stories { column-count: 2;" in text
+    assert ".mom-stories > .mom-stories-section { break-inside: avoid;" in text
 
 
 @then('the stylesheet "{path}" gives the featured sections a row gap and no block margin on a very wide window')
@@ -1058,7 +1046,7 @@ def step_wide_features_rhythm(context, path):
 
 SECTION_BLOCK_OPENINGS = {
     "lead": '<div class="mom-home-lead">', "card": '<div class="mom-home-card mom-site-card-slot">', "conversations": '<section class="mom-home-rail"',
-    "articles": '<div class="mom-story-grid mom-sf-cards">', "videos": '<div class="rh-mosaic mom-sf-videos">', "posts": '<section class="mom-section rh-latest mom-sf-posts"',
+    "articles": '<div class="mom-sf-cards">', "videos": '<div class="rh-mosaic mom-sf-videos">', "posts": '<section class="mom-section rh-latest mom-sf-posts"',
 }
 
 
@@ -1097,7 +1085,7 @@ def step_section_counts(context, text):
     assert f'<p class="mom-meta mom-sf-counts">{text}</p>' in context.page, re.findall(r'mom-sf-counts">(.*?)</p>', context.page)
 
 
-@then("the section page has the home page's top row: the lead article, then the site title card with the conversations rail beside it")
+@then("the section page has the home page's top row: the lead slot, then the site title card with the conversations rail beside it")
 def step_section_top_row(context):
     assert '<div class="mom-home-top rh-top"><div class="mom-home-lead">' in context.page.replace("\n", "")
     assert context.page.index("mom-home-lead") < context.page.index("mom-home-side") < context.page.index("mom-sticker") < context.page.index("mom-home-rail")
@@ -1108,16 +1096,21 @@ def step_section_purpose(context, text):
     assert f'<p class="mom-home-purpose">{text}</p>' in context.page
 
 
-@then('the section page\'s lead article is "{title}"')
-def step_section_lead(context, title):
-    lead = _section_block(context, "lead")
-    assert "mom-story-card-lead" in lead and title in lead, lead[:300]
+@then("the section page has no lead article, because no article is rated five stars inside its display window")
+def step_section_no_lead(context):
+    slot = context.page.split('<div class="mom-home-lead">', 1)[1].split('<div class="mom-home-side">', 1)[0]
+    assert "mom-story-card" not in slot, slot[:300]
 
 
 @then("the section page shows only articles of its own section")
 def step_section_only_own(context):
-    cards = re.findall(r'<a class="mom-story-card[^"]*" href="([^"]*)">.*?<span class="mom-kicker">(.*?)</span>', _section_block(context, "articles"), re.S)
-    assert cards and all(href.startswith("/articles/") and kicker.replace("&amp;", "&") == _section_title(context) for href, kicker in cards), cards
+    block = _section_block(context, "articles")
+    cards = re.findall(r'<a class="mom-story-card[^"]*" href="([^"]*)">.*?<span class="mom-kicker">(.*?)</span>', block, re.S)
+    assert all(href.startswith("/articles/") and kicker.replace("&amp;", "&") == _section_title(context) for href, kicker in cards), cards
+    # The briefs (minimum Stories) carry no kicker: each must be one of this section's articles
+    briefs = re.findall(r'<a class="rh-brief[^"]*" href="([^"]*)"', block)
+    assert cards or briefs
+    assert all(href.startswith("/articles/") for href in briefs), briefs
 
 
 def _lines(block):
@@ -1206,8 +1199,8 @@ def _home_group(context, label):
 @then('the stylesheet "{path}" shows only whole rows of cards on wide windows, and hides a block with nothing in it')
 def step_section_whole_rows(context, path):
     phone, _ = stylesheet_versions(context, path)
-    assert ".mom-sf-cards > :nth-child(n + 11), .mom-sf-post-grid > :nth-child(n + 11) { display: none; }" in phone
-    assert ".mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card)) { display: none; }" in phone
+    assert ".mom-sf-post-grid > :nth-child(n + 11) { display: none; }" in phone
+    assert ".mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card, .papyrus-slot)) { display: none; }" in phone
     assert ".rh-mosaic > .rh-post { grid-column: span 1;" in phone
 
 
@@ -1406,8 +1399,11 @@ def step_forum_prefixes(context):
 STORY_CARD = re.compile(r'<a class="mom-story-card[ "][^>]*>(.*?)</a>', re.S)
 
 
+BRIEF_CARD = re.compile(r'<a class="rh-brief"[^>]*>.*?</a>', re.S)   # a minimum Story on a newspaper front (newspaper-fronts.feature)
+
+
 def _story_cards(page):
-    return STORY_CARD.findall(page)
+    return STORY_CARD.findall(page) + BRIEF_CARD.findall(page)
 
 
 @then("the page has story cards")
@@ -1428,8 +1424,9 @@ def step_cards_date_order(context):
         if "mom-card-date" not in card:
             continue
         dated += 1
-        headline, date = card.find("mom-story-card-headline"), card.find("mom-card-date")
-        blurb = card.find("mom-blurb")
+        brief = card.startswith('<a class="rh-brief"')
+        headline, date = card.find("rh-brief-title" if brief else "mom-story-card-headline"), card.find("mom-card-date")
+        blurb = card.find("rh-brief-blurb" if brief else "mom-blurb")
         assert 0 <= headline < date and (blurb == -1 or date < blurb), card[:400]
     assert dated, f"{context.route} has no dated story card"
 

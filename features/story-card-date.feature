@@ -16,7 +16,6 @@ Feature: A story card on an index page shows its date, not its byline
       | /                  |
       | /security/         |
       | /articles/         |
-      | /posts/            |
       | /field-notes/      |
 
   Scenario Outline: The date sits between the headline and the blurb

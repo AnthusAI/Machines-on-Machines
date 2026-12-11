@@ -11,7 +11,7 @@
 <div class="mom-home-lead">
 ::endraw
 
-::include{kind="listing" type="article" section="@ID@" count="1" card="lead" layout="bare"}
+::include{kind="block" name="section-lead" rows="@STREAM_ROWS@" section="@ID@" depends="@ID@"}
 
 ::raw
 </div>
@@ -33,16 +33,16 @@
 </section>
 </div>
 </div>
-<div class="mom-story-grid mom-sf-cards">
+<div class="mom-sf-cards">
 ::endraw
 
-::include{kind="listing" type="article" section="@ID@" skip="1" count="@ARTICLE_CARDS@" layout="bare"}
+::include{kind="block" name="section-stories" section="@ID@" rows="@STREAM_ROWS@" depends="@ID@"}
 
 ::raw
 </div>
 ::endraw
 
-::include{kind="block" name="section-more" part="articles" shown="@ARTICLES_SHOWN@" section="@ID@" depends="@ID@"}
+::include{kind="block" name="section-more" part="articles" rows="@STREAM_ROWS@" section="@ID@" depends="@ID@"}
 
 ::raw
 <div class="rh-mosaic mom-sf-videos">
@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="@ID@" depends="@ID@"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="@ID@" count="@POST_CARDS@" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="@POST_CARDS@" section="@ID@" depends="@ID@"}
 
 ::include{kind="block" name="section-more" part="posts" shown="@POST_CARDS@" section="@ID@" depends="@ID@"}
 

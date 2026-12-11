@@ -13,7 +13,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "5.182.0"
+PAPYRUS_VERSION = "6.8.0"
 
 
 def npm_version(pin):
@@ -250,10 +250,12 @@ class ProjectedSiteTest(unittest.TestCase):
 
     def test_robots_txt_names_googlebot_and_google_extended_as_allowed(self):
         robots = (self.out / "robots.txt").read_text()
-        self.assertTrue(robots.startswith("User-agent: *\nAllow: /\n"))
-        self.assertIn("\nUser-agent: Googlebot\nAllow: /\n", robots)
-        self.assertIn("\nUser-agent: Google-Extended\nAllow: /\n", robots)
-        self.assertNotIn("Disallow", robots)
+        history = "Disallow: /_story-history/\n"
+        self.assertTrue(robots.startswith("User-agent: *\nAllow: /\n" + history))
+        self.assertIn("\nUser-agent: Googlebot\nAllow: /\n" + history, robots)
+        self.assertIn("\nUser-agent: Google-Extended\nAllow: /\n" + history, robots)
+        self.assertEqual(robots.count("Disallow:"), 3)
+        self.assertNotIn("Disallow: /\n", robots)
         self.assertTrue(robots.rstrip().endswith("/sitemap.xml"))
 
     def test_the_home_page_ends_with_findings_and_lists_each_accepted_reference_once(self):
@@ -274,7 +276,7 @@ class ProjectedSiteTest(unittest.TestCase):
 
     def test_a_reference_without_an_image_gets_seeded_art_for_its_address(self):
         findings = page_text(self.out, "/findings/")
-        paper = re.search(r'<a class="mom-reference-card" href="https://arxiv.org/abs/0000.10001">.*?</a>', findings, re.S).group(0)
+        paper = re.search(r'<a class="(?:mom-reference-card[^"]*|rh-brief rh-finding)" href="https://arxiv.org/abs/0000.10001".*?</a>', findings, re.S).group(0)
         self.assertIn("mom-art-pages", paper)
 
     def test_the_home_page_has_one_h1_and_no_hairline_markup(self):
@@ -366,9 +368,10 @@ class ProjectedSiteTest(unittest.TestCase):
         self.assertIn("Stories that use this term", wiki)
         self.assertIn("/field-notes/durable-execution-for-agents/", wiki)
 
-    def test_findings_leads_with_the_best_unfiled_sources_and_has_no_pending_panel(self):
+    def test_findings_opens_with_a_front_of_the_unfiled_sources_and_has_no_pending_panel(self):
         findings = page_text(self.out, "/findings/")
-        self.assertEqual(findings.count('class="mom-reference-card"'), 4)
+        top = findings[findings.index('class="mom-section mom-refs-lead"'):]
+        self.assertIn('<div class="papyrus-rows papyrus-front"', top.split("</section>")[0])
         self.assertNotIn("Found by machines", findings)
         self.assertNotIn("Accepted</h2>", findings)
 

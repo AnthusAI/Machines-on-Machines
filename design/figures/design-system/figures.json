@@ -1,12 +1,5 @@
 {
   "publication": "Machines on Machines",
-  "profile": {
-    "name": "Machines on Machines",
-    "slug": "machines-on-machines",
-    "source_url": "none",
-    "notes": "Generated from design/figures; do not edit by hand"
-  },
-  "tokens_file": "design/system/tokens.json",
   "canvas": {
     "diagram_width": 960,
     "illustration_width": 960,
@@ -29,7 +22,7 @@
       "file": "fonts/Anton-Regular.ttf",
       "weight": "400"
     },
-    "text": {
+    "sans": {
       "family": "Archivo",
       "file": "fonts/Archivo-Variable.ttf",
       "weight": "100 900"
@@ -37,22 +30,32 @@
   },
   "web_font_link": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap",
   "figure_roles": {
-    "ground": "panel",
-    "inset": "card",
+    "page": "page",
+    "ground": "surface-frame",
+    "inset": "surface-canvas",
+    "region": "surface-region",
     "ink": "ink",
+    "ink-strong": "ink-strong",
     "ink-muted": "ink-muted",
-    "focal": "ink",
-    "on-focal": "paper",
-    "machine-fill": "machine",
-    "on-machine": "on-machine",
-    "machine-mark": "machine-text",
-    "human-fill": "human",
-    "on-human": "on-human",
-    "human-mark": "on-human-accent",
-    "hatch": "figure-hatch",
-    "structure": "figure-structure",
-    "outline": "figure-structure",
-    "grid": "figure-grid",
+    "focal": "signal-tint",
+    "on-focal": "ink-strong",
+    "focal-mark": "signal",
+    "machine-fill": "machine-tint",
+    "on-machine": "ink-strong",
+    "machine-mark": "machine-ink",
+    "human-fill": "human-tint",
+    "on-human": "ink-strong",
+    "human-mark": "human-ink",
+    "model-fill": "model-tint",
+    "on-model": "ink-strong",
+    "model-mark": "model-ink",
+    "alert-fill": "alert-tint",
+    "on-alert": "ink-strong",
+    "alert-mark": "alert-ink",
+    "hatch": "surface-region-strong",
+    "structure": "stroke",
+    "outline": "stroke",
+    "grid": "stroke-subtle",
     "brand": "brand",
     "on-brand": "on-brand"
   },
@@ -68,49 +71,55 @@
     "head",
     "stamp"
   ],
+  "profile": {
+    "name": "Machines on Machines",
+    "slug": "machines-on-machines",
+    "source_url": "none",
+    "notes": "Generated from design/figures; do not edit by hand"
+  },
   "skill_roles": {
     "paper": {
-      "token": "paper",
+      "token": "page",
       "note": "Page ground behind the figure"
     },
     "paper-2": {
-      "token": "panel",
-      "note": "The figure's ground"
+      "token": "surface-frame",
+      "note": "The figure's ground: a frame that differs from the page"
     },
     "ink": {
       "token": "ink",
-      "note": "Primary text and strong lines"
+      "note": "Default text and lines"
     },
     "ink-strong": {
-      "token": "paper",
-      "note": "Text on the focal mark"
+      "token": "ink-strong",
+      "note": "Titles, the key label, text on the focal mark"
     },
     "muted": {
       "token": "ink-muted",
       "note": "Secondary text, arrows, walls, axes"
     },
     "soft": {
-      "token": "figure-structure",
+      "token": "stroke",
       "note": "Outlines and setting"
     },
     "rule": {
-      "token": "figure-grid",
-      "note": "Gridlines, ticks and mock text lines, 1.5px"
+      "token": "stroke-subtle",
+      "note": "Gridlines, ticks and mock text lines"
     },
     "rule-solid": {
-      "token": "figure-structure",
+      "token": "stroke",
       "note": "Card and box outlines, 2px"
     },
     "accent": {
-      "token": "ink",
-      "note": "The focal mark, an inverted ink tile, one per figure"
+      "token": "signal",
+      "note": "The focal mark's outline and the path to it, ink blue"
     },
     "accent-tint": {
-      "token": "card",
-      "note": "No tinted accent box exists; plain inset"
+      "token": "signal-tint",
+      "note": "The focal mark's fill: seal yellow, a highlighter, never an inverted tile"
     },
     "link": {
-      "token": "machine-text",
+      "token": "machine-ink",
       "note": "Marks on a machine fill"
     }
   },
@@ -154,6 +163,10 @@
       "hatch"
     ],
     [
+      "ink-strong",
+      "ground"
+    ],
+    [
       "ink-muted",
       "ground"
     ],
@@ -192,6 +205,14 @@
     [
       "ink-muted",
       "human-fill"
+    ],
+    [
+      "on-model",
+      "model-fill"
+    ],
+    [
+      "on-alert",
+      "alert-fill"
     ]
   ]
 }

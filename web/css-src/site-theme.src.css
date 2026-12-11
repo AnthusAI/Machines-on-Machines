@@ -141,19 +141,17 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-halftone-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .mom-halftone[data-too-short] { visibility: hidden; }
 }
-/* The page header on Articles, Posts, Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
+/* The page header on Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
    Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns until the article rows go two
-   sections across (1840px designed), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
+   sections across (3200px designed, 2400 real pixels), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
 @media (min-width: 900px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }
   .mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head,
-  .mom-stories:has(> .mom-page-top > .mom-halftone) .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row,
   .mom-refs-page:has(> .mom-page-top > .mom-halftone) .mom-refs-lead > .mom-refs-row:first-of-type,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .papyrus-group-head,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .mom-refs-row:first-of-type { margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }
 }
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }
 }
 /* On the home page the site card and the sentence under it count toward the top row's height, so when they are taller than the lead the row grows
@@ -162,8 +160,8 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 @media (min-width: 900px) {
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { height: auto; min-height: 0; }
 }
-/* From 1840px the sections go two across and the first one sits under the lead, not under the halftone, so only narrower windows need the guard */
-@media (min-width: 900px) and (max-width: 1839px) {
+/* From 3200px the sections go two across and the first one sits under the lead, not under the halftone, so only narrower windows need the guard */
+@media (min-width: 900px) and (max-width: 3199px) {
   /* With the script the latest posts sit between the top row and that heading, so only a page without it needs the guard */
   html:not(.mom-js) .mom-home-top:has(.mom-halftone) + .rh-features > .rh-group:first-child > .papyrus-group-head { padding-right: calc(100% / 3 + var(--space-5)); }
 }
@@ -234,8 +232,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 @media (max-width: 639px) {
   .mom-story-grid > .mom-story-card { padding-bottom: var(--space-12); }
   .mom-page .home-page-grid > li:has(> .mom-reference-card), .mom-page .home-page-grid > li:has(> .mom-thread-card) { padding-bottom: var(--space-10); }
-  .mom-stories-row.papyrus-group, .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
-  .mom-stories-section .mom-stories-row + .mom-stories-row { margin-top: var(--space-12); }
+  .rh-features .rh-group:not(.rh-panel) { row-gap: var(--space-12); }
 }
 .mom-story-grid > .mom-story-card > .mom-kicker { grid-row: 2; margin-top: var(--space-3); }
 .mom-story-grid > .mom-story-card > .mom-chip-row { grid-row: 3; margin-top: var(--space-3); }
@@ -246,7 +243,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 .mom-page .home-page-grid .mom-reference-card > .mom-reference-status { grid-row: 2; justify-self: start; margin-top: 8px; }
 .mom-page .home-page-grid .mom-reference-card > .mom-reference-card-title { grid-row: 3; margin-top: 8px; }
 .mom-page .home-page-grid .mom-reference-card > .mom-reference-card-summary { grid-row: 4; margin-top: 8px; }
-.mom-page .home-page-grid .mom-reference-card > .mom-stars, .mom-page .home-page-grid .mom-reference-card > .mom-meter { grid-row: 5; margin-top: 8px; }
+.mom-page .home-page-grid .mom-reference-card > .mom-meter { grid-row: 5; margin-top: 8px; }
 .mom-page .home-page-grid .mom-reference-card > .mom-card-date { grid-row: 6; margin-top: 8px; }
 .mom-page .home-page-grid > li:has(> .mom-thread-card) { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
 .mom-page .home-page-grid > li > .mom-thread-card { grid-row: span 4; grid-template-rows: subgrid; }
@@ -671,7 +668,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-halftone { grid-column: -2 / -1; grid-row: 1 / -1; }
 }
 /* The home page's article rows keep three columns until they go two sections across, so its top row keeps the same three: the site card's column is exactly one of theirs */
-@media (min-width: 1512px) and (max-width: 1839px) {
+@media (min-width: 1512px) and (max-width: 3199px) {
   .rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-lead { grid-column: span 2; }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { grid-column: 3 / -1; display: flex; flex-direction: column; }
@@ -729,34 +726,181 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .papyrus-group-title { font-size: 32px; }
 }
 
-/* Articles and Posts pages: each section is a head and rows of the home page's groups, so every row is full whatever the width. The section's tier (data-tier) sets how much is made of its first story: feature, a wide card across two columns, or a plain grid. */
-.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
-.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
-.mom-stories-row.papyrus-group { margin-top: 0; }
-.mom-stories-row + .mom-stories-row { margin-top: var(--space-7); }
-.mom-stories-row[data-count="3"] > .rh-wide { grid-column: span 2; }
-.papyrus-group-more a { color: inherit; }
-/* With room for columns, the site title card hangs in the last column beside the top section, so that section's head and first row stop one column short of it */
+/* Prominence rows (Papyrus epic PPY-3c4b68). Ranking only sorts; the editors' stars set how large a Story is drawn and for how long, like a department-store display window.
+   A lead (five stars, inside its window) is the largest card, a feature (four stars, inside its window) the middle one, and every other Story is a minimum card, always.
+   The markup names layouts only (`papyrus-row--lead`, `data-tier`); no rating or dwell is in it. The Articles and Posts pages, a section's front, a language edition's pages,
+   a tag's listing and the home page's groups all draw the same rows, and every rule is under .mom-page so it holds over the layout rules Papyrus carries in a page's own style element.
+   One column on a phone, two on a tablet, three from 900px, never more than three across at any width. Every picture stays 16:9 in its .mom-media frame (the frame's own width
+   sets its height on the 4px rhythm), and a card never stretches to the height of the card beside it. No borders, no hairlines. */
+.mom-page .papyrus-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin: 0; min-width: 0; }
+.mom-page .papyrus-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12) var(--space-5); align-items: start; min-width: 0; }
+.mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; grid-row: auto; min-width: 0; }
+.mom-page .papyrus-slot > * { height: auto; }
+.mom-page .papyrus-slot > .mom-story-card { padding-bottom: 0; }
+.mom-page .papyrus-slot[data-tier="lead"] > .mom-story-card .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 28px / 32px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.mom-page .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 17px; line-height: 24px; }
+/* The group of a home page section: its head, then the rows; the rows take the whole group however many cards it holds */
+.papyrus-group:has(> .papyrus-rows) { grid-template-columns: minmax(0, 1fr); }
+.papyrus-group > .papyrus-rows { grid-column: 1 / -1; }
+.papyrus-group > .papyrus-rows + .mom-more, .mom-stories-section > .papyrus-rows + .mom-more { margin-top: var(--space-7); }
+
+/* Posts in rows: a lead is a cover (a 16:9 picture over its headline), a feature a brief (a square picture beside its headline) and a minimum a line (headline and date) */
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: var(--space-3); }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-media { width: 100%; }
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-card-image { border-radius: var(--radius-2xl); }
+/* The three sizes must read apart at a glance (Ryan, 2026-12-11): the lead's headline the largest, a feature's a large 16:9 picture beside a large headline, a brief's small */
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; column-gap: var(--space-5); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .mom-media { width: 100%; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .rh-brief-title { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; }
 @media (min-width: 900px) {
-  .mom-stories-section[data-rank="0"] > .papyrus-group-head, .mom-stories-section[data-rank="0"] > .papyrus-group-head + .mom-stories-row { margin-right: calc((100% + var(--space-5)) / var(--mom-cols, 3)); }
+  .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font-size: 46px; line-height: 50px; }
+  .mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .rh-brief-title { font-size: 32px; line-height: 36px; }
 }
-@media (min-width: 900px) and (max-width: 1511px) {
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
-  .mom-stories-section[data-rank="0"] .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo .mom-story-card-headline { font-size: 28px; line-height: 32px; }
+.mom-page .papyrus-slot[data-tier="minimum"] > .mom-post-line { height: 100%; }
+
+/* A tablet: two across. A lead and a feature take the whole row, and so does the card left alone by an odd count, so no cell is empty. */
+@media (min-width: 640px) {
+  .mom-page .papyrus-rows { gap: var(--space-8); }
+  .mom-page .papyrus-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1), .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(n), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A card that has the whole row to itself, or a feature's two columns, draws its picture beside its words */
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media, .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 2; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card .mom-story-card-headline { font-size: 28px; line-height: 32px; }
+  .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); }
 }
-/* Very wide displays: a section's rows sit two across, as the home page's featured sections do, so a card stays the size it is on a laptop instead of 900px wide. A row of one stays full width because it is already a picture beside its words. */
-@media (min-width: 1840px) {
-  .mom-stories-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: var(--space-7); align-items: start; }
-  .mom-stories-section > * { min-width: 0; margin-top: 0; }
-  .mom-stories-section > .papyrus-group-head, .mom-stories-section > .mom-more, .mom-stories-section > .mom-stories-row[data-count="1"] { grid-column: 1 / -1; }
-  .mom-stories-section > .papyrus-group-head { margin-bottom: 0; }
-}
+/* On a tablet the card a feature row leaves, and the third card of a row of three, have the whole row: they draw their picture beside their words too */
 @media (min-width: 640px) and (max-width: 899px) {
-  .mom-stories-row[data-count="3"] > .rh-wide ~ *, .mom-stories-row[data-count="3"]:not(:has(> .rh-wide)) > :nth-child(3) { grid-column: span 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) { grid-column: 1 / -1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-5); row-gap: 0; align-items: start; align-content: start;
+  }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > :not(.mom-media), .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 28px; line-height: 32px; }
 }
-@media (max-width: 639px) {
-  .mom-stories-row[data-count] > .rh-wide { grid-column: 1 / -1; }
-  .mom-stories-section .rh-first .mom-story-card-headline { font: 800 24px / 28px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+/* Three across, never more, however wide the window: a lead spans two columns and two rows with two minimum cards stacked beside it, a feature spans two columns with
+   one beside it (on the right, and on the left in a mirrored row, so the featured cards alternate down the page), and a card alone in a row spans it */
+@media (min-width: 900px) {
+  .mom-page .papyrus-row, .mom-page .papyrus-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .papyrus-row[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mom-page .papyrus-row > .papyrus-slot:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--lead > .papyrus-slot:nth-child(3) { grid-column: 3; grid-row: 2; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(1) { grid-column: 1 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) { grid-column: 3; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(1) { grid-column: 2 / span 2; grid-row: 1; }
+  .mom-page .papyrus-row--feature.papyrus-row--mirrored > .papyrus-slot:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot:nth-child(n) { grid-column: 1 / -1; }
+  /* A minimum card alone in a row keeps the width of a minimum card: its picture is one column of three, its words the other two */
+  .mom-page .papyrus-row[data-columns="1"] > .papyrus-slot[data-tier="minimum"] > .mom-story-card { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  /* Back to a stacked card where a tablet widened it */
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card { display: flex; }
+  .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: auto; grid-row: auto; }
+  .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 24px; line-height: 28px; }
+}
+/* A newspaper front (Ryan, 2026-12-10). Core draws it (`papyrus-front`, `-top`, `-main`, `-rail`, `-grid`): the main column two thirds wide, the side column as
+   tall as the main one and clipped to the briefs that fit, the three-line blurb clamp and its fill script. This is only MoM's type, colour and picture rules. */
+.papyrus-front { --papyrus-rows-gap: var(--space-8); }
+.papyrus-front .papyrus-front-rail { gap: var(--space-5); }
+.papyrus-front .papyrus-front-grid { gap: var(--space-5) var(--space-8); }
+/* Type on a front: the lead's headline the largest, then a feature's, then a brief's; the reading text larger than a plain card's (Ryan, 2026-12-10) */
+.papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.papyrus-front .papyrus-slot[data-tier="lead"] .mom-blurb { font-size: 26px; line-height: 36px; }
+.papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
+.papyrus-front .papyrus-slot[data-tier="feature"] .mom-blurb { font-size: 24px; line-height: 33px; }
+.papyrus-front .papyrus-slot[data-tier="minimum"] .rh-brief-title { font-size: 23px; line-height: 29px; }
+@media (min-width: 900px) {
+  .papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font-size: 46px; line-height: 50px; }
+  .papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 32px; line-height: 36px; }
+}
+/* Core switches its layout at breakpoints written in rem (40rem and 56rem), and a media query reads rem against the browser's 16px, not against this site's
+   scaled root font. This stylesheet is scaled with the root (sync_design_assets.py), so its own breakpoints land at 480px and 675px, where the approved look
+   changes. Where the two differ the site states core's switches again at its own breakpoints (the side column, its fitting and the grid of briefs). */
+@media (min-width: 640px) {
+  .papyrus-front .papyrus-front-top { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; column-gap: var(--space-6); }
+  .papyrus-front .papyrus-front-rail { contain: size; flex-wrap: wrap; align-content: flex-start; overflow: hidden; column-gap: var(--space-8); }
+  .papyrus-front .papyrus-front-rail > .papyrus-slot, .papyrus-front .papyrus-front-rail > .papyrus-slot[data-tier="minimum"]:nth-child(n+7) { display: block; width: 100%; }
+  .papyrus-front .papyrus-front-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .papyrus-front .papyrus-front-rail .rh-brief { grid-template-columns: 64px minmax(0, 1fr); }
+  .papyrus-front .papyrus-front-rail .rh-brief .mom-media { width: 64px; }
+}
+@media (min-width: 900px) {
+  .papyrus-front .papyrus-front-top { column-gap: var(--space-8); }
+  .papyrus-front .papyrus-front-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .papyrus-front .papyrus-front-rail .rh-brief { grid-template-columns: 96px minmax(0, 1fr); }
+  .papyrus-front .papyrus-front-rail .rh-brief .mom-media { width: 96px; }
+  /* Where the page header's site card hangs over the first section (the Articles and Posts pages), the side column of that section starts below it */
+  .mom-page:has(> .mom-page-top > .mom-site-card-slot) .mom-stories-section:first-of-type .papyrus-front-rail { padding-top: var(--mom-site-card-clearance, 200px); }
+  /* A feature in the main column is smaller than the lead: its picture beside its words, each half the column, on a panel so the two read as one card */
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card {
+    background: var(--panel); border-radius: var(--radius-2xl); padding: var(--space-5);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-content: start;
+  }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > .mom-media { grid-column: 1; grid-row: 1 / span 6; }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card > :not(.mom-media) { grid-column: 2; }
+  .papyrus-front .papyrus-front-rail > .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 24px; line-height: 28px; }
+}
+/* Findings as newspaper fronts (Papyrus "Star-sized Reference lists"): a lead or a feature is the Reference card with its summary, sized like a Story's; a brief is
+   the home page's Findings row with its blurb. Same type scale as the Stories' fronts (Ryan, 2026-12-10). */
+.papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-title { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; }
+.papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-summary { font-size: 26px; line-height: 36px; }
+.papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-title { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; }
+.papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-summary { font-size: 24px; line-height: 33px; }
+.mom-refs-page .mom-refs-section > .papyrus-group-head { margin-bottom: var(--space-7); }
+.mom-refs-page .mom-refs-section { margin-top: var(--space-12); }
+@media (min-width: 900px) {
+  .papyrus-front .papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-title { font-size: 46px; line-height: 50px; }
+  .papyrus-front .papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-title { font-size: 32px; line-height: 36px; }
+  /* A feature in the main column: its picture beside its words, each half the column, on the card's own panel */
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-reference-card {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--space-6); row-gap: 8px; align-content: start; padding: var(--space-5);
+  }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-reference-card > .mom-reference-card-media { grid-column: 1; grid-row: 1 / span 6; margin: 0; }
+  .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-reference-card > :not(.mom-reference-card-media) { grid-column: 2; }
+  /* The site card hangs over the page header into the last column beside the first front: that front's side column starts below it. The card overhangs by
+     about 0.6 to 0.73 of a column's width, so the side column (a grid item, whose padding in percent is measured against its own column) starts four-fifths of
+     its width down, as the concept grid's spacer does */
+  .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-rail,
+  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-rail { padding-top: 80%; }
+  .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-grid,
+  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-grid { margin-right: calc((100% + var(--space-8)) / 3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Very wide displays only (3200px designed, 2400 real pixels: an external monitor, never a laptop window): the Articles and Posts pages set their sections in
+   two columns, a section never split, so a card stays the size it is on a laptop. Narrower, two columns misalign vertically for too little gain (Ryan, 2026-12-10). */
+@media (min-width: 3200px) {
+  .mom-stories { column-count: 2; column-gap: var(--space-5); }
+  .mom-stories > .mom-page-top { column-span: all; }
+  .mom-stories > .mom-stories-section { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
+}
+/* The Articles and Posts pages: a head over each section's rows */
+.mom-stories-section { margin-top: var(--space-12); min-width: 0; }
+/* The site title card hangs over the page header; the first section starts below it */
+@media (min-width: 900px) { .mom-stories-section[data-rank="0"] { margin-top: calc(var(--space-12) * 3); } }
+.mom-stories-section > .papyrus-group-head { margin-bottom: var(--space-7); }
+.papyrus-group-more a { color: inherit; }
+
+/* On a very wide window a section front's rows stay as wide as they are on a laptop: three across, never more, so a card is never stretched across a monitor */
+.mom-sf-cards > .papyrus-rows { max-width: 1620px; }
+
+/* A section front with no five-star Story in its window has no lead: the site title card and the conversations take the head of the page, and the rows follow */
+@media (min-width: 900px) {
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side { grid-column: 1 / -1; height: auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--mom-cols, 3), minmax(0, 1fr)); grid-template-rows: auto; column-gap: var(--space-5); align-items: start; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-card { grid-column: 1; grid-row: 1; }
+  .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) > .mom-home-side > .mom-home-rail { grid-column: 2 / -1; grid-row: 1; margin: 0 0 0 var(--space-5); }
 }
 
 /* Latest Posts mosaic: three columns wide, two at tablet, one at phone. Each cell spans its count (a tile spans two); dense packing fills any hole. */
@@ -784,10 +928,10 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .rh-panel[data-index="1"] .papyrus-group-more { color: var(--on-human); }
 .rh-tile { display: flex; flex-direction: column; padding: var(--space-6); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .rh-tile .mom-card-image { border-radius: var(--radius-xl); }
-.rh-mosaic .home-page-references { min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--brand); color: var(--on-brand); }
+/* A section page's Worth Watching: the same quiet panel as the home page's */
+.rh-mosaic .home-page-references { min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .rh-mosaic .home-page-references .mom-reference-card { background: var(--paper); border-radius: var(--radius-xl); }
-.rh-mosaic .home-page-references .mom-section-head .mom-section-title, .rh-mosaic .home-page-references .mom-section-link { color: var(--on-brand); }
-.rh-mosaic .home-page-references .mom-section-link { color: var(--on-brand-accent); }
+.rh-mosaic .home-page-references .mom-section-head .mom-section-title { color: var(--ink); }
 @media (max-width: 899px) and (min-width: 640px) {
   .rh-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -798,10 +942,13 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 /* The featured sections stack in rank order (each carries its rank, because the page writes them column after column). */
 .rh-features { display: grid; grid-template-columns: minmax(0, 1fr); }
 .rh-features > * { order: var(--mom-rank, 0); }
-/* Very wide displays: the featured sections sit in two columns instead of one section stretched over the whole window, so their cards stay the size they are on a laptop.
+/* Very wide displays only: the featured sections sit in two columns instead of one section stretched over the whole window, so their cards stay the size they are on a laptop.
+   The switch is 3200px designed, which the site's 75% scale makes 2400 real pixels: above every laptop window (a 16-inch MacBook Pro at its most space is 2056) and
+   the M3's 2000-pixel window, so only an external monitor gets it, where each column is still as wide as a laptop's single front. The two columns' rows never line up
+   across, which reads badly on anything narrower (Ryan, 2026-12-10).
    The page puts each section, in rank order, into the shorter column by its height in rows of cards, and writes the columns one after the other; the second column
    starts where the page says, and a section never splits. So the two columns end together and a short section is followed by the next one at once, not left with a blank hole beside a taller one. */
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .rh-features { display: block; column-count: 2; column-gap: var(--space-5); margin-top: var(--space-12); }
   .rh-features > * { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
   .rh-features > [data-column-start] { break-before: column; }
@@ -885,10 +1032,9 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-section-front > .mom-section-head > .mom-section-title { font-size: 40px; }
 .mom-section-front .mom-home-top:not(:has(.mom-home-lead > *)) .mom-home-lead { display: none; }
 .mom-sf-cards { margin-top: var(--space-12); }
-.mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card)) { display: none; }
+.mom-sf-cards:not(:has(> *)), .mom-sf-videos:not(:has(a)), .mom-sf-posts-block:not(:has(.mom-story-card, .papyrus-slot)) { display: none; }
 .mom-sf-videos { margin-top: var(--space-12); }
 .mom-sf-videos > .home-page-references { grid-column: 1 / -1; }
-.mom-sf-videos .home-page-references .mom-more-link { color: var(--on-brand-accent); }
 .mom-sf-videos .home-page-references > .mom-more { margin-top: var(--space-5); }
 .mom-sf-posts-block .mom-sf-posts { margin-top: 0; }
 .mom-sf-posts .mom-section-head { margin-bottom: var(--space-5); }
@@ -899,7 +1045,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 5) { display: none; }
 }
 @media (min-width: 1840px) and (max-width: 2199px) {
-  .mom-sf-cards > :nth-child(n + 11), .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
+  .mom-sf-post-grid > :nth-child(n + 11) { display: none; }
   .mom-sf-videos .home-page-grid > li:nth-child(n + 6) { display: none; }
 }
 
@@ -929,6 +1075,8 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .rh-brief .mom-card-image { border-radius: var(--radius-xl); }
 .rh-brief-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .rh-brief-title { font: 800 17px / 22px var(--font-text); }
+.rh-brief:has(.rh-brief-blurb) { align-items: start; }
+.rh-brief-blurb.papyrus-brief-blurb { font-size: 22px; line-height: 30px; }   /* core clamps it to three lines and its script shows it whole where there is room */
 .rh-brief:hover .rh-brief-title, .rh-brief:focus-visible .rh-brief-title { text-decoration: underline; }
 @media (min-width: 900px) { .rh-brief-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1512px) { .rh-brief-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -958,7 +1106,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
 }
-@media (min-width: 1840px) {
+@media (min-width: 3200px) {
   .mom-js .mom-home-posts { grid-column: 3; grid-row: 1; min-height: 0; contain: size; }
   /* Short, wide rows: whatever height the lead leaves, the space under the last whole post is less than one row */
   .mom-home-posts-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: var(--space-8) var(--space-6); overflow: hidden; }
@@ -1013,11 +1161,18 @@ body.mom .home-page-excerpt { font-size: 17px; }
 
 .mom-article-body .citationslist li, .mom-article-body .citationslist a { overflow-wrap: anywhere; }
 
-/* Home: a Worth Watching card inside a topic section (a flat brand panel across the section's columns, holding one or two video cards) */
-.rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--brand); color: var(--on-brand); }
+/* Home: a Worth Watching card inside a topic section (a flat panel across the section's columns, holding one or two video cards). It is the quiet panel
+   tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
+   outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
+.rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
+/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
+   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
+   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+@media (min-width: 2400px) and (max-width: 3199px) {
+  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+}
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
-.mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--on-brand); }
-.mom-worth-watching .mom-section-link { color: var(--on-brand-accent); }
+.mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
 .mom-worth-watching .home-page-grid { gap: var(--space-4); }
 .mom-worth-watching .mom-reference-card { background: var(--paper); border-radius: var(--radius-xl); }
 /* Home: the Videos, Conversations and Concepts sections each have the standard section head, then their own grid */

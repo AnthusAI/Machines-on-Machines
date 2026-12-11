@@ -38,7 +38,7 @@ Feature: The home page puts stories first and weaves the newsroom in
 
   Scenario: The findings page lists accepted sources only
     When I open the page "/findings/"
-    Then the page contains "Accepted automatically"
+    Then the page does not contain "Accepted automatically"
     And the page does not contain "Accepted by an editor"
     And the page does not contain "Not accepted yet"
     And the page does not contain "Found by machines"
@@ -67,7 +67,7 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the stylesheet "/css/site-theme.css" keeps the home page's top row on the article rows' three columns until they go two across
     And the stylesheet "/css/site-theme.css" starts the home page's sentence on the column's left edge, the edge of the pictures below
 
-  Scenario Outline: The Articles, Posts, Findings and Videos pages carry the home page's halftone under the site card
+  Scenario Outline: The Findings and Videos pages carry the home page's halftone under the site card
     The page header's site card takes the home page's card column at every width, so it keeps its size and place from page to page, and the halftone
     fills the space under it beside the first row, which stops one of those columns short of the card.
     When I open the page "<page>"
@@ -77,13 +77,14 @@ Feature: The home page puts stories first and weaves the newsroom in
 
     Examples:
       | page       |
-      | /articles/ |
-      | /posts/    |
       | /findings/ |
       | /videos/   |
 
   Scenario: Other page headers have no halftone
+    The Articles and Posts pages draw a lead across two columns beside two stacked cards, so the whole width is theirs.
     When I open the page "/about/"
+    Then the page has no halftone panel
+    When I open the page "/articles/"
     Then the page has no halftone panel
 
   Scenario: The Top Posts section always follows Videos
@@ -180,12 +181,9 @@ Feature: The home page puts stories first and weaves the newsroom in
   Scenario: The section with the most recent update comes first
     Then sections with newer updates come first on the Articles page
 
-  Scenario: An accepted reference shows its star rating, and a suggested one does not
-    Then an accepted card rated 4 shows "4 of 5 stars"
-    And an accepted card with no rating shows no stars
-    And a suggested card shows no stars
-    And the card reads the rating from the stock tile's data-stars
-    And an accepted Reference rated 4 stars in the published data shows as our card with "4 of 5 stars" on Findings
+  Scenario: A Reference card shows no star rating and no badge for who accepted it
+    Then a card drawn from a stock tile rated 3 stars and accepted automatically shows no stars and no badge
+    And an accepted Reference rated 4 stars in the published data shows as our card with no stars on Findings
 
   Scenario: The videos page lists only References of the video medium
     When I open the page "/videos/"
@@ -286,7 +284,7 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the page does not contain "media/assets/"
 
   Scenario: On a very wide window the cards stay the size they are on a laptop
-    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and the featured sections sit in two columns, so no card grows with the window.
+    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and on a very wide display (2400 real pixels and up) the featured sections sit in two columns, so no card grows with the window.
     Then the stylesheet "css/site-theme.css" gives the mosaic and the featured sections more columns on a very wide window
 
   Scenario: A story group's section name links to the section's page, and a group of more than one story ends with More

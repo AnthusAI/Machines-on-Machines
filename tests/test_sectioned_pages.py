@@ -7,6 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 import hooks  # noqa: E402
 import mom_components as mom  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prominence_support import TODAY, prominent_of  # noqa: E402,F401
 
 
 NO_SECTION_PAGES = lambda name: None
@@ -14,7 +16,12 @@ NO_SECTION_PAGES = lambda name: None
 
 def story(title, topic, updated, kind="post", url="/x/", section_base=None):
     section = SimpleNamespace(is_type=section_base is None, label=topic or "", base=section_base or "posts")
-    return SimpleNamespace(type=kind, title=title, url=url, topic=topic, updated=updated, date=updated, section=section)
+    return SimpleNamespace(type=kind, title=title, url=url, topic=topic, updated=updated, date=updated, section=section, item_id=title, slug=title, summary=SimpleNamespace(lineage_id=title))
+
+
+def planning_page(stars=None):
+    """A page that makes the plan Papyrus makes for a hook (`page.prominent`) from the given private ratings `{title: stars}`."""
+    return SimpleNamespace(prominent=prominent_of(stars), strings={}, language="en", primary_language="")
 
 
 class SectionNamesTest(unittest.TestCase):
@@ -99,24 +106,24 @@ class RankedStoriesBySectionTest(unittest.TestCase):
 
 class SectionedPageTest(unittest.TestCase):
     def setUp(self):
-        self.originals = (hooks._page_top, hooks._story_card)
+        self.originals = (hooks._page_top, hooks.card)
         hooks._page_top = lambda brand, title, lead, halftone=False, tagline="": f"<top>{title}|{lead}</top>"
-        hooks._story_card = lambda entry, size="large", extra_class=None, strings=None: f'<a class="mom-story-card {extra_class}">{entry.title}</a>'
+        hooks.card = lambda entry, page, variant=None, index=0, count=None, tier=None: f'<a class="mom-story-card {tier}">{entry.title}</a>'
 
     def tearDown(self):
-        hooks._page_top, hooks._story_card = self.originals
+        hooks._page_top, hooks.card = self.originals
 
     def test_an_empty_page_says_nothing_has_been_published(self):
         for kind in ("article", "post"):
-            html = hooks._sectioned_page(mom.ENGLISH_BRAND, [], kind, "Title", "Lead", NO_SECTION_PAGES)
+            html = hooks._sectioned_page(planning_page(), mom.ENGLISH_BRAND, [], kind, "Title", "Lead", NO_SECTION_PAGES)
             self.assertIn("Nothing has been published here yet.", html)
             self.assertNotIn("mom-stories-section", html)
 
     def test_both_pages_use_the_same_layout(self):
-        entries = [story(f"s{i}", "science", "2026-11-0%d" % (i + 1), kind) for i in range(4) for kind in ("article", "post")]
+        entries = [story(f"s{i}", "science", "2026-12-0%d" % (i + 1), kind) for i in range(4) for kind in ("article", "post")]
         for kind in ("article", "post"):
-            html = hooks._sectioned_page(mom.ENGLISH_BRAND, entries, kind, "Title", "Lead", NO_SECTION_PAGES)
-            self.assertIn('data-tier="feature"', html)
+            html = hooks._sectioned_page(planning_page({"s3": 5}), mom.ENGLISH_BRAND, entries, kind, "Title", "Lead", NO_SECTION_PAGES)
+            self.assertIn('data-tier="lead"', html)
             self.assertEqual(html.count('class="mom-story-card'), 4)
 
 
@@ -139,33 +146,61 @@ class MovedPageTest(unittest.TestCase):
 
 
 class StoriesLayoutTest(unittest.TestCase):
-    def test_tiers_follow_the_rank(self):
-        self.assertEqual([hooks._story_tier(rank) for rank in range(5)], ["feature", "wide", "wide", "plain", "plain"])
+    """A section's slot sizes come from its own Stories' ratings, never from its rank (Papyrus epic PPY-3c4b68)."""
 
-    def test_the_top_section_has_a_feature_then_full_rows(self):
-        self.assertEqual(hooks._stories_rows("feature", 7), [["feature"], ["plain"] * 3, ["plain"] * 3])
-        self.assertEqual(hooks._stories_rows("feature", 2), [["feature", "plain"]])
+    def setUp(self):
+        self.original = hooks.card
+        hooks.card = lambda entry, page, variant=None, index=0, count=None, tier=None: f'<a class="mom-story-card">{entry.title}</a>'
 
-    def test_the_next_sections_have_one_wide_card_then_a_grid(self):
-        self.assertEqual(hooks._stories_rows("wide", 5), [["wide", "plain"], ["plain"] * 3])
+    def tearDown(self):
+        hooks.card = self.original
 
-    def test_later_sections_are_plain_grids_with_no_feature(self):
-        for count in range(1, 12):
-            roles = {role for row in hooks._stories_rows("plain", count) for role in row}
-            self.assertFalse(roles & {"feature", "wide"}, count)
+    def section(self, ratings, count=8, rank=0, kind="article"):
+        entries = [story(f"s{number}", "science", f"2026-12-0{9 - number}", kind) for number in range(count)]
+        return hooks._stories_section(planning_page(ratings), rank, "Math & Science", entries, NO_SECTION_PAGES, kind)
 
-    def test_a_section_of_one_is_a_single_card_across_the_row(self):
-        for tier in ("feature", "wide", "plain"):
-            self.assertEqual(hooks._stories_rows(tier, 1), [["solo"]])
+    def tiers(self, html):
+        import re
+        return re.findall(r'data-tier="(\w+)"', re.sub(r'<(style|script) data-papyrus="prominence">.*?</\1>', "", html, flags=re.S))   # not core's layout rules
 
-    def test_no_row_is_longer_than_three_and_no_count_leaves_a_hole(self):
-        for tier in ("feature", "wide", "plain"):
-            for count in range(1, 20):
-                rows = hooks._stories_rows(tier, count)
-                self.assertEqual(sum(len(row) for row in rows), min(count, hooks.STORIES_SHOWN[tier]))
-                for row in rows:
-                    self.assertLessEqual(len(row) + ("wide" in row), 3)
-                    self.assertNotEqual(len(row), 0)
+    def test_a_section_with_a_five_star_story_in_its_window_leads_with_it(self):
+        html = self.section({"s2": 5})
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="lead">', html)
+        self.assertEqual(self.tiers(html).count("lead"), 1)
+
+    def test_a_section_with_only_a_four_star_story_has_a_feature_and_no_lead(self):
+        html = self.section({"s3": 4})
+        self.assertEqual((self.tiers(html).count("lead"), self.tiers(html).count("feature")), (0, 1))
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="feature">', html)
+
+    def test_a_section_of_threes_and_unrated_stories_has_only_minimum_cards(self):
+        for ratings in ({}, {f"s{number}": 3 for number in range(8)}, {"s0": 2, "s1": 1}):
+            self.assertEqual(set(self.tiers(self.section(ratings))), {"minimum"})
+
+    def test_the_slots_do_not_depend_on_the_sections_rank(self):
+        for rank in (0, 1, 7):
+            self.assertEqual(self.tiers(self.section({"s2": 5}, rank=rank)), self.tiers(self.section({"s2": 5}, rank=0)))
+
+    def test_a_story_is_shown_once_and_the_ranking_still_orders_the_rest(self):
+        html = self.section({"s2": 5, "s5": 4})
+        titles = [f"s{number}" for number in range(8) if f">s{number}<" in html]
+        self.assertEqual(len(titles), len(set(titles)))
+        self.assertEqual(sum(html.count(f">s{number}<") for number in range(8)), len(titles))
+
+    def test_a_plain_section_shows_two_rows_of_three_and_says_how_many_it_has(self):
+        html = self.section({}, count=10)
+        self.assertEqual(html.count("mom-story-card"), 6)
+        self.assertIn("10 stories", html)
+
+    def test_no_row_is_longer_than_three(self):
+        import re
+        for ratings in ({}, {"s0": 5}, {"s0": 5, "s1": 4, "s2": 4}):
+            for count in range(1, 14):
+                for found in re.findall(r'data-columns="(\d)"', self.section(ratings, count)):
+                    self.assertLessEqual(int(found), 3)
+
+    def test_a_post_section_draws_its_tiers_with_the_post_cards(self):
+        self.assertIn('<div class="papyrus-front-main"><div class="papyrus-slot" data-tier="lead">', self.section({"s2": 5}, kind="post"))
 
     def test_the_head_says_how_many_stories_there_are_when_some_are_not_shown(self):
         self.assertIn("12 stories", hooks._stories_head("Math & Science", 12, 6, None, None))
@@ -261,11 +296,40 @@ class ReferencesBySectionTest(unittest.TestCase):
         placed = [name for _, group in self.labels(references) for name in group]
         self.assertEqual(sorted(placed), ["1", "2", "3", "4", "5"])
 
-    def test_row_sizes_fill_whole_rows_by_tier(self):
-        self.assertEqual(hooks._reference_row_sizes("feature", 20), [1, 3, 3])
-        self.assertEqual(hooks._reference_row_sizes("feature", 5), [1, 2, 2])
-        self.assertEqual(hooks._reference_row_sizes("feature", 3), [3])
-        self.assertEqual(hooks._reference_row_sizes("wide", 20), [3, 3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 20), [3])
-        self.assertEqual(hooks._reference_row_sizes("plain", 1), [1])
-        self.assertEqual(hooks._reference_row_sizes("wide", 4), [2, 2])
+
+class TierCardTest(unittest.TestCase):
+    """The card hook is told a tier by a prominence row and maps it to the site's cards."""
+
+    def setUp(self):
+        self.original = (hooks._story_card, hooks._is_wiki)
+        hooks._story_card = lambda entry, size="large", extra_class=None, strings=None, eager=False: f"story|{extra_class}|{eager}"
+        hooks._is_wiki = lambda entry: False
+        self.page = planning_page()
+
+    def tearDown(self):
+        hooks._story_card, hooks._is_wiki = self.original
+
+    def test_a_story_is_a_lead_card_a_feature_card_or_a_brief(self):
+        entry = story("a", "science", "2026-12-01", "article")
+        entry.image = entry.image_dark = entry.link = None
+        entry.summary_text = "One sentence about it."
+        self.assertIn("mom-story-card-lead", hooks.card(entry, self.page, None, 0, 5, "lead"))
+        self.assertIn("mom-tier-feature", hooks.card(entry, self.page, None, 1, 5, "feature"))
+        brief = hooks.card(entry, self.page, "large", 2, 5, "minimum")
+        self.assertTrue(brief.startswith('<a class="rh-brief"'), brief)
+        self.assertIn('<span class="rh-brief-title">', brief)
+        self.assertIn('<span class="rh-brief-blurb papyrus-brief-blurb">One sentence about it.</span>', brief)
+
+    def test_a_post_is_a_cover_a_brief_or_a_line(self):
+        entry = story("a", "science", "2026-12-01", "post")
+        entry.image = entry.image_dark = entry.link = None
+        self.assertIn("rh-brief-cover", hooks.card(entry, self.page, "post", 0, 5, "lead"))
+        featured = hooks.card(entry, self.page, "post", 1, 5, "feature")
+        self.assertIn("rh-brief rh-brief-feature", featured)
+        self.assertNotIn("rh-brief-cover", featured)
+        self.assertNotIn("mom-card-image-square", featured)
+        self.assertIn("mom-post-line", hooks.card(entry, self.page, "post", 2, 5, "minimum"))
+
+    def test_a_card_without_a_tier_is_drawn_as_it_always_was(self):
+        entry = story("a", "science", "2026-12-01", "article")
+        self.assertEqual(hooks.card(entry, self.page, "lead"), "story|mom-story-card-lead|True")

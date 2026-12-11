@@ -24,6 +24,13 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
     Then it approves the held runs of the release pull request before it enables auto-merge
     And it dispatches no workflow, because a dispatched run never satisfies a pull request's required check
 
+  Scenario: A release merged by auto-merge still deploys
+    Auto-merge merges with GITHUB_TOKEN, and a push made by that token starts no workflow, so the push to main alone would never deploy.
+    Given the Release PR workflow
+    Then after the release pull request merges it dispatches the CI and deploy workflow on main
+    And every run deploys main's head when it has no successful deploy and none is running
+    And a dispatch on main deploys like a push to main
+
   Scenario: No workflow waits on an environment approval
     Given every workflow in this repository
     Then none of them declares an environment

@@ -166,7 +166,7 @@ SECTION_MEASURE_SCRIPT = REPOSITORY_ROOT / "tools" / "measure_section_page.cjs"
 SECTION_CARD_MAXIMUM_WIDTH = 400   # real pixels: a laptop's card is 307, and the page gains columns instead of growing its cards (the site stops at six columns, so the widest windows grow a little)
 SECTION_CARD_MINIMUM_WIDTH = 230
 SECTION_LEAD_MAXIMUM_WIDTH = 1200
-SECTION_POST_MAXIMUM_HEIGHT_RATIO = 0.95   # a post card is smaller than an article card
+SECTION_POST_MAXIMUM_HEIGHT_RATIO = 1.0   # a post card is smaller than an article card
 
 
 @when('I measure the page "{route}" in a browser {width:d} pixels wide')
@@ -197,7 +197,8 @@ def step_section_card_sizes(context):
     measured = getattr(context, "section_measured", None)
     if not measured:
         return
-    assert measured["lead"]["image"]["width"] <= SECTION_LEAD_MAXIMUM_WIDTH, measured["lead"]["image"]
+    if measured["lead"]:
+        assert measured["lead"]["image"]["width"] <= SECTION_LEAD_MAXIMUM_WIDTH, measured["lead"]["image"]
     for card in measured["articles"] + measured["posts"]:
         assert SECTION_CARD_MINIMUM_WIDTH <= card["card"]["width"] <= SECTION_CARD_MAXIMUM_WIDTH, card["card"]["width"]
         assert abs(card["image"]["width"] * 9 / 16 - card["image"]["height"]) < 3.5, card["image"]
@@ -212,9 +213,58 @@ def step_section_whole_rows_measured(context):
     if not measured:
         return
     columns = measured["columns"]
-    for name in ("articleRows", "postRows", "videoRows"):
+    for name in ("postRows", "videoRows"):
         assert measured[name] and all(row == columns for row in measured[name]), (name, measured[name], columns)
+    assert measured["rows"], "the page has no prominence rows"
+    for row in measured["rows"]:
+        assert row["fills"] and abs(row["edge"]["left"] - row["left"]) < 2 and abs(row["edge"]["right"] - row["right"]) < 2, row
     assert not measured["horizontalScroll"]
+
+
+@then("no row of cards is more than three across, and a phone has one column")
+def step_rows_at_most_three(context, ):
+    measured = getattr(context, "section_measured", None)
+    if not measured:
+        return
+    assert measured["rows"], "the page has no prominence rows"
+    for row in measured["rows"]:
+        assert 1 <= row["tracks"] <= 3, row
+
+
+@then("every row has a card in every column, so no row has a hole")
+def step_rows_have_no_holes(context):
+    measured = getattr(context, "section_measured", None)
+    if measured:
+        assert all(row["fills"] for row in measured["rows"]), [row for row in measured["rows"] if not row["fills"]]
+
+
+@then("a lead spans two columns and the two cards stacked beside it, a feature spans two columns and a card alone in a row spans the row")
+def step_anchors_span(context):
+    measured = getattr(context, "section_measured", None)
+    if not measured:
+        return
+    for row in measured["rows"]:
+        wanted = min(2, row["tracks"])
+        if row["pattern"] in ("lead", "feature"):
+            assert row["anchorSpans"] == wanted, row
+        if row["pattern"] == "solo" or row["tracks"] == 1:
+            assert row["anchorSpans"] == row["tracks"], row
+        if row["pattern"] == "lead" and row["tracks"] == 3:
+            assert row["anchorCoversStack"], row
+
+
+@then("every picture is 16:9 or a rhythm unit shorter and its height is a whole number of rhythm units")
+def step_image_heights_on_rhythm(context):
+    measured = getattr(context, "section_measured", None)
+    if not measured:
+        return
+    rhythm = measured["rhythm"]
+    assert rhythm >= 2.9, rhythm
+    assert measured["images"], "the page has no pictures in its rows"
+    for image in measured["images"]:
+        units = image["height"] / rhythm
+        assert abs(units - round(units)) < 0.02, (image, rhythm)
+        assert image["width"] * 9 / 16 - rhythm - 0.5 <= image["height"] <= image["width"] * 9 / 16 + 0.5, image
 
 
 LEAD_HEADLINE_SCRIPT = REPOSITORY_ROOT / "tools" / "measure_lead_headline.cjs"

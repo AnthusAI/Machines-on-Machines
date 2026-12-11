@@ -68,13 +68,11 @@ class PlaceholderArtTest(unittest.TestCase):
 
 
 class ComponentWordingTest(unittest.TestCase):
-    def test_reference_status_says_who_accepted_in_words(self):
-        # An editor's acceptance is the normal case and tells a reader nothing, so it has no chip at all, not an empty one.
-        editor_card = mom.reference_card("t", status="accepted", actor="human")
-        self.assertNotIn("Accepted by an editor", editor_card)
-        self.assertNotIn("mom-reference-status", editor_card)
-        self.assertIn("Accepted by Cyclotron", mom.reference_card("t", status="accepted", actor="cyclotron"))
-        self.assertIn("Accepted automatically", mom.reference_card("t", status="accepted", actor=None))
+    def test_an_accepted_reference_has_no_chip_whoever_accepted_it(self):
+        # Ryan, 2026-12-10: nothing accepted automatically is ever made prominent, so an accepted Reference is not tagged by who accepted it.
+        card = mom.reference_card("t", status="accepted")
+        self.assertNotIn("mom-reference-status", card)
+        self.assertNotIn("Accepted", card)
 
     def test_a_recommended_reference_says_it_is_not_accepted_and_shows_confidence_in_words(self):
         card = mom.reference_card("t", status="recommended", confidence=0.91)

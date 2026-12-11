@@ -23,7 +23,7 @@ Feature: Figures follow one written system
     And the "wall-and-climb" figure shows no numbers
 
   Scenario: A scenario that could pass for fact says so
-    Then the "search-nobody-sees" figure carries the stamp "SCENARIO"
+    Then the "search-nobody-sees" figure carries the stamp "INVENTED EXAMPLE"
 
   Scenario: A scene-setting illustration carries no stamp
     Then the "parked-car" figure carries no stamp
@@ -50,3 +50,15 @@ Feature: Figures follow one written system
 
   Scenario: A figure fills the article column on a phone
     Then the site theme removes the browser's figure margin and fits the picture to the column
+
+  Scenario: The focal mark is a highlight, never an inverted tile
+    Then every gallery figure's focal tile is filled with the focal highlight
+    And by day the focal text is darker than the focal fill, and by night lighter
+
+  Scenario: A figure stands out from the page, and its inner panel matches the page
+    Then in both themes the figure's ground differs from the page colour by at least 1.08:1
+    And in both themes the figure's inner panel is the page colour
+
+  Scenario: The published design system carries its brand book as a guide
+    Then the built design system is in Papyrus's native layout
+    And its guide starts with the brand book and includes each component's guidelines

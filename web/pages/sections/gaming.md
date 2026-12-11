@@ -11,7 +11,7 @@
 <div class="mom-home-lead">
 ::endraw
 
-::include{kind="listing" type="article" section="gaming" count="1" card="lead" layout="bare"}
+::include{kind="block" name="section-lead" rows="4" section="gaming" depends="gaming"}
 
 ::raw
 </div>
@@ -33,16 +33,16 @@
 </section>
 </div>
 </div>
-<div class="mom-story-grid mom-sf-cards">
+<div class="mom-sf-cards">
 ::endraw
 
-::include{kind="listing" type="article" section="gaming" skip="1" count="12" layout="bare"}
+::include{kind="block" name="section-stories" section="gaming" rows="4" depends="gaming"}
 
 ::raw
 </div>
 ::endraw
 
-::include{kind="block" name="section-more" part="articles" shown="13" section="gaming" depends="gaming"}
+::include{kind="block" name="section-more" part="articles" rows="4" section="gaming" depends="gaming"}
 
 ::raw
 <div class="rh-mosaic mom-sf-videos">
@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="gaming" depends="gaming"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="gaming" count="12" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="12" section="gaming" depends="gaming"}
 
 ::include{kind="block" name="section-more" part="posts" shown="12" section="gaming" depends="gaming"}
 

@@ -34,15 +34,10 @@ Feature: The Posts page shows the posts, grouped by section
     Then in the section "Privacy & Security" "Synthetic Security post 2" comes before "Synthetic Security post 4"
     And in the section "Privacy & Security" "Synthetic Security post 4" comes before "Synthetic Security post 6"
 
-  Scenario: Only the first three sections have a featured post
-    Then the section "Privacy & Security" has the "feature" layout
-    And the section "Law & Policy" has the "wide" layout
-    And the section "Math & Science" has the "wide" layout
-    And the section "Gaming" has the "plain" layout
-    And the section "Robotics" has the "plain" layout
-
-  Scenario: Later sections are plain grids with no featured card
-    Then the section "Gaming" has no featured card and no card across two columns
+  Scenario: With no ratings every section is minimum cards, which are lines for posts
+    Then the section "Privacy & Security" shows only minimum cards, with no lead and no feature
+    And the section "Gaming" shows only minimum cards, with no lead and no feature
+    And the page has no featured card in any section
 
   Scenario: No section is hidden, and a section with more posts than shown says how many it has
     Then the page has 5 sections

@@ -128,9 +128,9 @@ Feature: The home of a language edition is the site's home design built from tha
     Given a language home with three posts of one date whose English pages order them the opposite way
     Then the latest posts are in the English pages' order: Post 1, Post 2, Post 3
 
-  Scenario: A section shows as many Stories as its rank allows on the English home
-    Given a language home with five sections of one article each, ranked in order
-    Then the sections show 3, 3, 3 and then 2 Stories, as the English home's ranks do
+  Scenario: A section shows a row of its own Stories on a language home, whatever its rank
+    Given a language home with five sections of five articles each, ranked in order
+    Then each section shows one row of three of its own Stories, whatever its rank
 
   Scenario Outline: Each section has a page in the language, with the language's name for it and the section in English one link away
     When I open the language page "<page>"
@@ -150,3 +150,7 @@ Feature: The home of a language edition is the site's home design built from tha
       | key | heading | home |
       | es/404.html | Página no encontrada | /es/ |
       | zh/404.html | 页面未找到 | /zh/ |
+
+  Scenario: A language's section page draws its articles in rows and links to the rest
+    Given a language section page with 20 translated articles of one section
+    Then the section page draws its articles in rows, with 12 of them shown and a link to the rest

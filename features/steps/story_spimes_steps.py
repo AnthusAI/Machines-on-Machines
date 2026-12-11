@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from preview_spimes import project_controlled_stories
 
+from history_pages import expand_history, files_reader, site_reader
+
 
 @given("a local Machines on Machines edition with a corrected article and a corrected post")
 def edition(context):
@@ -20,8 +22,14 @@ def edition(context):
 
 @when("a reader opens each story in that edition")
 def stories(context):
-    context.spime_pages = [html.parse(context.spime_site / route / "index.html")
-                           for route in ("articles/the-town-project", "posts/the-budget-notice")]
+    context.spime_pages = []
+    for route in ("articles/the-town-project", "posts/the-budget-notice"):
+        page = html.parse(context.spime_site / route / "index.html")
+        pointers = page.xpath('//details[@class="spime"]/@data-spime-url')
+        assert len(pointers) == 1 and pointers[0].startswith("/_story-history/"), pointers
+        assert not page.xpath('//details[@class="spime"]//li'), "the history loads on demand, not inline"
+        expand_history(page.getroot(), site_reader(context.spime_site))
+        context.spime_pages.append(page)
 
 
 @then("the header shows original publication followed by the public editorial update")
@@ -47,7 +55,11 @@ def diff(context):
 
 @when("a reader opens the post whose source material was suppressed")
 def post(context):
-    context.spime_post = (context.spime_site / "posts/the-budget-notice/index.html").read_text()
+    page = html.parse(context.spime_site / "posts/the-budget-notice/index.html")
+    expand_history(page.getroot(), site_reader(context.spime_site))
+    context.spime_post = html.tostring(page, encoding="unicode")
+    history = context.spime_site / "_story-history"
+    context.spime_post_files = "".join(path.read_text() for path in history.rglob("*.json"))
 
 
 @then("the dated correction remains visible and the former amount and picture are withheld")
@@ -81,8 +93,11 @@ def render_localized_history(context, language):
     from papyrus_content.projection.standard.spimes import SpimePresentation
 
     strings = json.loads((Path(__file__).resolve().parents[2] / "web" / "strings" / f"{language}.json").read_text())
-    presentation = SpimePresentation(lambda: context.development_history, convert_text_in_process, strings, language, "", language)
-    context.localized_history = html.fromstring(presentation.render())
+    presentation = SpimePresentation(lambda: context.development_history, convert_text_in_process, strings, language, "", language,
+                                     directory="_story-history/localized/")
+    history = html.fromstring(presentation.render())
+    expand_history(history, files_reader(presentation.files))
+    context.localized_history = history
 
 
 @then('the collapsed history shows "{revision}" and "{gap}"')
