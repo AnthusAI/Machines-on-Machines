@@ -749,10 +749,17 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: var(--space-3); }
 .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-media { width: 100%; }
 .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .mom-card-image { border-radius: var(--radius-2xl); }
-.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font: 800 28px / 32px var(--font-text); }
-.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief { grid-template-columns: 120px minmax(0, 1fr); }
-.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .mom-media { width: 120px; }
-.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief .rh-brief-title { font: 800 24px / 28px var(--font-text); }
+/* The three sizes must read apart at a glance (Ryan, 2026-12-11): the lead's headline the largest, a feature's a large 16:9 picture beside a large headline, a brief's small */
+.mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; column-gap: var(--space-5); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .mom-media { width: 100%; }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .mom-card-image { border-radius: var(--radius-2xl); }
+.mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .rh-brief-title { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; }
+@media (min-width: 900px) {
+  .mom-page .papyrus-slot[data-tier="lead"] > .rh-brief-cover .rh-brief-title { font-size: 46px; line-height: 50px; }
+  .mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .papyrus-slot[data-tier="feature"] > .rh-brief-feature .rh-brief-title { font-size: 32px; line-height: 36px; }
+}
 .mom-page .papyrus-slot[data-tier="minimum"] > .mom-post-line { height: 100%; }
 
 /* A tablet: two across. A lead and a feature take the whole row, and so does the card left alone by an odd count, so no cell is empty. */
