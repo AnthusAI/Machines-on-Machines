@@ -4,7 +4,7 @@
   "repository": "https://github.com/AnthusAI/Machines-on-Machines",
   "brand": "machines-on-machines",
   "frontend": "markus-static",
-  "papyrusVersion": "6.10.0",
+  "papyrusVersion": "6.11.0",
   "aws": {
     "profile": "papyrus-production",
     "accountId": "712236451410",
@@ -32,6 +32,7 @@
     "consoleOrigin": "https://newsroom.machines-on-machines.anth.us",
     "cliOnFederationClient": true,
     "mcp": {
+      "apps": true,
       "enabled": true,
       "referenceSingleTenant": true,
       "renewableStaff": true
