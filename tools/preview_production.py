@@ -8,7 +8,9 @@ What it does, in order:
   1. Reads the published stories from the production backend through your signed-in session (read only).
   2. Reads the editors' private star ratings (one read-only DynamoDB get) and keeps them in memory, so the order on the pages is the order production has.
   3. Renders every page from this checkout's `web/` (hooks, components, stylesheet, ads) into a local folder. Nothing is uploaded, saved or purged.
-  4. Serves that folder, and fetches anything the render does not write (pictures, renditions, fonts) from the public site.
+  4. Serves that folder, and fetches anything the render does not write (pictures, renditions, fonts) from the public site. When `web/projection.json` sets
+     `urls.storyAddress` to "id", each request first goes through the id route the site's viewer function runs (Papyrus `edge_routes.id_route`), so
+     /<type>/<id>/<any slug>/ serves the Story's page as production will. Check it with `papyrus system pages verify-addresses --site-url http://localhost:5492`.
 
 It never writes to production: the page writer is a local directory, the star store is memory, and the only calls to AWS are reads.
 """
@@ -212,12 +214,31 @@ def render(output_directory: Path) -> None:
         print("error:", error)
 
 
+def addresses_by_id() -> bool:
+    """Whether this checkout addresses its Stories by id (`urls.storyAddress: "id"` in web/projection.json)."""
+    settings = json.loads((REPOSITORY_ROOT / "web" / "projection.json").read_text(encoding="utf-8"))
+    return (settings.get("urls") or {}).get("storyAddress") == "id"
+
+
+def routed(request_path: str, by_id: bool) -> str:
+    """The path the preview serves for a request: on a site addressed by id, the viewer function's id route (a rewrite, never a redirect) runs first."""
+    if not by_id:
+        return request_path
+    from papyrus_content.edge_routes import id_route
+
+    path, mark, query = request_path.partition("?")
+    return id_route(path) + mark + query
+
+
 def serve(directory: Path, port: int) -> None:
+    by_id = addresses_by_id()
+
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(directory), **kwargs)
 
         def do_GET(self):
+            self.path = routed(self.path, by_id)
             path = self.translate_path(self.path)
             if os.path.isdir(path):
                 path = os.path.join(path, "index.html")
@@ -240,6 +261,7 @@ def serve(directory: Path, port: int) -> None:
         def log_message(self, *args):
             pass
 
+    print(f"Stories addressed by id: /<type>/<id>/<any slug>/ serves the id's page" if by_id else "Stories addressed by slug")
     print(f"serving {directory} at http://0.0.0.0:{port}/  (open it from another machine at this computer's network address)")
     http.server.ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
