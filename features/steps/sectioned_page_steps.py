@@ -175,7 +175,7 @@ WEEK_DAY = date(2026, 11, 8)
 
 def _ranked_story(title, topic, day, kind, lineage):
     section = SimpleNamespace(is_type=False, label=topic, base=topic.lower())
-    return SimpleNamespace(type=kind, title=title, url=f"/{lineage}/", topic=topic.lower().replace(" & ", "-"), updated=day, date=day, section=section,
+    return SimpleNamespace(type=kind, title=title, url=f"/{lineage}/", topic=topic.lower().replace(" & ", "-"), updated=day, date=day, recency=day, section=section,
                            summary=SimpleNamespace(lineage_id=lineage))
 
 
