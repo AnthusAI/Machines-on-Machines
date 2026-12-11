@@ -68,7 +68,7 @@ Papyrus keeps the site's design system as backend data (Papyrus `docs/figures.md
 - [`settings.json`](settings.json) holds the site settings. `publishRequiresRating: true` means a Story needs an editor's star rating (`papyrus stories set-rating`) before it publishes or republishes (Papyrus `docs/story-procedure.md`, "The Rated step"). The other settings (`requireDarkFigures`, `illustrationRequiredTypes`, `illustrationRequireApprovalCredit`) are unset, so Papyrus's defaults apply.
 - `python3 tools/build_design_system.py --out DIR` copies the pieces into the one folder Papyrus reads: the whole of `design-system/` (Papyrus stores its brand book and guidelines as the design system's guide, printed by `papyrus figures show-design-system --guide`), `settings.json`, and each gallery figure's `figure.svg` and `figure.json` as `examples/NAME/`.
 - After a release deploys, the `design-system` job in `.github/workflows/deploy.yml` builds that folder and runs `papyrus figures publish-design-system` with the site's GitHub CI role. An unchanged folder makes no new version.
-- To preview what a release would store, sign in to the site and run `papyrus figures publish-design-system DIR --reason "preview" --dry-run`, which writes nothing. `papyrus figures show-design-system` prints what the site stores.
+- To preview what a release would store, sign in to the site and run `papyrus figures publish-design-system DIR --reason "preview" --dry-run`, which writes nothing. `papyrus figures design show` prints what the site stores.
 
 Changing anything in `design-system/`, a gallery figure or `settings.json` changes the stored design system at the next release.
 

@@ -22,6 +22,7 @@ from typing import NamedTuple
 
 import languages
 import mom_components as mom
+import post_spotlight
 from papyrus_content.markus_renderer.video import IFRAME_ALLOW, REGISTRY as VIDEO_PROVIDERS, VideoRequest, parse_address
 from papyrus_content.projection.standard.prominence_blocks import style_html as front_style_html
 
@@ -50,9 +51,8 @@ ADS_PATH = Path(__file__).with_name("ads.json")
 IN_CONTENT_AD_AFTER_PARAGRAPH = {"story": 4, "pullquote": 3, "aside": 2}  # the aside goes early so the words that follow can flow around it
 IN_CONTENT_AD_MINIMUM_PARAGRAPHS = 7
 SECTION_AD_CARD_POSITION = 5
-# The home page's pre-programmed choices (named by the section's address): which topic sections carry a "Worth Watching" card of videos, how many videos it holds,
-# which sections carry an advertisement as one more card, how many videos the Videos section shows, and how many concepts end the page.
-HOME_WORTH_WATCHING_SECTIONS = ("agents", "music", "history")
+# The home page's pre-programmed choices (named by the section's address): how many videos a topic section's "Worth Watching" card holds (web/pages/home.md asks
+# for that many of the section's own videos), which sections carry an advertisement as one more card, how many videos the Videos section shows, and how many concepts end the page.
 HOME_WORTH_WATCHING_VIDEOS = 2
 HOME_AD_CARD_SECTIONS = ("science", "art")
 HOME_VIDEOS_SHOWN = 6
@@ -1561,11 +1561,12 @@ def _more_links_say_what(html: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- the home page's video, conversation and concept sections
-# The home page asks the engine once for the best videos of the week (the site's rolling bucket, then stars; the ranking the Videos page and the section pages use). The
-# videos are handed out here: first to the Worth Watching cards of HOME_WORTH_WATCHING_SECTIONS (HOME_WORTH_WATCHING_VIDEOS each, in the order the sections are listed),
-# then to the Videos section, so a video appears once on the page. No Reference is filed under a section yet in production, so a section's card is not about the
-# section; it is the next best videos. A part with nothing to show is left out of the page.
+# A topic section's Worth Watching card holds only that section's own videos, as a section page's panel does (Ryan, 2026-12-10): web/pages/home.md asks the engine,
+# once per section in web/sections.json, for the best HOME_WORTH_WATCHING_VIDEOS videos filed under it (the ranking the Videos page and the section pages use), each in
+# a `home:section-videos:<id>` region. A section with no video of its own has no card. Those includes come before the Videos section's, and the engine's page ledger
+# never places a Reference twice, so the Videos section is the best of the rest, filed or not. A part with nothing to show is left out of the page.
 HOME_VIDEOS_REGION = re.compile(r'<!--home:videos-->(.*?)<!--/home:videos-->', re.S)
+HOME_SECTION_VIDEOS_REGION = re.compile(r'<!--home:section-videos:([a-z0-9-]+)-->(.*?)<!--/home:section-videos-->', re.S)
 HOME_CONVERSATIONS_REGION = re.compile(r'<!--home:conversations-->(.*?)<!--/home:conversations-->', re.S)
 HOME_GROUP_ANY = re.compile(r'(<section class="papyrus-group [^"]*" data-section="([^"]*)"[^>]*data-count=")(\d+)(">)(.*?)(</section>)', re.S)
 LAST_MORE_LINK = '<p class="mom-more">'
@@ -1590,27 +1591,32 @@ def _worth_watching_card(tiles: list[str]) -> str:
     )
 
 
-def _in_group(html: str, name: str, change) -> str:
-    """`change(found)` for the home page's group of the section called `name`, if it has one."""
-    return HOME_GROUP_ANY.sub(lambda found: change(found) if found.group(2) == name else found.group(0), html)
+def _tile_href(tile: str) -> str:
+    found = re.search(r'<a href="([^"]*)"', tile)
+    return found.group(1) if found else tile
 
 
 def _home_videos(html: str) -> str:
-    """Worth Watching cards inside the chosen topic sections, then the Videos section with the videos that are left."""
+    """A Worth Watching card in each topic section that has videos of its own, then the Videos section with the best of the rest."""
+    own: dict[str, list[str]] = {}
+
+    def lift(found):
+        own[found.group(1)] = TILE_ITEM.findall(found.group(2))[:HOME_WORTH_WATCHING_VIDEOS]
+        return ""
+    html = HOME_SECTION_VIDEOS_REGION.sub(lift, html)
+
+    def with_card(found):
+        tiles = own.get(found.group(2))
+        if not tiles:
+            return found.group(0)
+        return found.group(1) + found.group(3) + found.group(4) + _before_last_more_link(found.group(5), _worth_watching_card(tiles)) + found.group(6)
+    html = HOME_GROUP_ANY.sub(with_card, html)
     region = HOME_VIDEOS_REGION.search(html)
     if not region:
         return html
-    queue = TILE_ITEM.findall(region.group(1))
+    in_cards = {_tile_href(tile) for tiles in own.values() for tile in tiles}
+    queue = [tile for tile in TILE_ITEM.findall(region.group(1)) if _tile_href(tile) not in in_cards]   # the ledger already sees to this; a tile is never shown twice
     html = html.replace(region.group(0), "@@home-videos@@")
-
-    def with_card(found):
-        nonlocal queue
-        if not queue:
-            return found.group(0)
-        taken, queue = queue[:HOME_WORTH_WATCHING_VIDEOS], queue[HOME_WORTH_WATCHING_VIDEOS:]
-        return found.group(1) + found.group(3) + found.group(4) + _before_last_more_link(found.group(5), _worth_watching_card(taken)) + found.group(6)
-    for name in HOME_WORTH_WATCHING_SECTIONS:
-        html = _in_group(html, name, with_card)
     shown = queue[:HOME_VIDEOS_SHOWN]
     section = ""
     if shown:
@@ -2423,6 +2429,7 @@ UNSECTIONED_LABELS = {ARTICLE_TYPE: "More stories", POST_TYPE: "More posts"}
 STORIES_SECTION_STREAM_ROWS = 4   # rows of minimum Stories a section sends after its featured ones (the candidates its side column fits as many of as it can); the section says how many it has and links to the rest
 SECTION_BLOCK = "group"           # the slots of a section of Stories on these pages (`listings.prominence.slots.group`: one lead, one feature)
 STORIES_PER_ROW = 3
+POSTS_SPOTLIGHT = Path(__file__).with_name("posts-spotlight.json")
 
 
 def _recency(entry) -> str:
@@ -2484,6 +2491,13 @@ def _section_front_articles(page, articles, stream_rows: int) -> tuple[object, s
     """`(top, rows, shown)` for the articles of a section front: the Story of the top slot beside the site title card (the lead the stars chose, or None), the rows of
     everything else, and how many articles are shown. The top slot is the section's lead slot: only a five-star Story inside its display window takes it, so a section
     with none has an empty top slot, and its four-star Stories are the features of its first rows. `articles` are the section's articles in the ranking order."""
+    selection = post_spotlight.read_selection(POSTS_SPOTLIGHT, "sectionArticleSlugs")
+    if any(entry.slug in selection for entry in articles):
+        placed = post_spotlight.place_posts(page, articles, "sectionFront", stream_rows, selection)
+        top = placed[0].entry if placed and placed[0].tier == "lead" else None
+        rest = [placement for placement in placed if placement.entry is not top]
+        rows = _rows_markup(rest, "sectionFront", lambda item, index, count: card(item.entry, page, None, index, count, item.tier))
+        return top, (front_style_html() + rows if rows else rows), len(placed)
     first = page.prominent(articles, block="sectionFront", stream_rows=stream_rows)
     top = first[0].entry if first and first[0].tier == "lead" else None
     rest = [entry for entry in articles if entry is not top]
@@ -2520,8 +2534,24 @@ def _stories_head(label: str, total: int, shown: int, href: str | None, list_hre
 LIST_PATH_FORMATS = {ARTICLE_TYPE: ARTICLES_PATH_FORMAT, POST_TYPE: POSTS_PATH_FORMAT}
 
 
-def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None) -> str:
-    rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
+def _post_index_card(placement, page, index, count):
+    entry = placement.entry
+    if placement.tier == "minimum" and (getattr(entry, "image", None) or getattr(entry, "image_dark", None)):
+        return _brief_card(entry)
+    return card(entry, page, "post", index, count, placement.tier)
+
+
+def _post_front_rows(page, stories, stream_rows, spotlight):
+    placed = post_spotlight.place_posts(page, stories, SECTION_BLOCK, stream_rows, spotlight)
+    rows = _rows_markup(placed, SECTION_BLOCK, lambda item, index, count: _post_index_card(item, page, index, count))
+    return (front_style_html() + rows if rows else rows), len(placed)
+
+
+def _stories_section(page, rank: int, label: str, stories: list, resolve, story_type: str, strings=None, spotlight=None) -> str:
+    if story_type == POST_TYPE:
+        rows, shown = _post_front_rows(page, stories, STORIES_SECTION_STREAM_ROWS, spotlight or {})
+    else:
+        rows, shown = _prominent_rows(page, stories, SECTION_BLOCK, "post" if story_type == POST_TYPE else None, STORIES_SECTION_STREAM_ROWS)
     href = _stories_more_href(stories, resolve)
     # A section that shows only its best stories leads on to its complete, paged list; one that shows them all has nothing more to list
     list_href = LIST_PATH_FORMATS[story_type].format(section=href.strip("/")) if href and len(stories) > shown else None
@@ -2548,7 +2578,8 @@ def _sectioned_page(page, brand: mom.Brand, entries, story_type: str, title: str
     sections = _stories_by_section(entries, story_type, rank, strings)
     if not sections:
         return f'<div class="mom-page mom-section-page">{top}<p class="mom-empty">{_e(EMPTY_TEXT)}</p></div>'
-    blocks = "".join(_stories_section(page, number, label, stories, resolve, story_type, strings) for number, (label, stories) in enumerate(sections))
+    spotlight = post_spotlight.read_selection(POSTS_SPOTLIGHT) if story_type == POST_TYPE else None
+    blocks = "".join(_stories_section(page, number, label, stories, resolve, story_type, strings, spotlight) for number, (label, stories) in enumerate(sections))
     return f'<div class="mom-page mom-section-page mom-stories">{top}{blocks}</div>'
 
 
@@ -2643,6 +2674,19 @@ def _section_block(name, attributes, page):
         if name == "section-stories":
             return rows
         return f'<p class="mom-more"><a class="mom-more-link" href="{_e(ARTICLES_PATH_FORMAT.format(section=section))}">More articles{MORE_ELLIPSIS}</a></p>' if articles > shown else ""
+    if part == "posts" and name in ("section-posts", "section-more"):
+        entries = page.ranked(_section_stories(page, section, POST_TYPE))
+        selection = post_spotlight.read_selection(POSTS_SPOTLIGHT)
+        limit = int(attributes["shown"])
+        if not any(entry.slug in selection for entry in entries):
+            if name == "section-posts":
+                return '<div class="rh-mosaic mom-sf-post-grid">' + "".join(card(entry, page, "post") for entry in entries[:limit]) + "</div>"
+            shown = limit
+        else:
+            rows, shown = _post_front_rows(page, entries, (limit + STORIES_PER_ROW - 1) // STORIES_PER_ROW, selection)
+            if name == "section-posts":
+                return rows
+        return f'<p class="mom-more"><a class="mom-more-link" href="{_e(POSTS_PATH_FORMAT.format(section=section))}">More posts{MORE_ELLIPSIS}</a></p>' if posts > shown else ""
     heading, total, address = {
         "articles": ("Articles", articles, ARTICLES_PATH_FORMAT), "posts": ("Posts", posts, POSTS_PATH_FORMAT),
     }[part]

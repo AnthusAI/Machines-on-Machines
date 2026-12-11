@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="@ID@" depends="@ID@"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="@ID@" count="@POST_CARDS@" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="@POST_CARDS@" section="@ID@" depends="@ID@"}
 
 ::include{kind="block" name="section-more" part="posts" shown="@POST_CARDS@" section="@ID@" depends="@ID@"}
 

@@ -72,7 +72,8 @@ def project_directory(content: Path, static: Path, output: Path, ratings: dict |
 
 
 def project_fixture_site(output_directory: Path, home_page_data_directory: Path = HOME_PAGE_DATA_DIRECTORY, declares_sections: bool = True,
-                         content_directory: Path | None = None, languages: dict | None = None, ratings: dict | None = None) -> subprocess.CompletedProcess:
+                         content_directory: Path | None = None, languages: dict | None = None, ratings: dict | None = None,
+                         post_spotlight: dict | None = None) -> subprocess.CompletedProcess:
     """Project the fixture site. `declares_sections=False` projects a publication that declares no newsroom sections: no section is filed, so no block and no section page.
     `content_directory` replaces the fixture content. `languages` (the shape of the editorial settings' `languages`: `primary`, `enabled`, `prefixes`, `public`) projects
     the site as Papyrus serves several languages, from the Stories' `language` and `languageGroup` front matter (see tools/language_source.py); without it the site is
@@ -82,6 +83,8 @@ def project_fixture_site(output_directory: Path, home_page_data_directory: Path 
     shutil.copytree(home_page_data_directory, output_directory / "_data", dirs_exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="mom-fixture-static-") as scratch_directory:
         fixture_static_directory = static_directory_with_fixture_article_section(Path(scratch_directory))
+        if post_spotlight is not None:
+            (fixture_static_directory / "posts-spotlight.json").write_text(json.dumps(post_spotlight), encoding="utf-8")
         if not declares_sections:
             (fixture_static_directory / "sections.json").write_text(
                 json.dumps({"streamRows": 4, "postCards": 12, "videoCards": 6, "findingCards": 3, "sections": []}), encoding="utf-8",

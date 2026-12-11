@@ -76,15 +76,7 @@
 
 ::include{kind="block" name="section-heading" part="posts" section="law-policy" depends="law-policy"}
 
-::raw
-<div class="rh-mosaic mom-sf-post-grid">
-::endraw
-
-::include{kind="listing" type="post" section="law-policy" count="12" card="post" layout="bare"}
-
-::raw
-</div>
-::endraw
+::include{kind="block" name="section-posts" part="posts" shown="12" section="law-policy" depends="law-policy"}
 
 ::include{kind="block" name="section-more" part="posts" shown="12" section="law-policy" depends="law-policy"}
 
