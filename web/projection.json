@@ -23,6 +23,7 @@
   },
   "urls": {
     "style": "directory",
+    "storyAddress": "id",
     "types": {
       "post": {
         "base": "posts",
