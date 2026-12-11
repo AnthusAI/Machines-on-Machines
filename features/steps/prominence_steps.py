@@ -104,14 +104,16 @@ def step_first_section(context, label):
     assert _sections(context)[0][0] == label, _sections(context)[0][0]
 
 
-@then('the posts section "{label}" has the cover "{cover}", the brief "{brief}" and lines for the rest')
+@then('the posts section "{label}" has the cover "{cover}", the featured post "{brief}" and lines for the rest')
 def step_post_tiers(context, label, cover, brief):
     body = _section(context, label)[2]
     slots = re.findall(r'<div class="papyrus-slot" data-tier="(\w+)"[^>]*>(<a class="[^"]*")', body)
     assert slots[0][0] == "lead" and "rh-brief-cover" in slots[0][1], slots[:3]
     assert slots[1][0] != "feature" or "rh-brief" in slots[1][1]
     features = [found for found in slots if found[0] == "feature"]
-    assert len(features) == 1 and "rh-brief" in features[0][1] and "rh-brief-cover" not in features[0][1]
+    assert len(features) == 1 and "rh-brief-feature" in features[0][1] and "rh-brief-cover" not in features[0][1], features
+    featured_markup = body.split('data-tier="feature"', 1)[1].split("</a>", 1)[0]
+    assert "mom-card-image-square" not in featured_markup, "a featured post draws a 16:9 picture, larger than a brief's square one"
     assert all("mom-post-line" in found[1] for found in slots if found[0] == "minimum"), slots
     assert cover in body and brief in body
 

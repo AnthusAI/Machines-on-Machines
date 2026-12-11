@@ -457,11 +457,12 @@ def _large_card_classes(index: int, count: int | None) -> str:
     return " ".join(classes)
 
 
-def _brief_markup(title, url, image, image_dark, date, with_cover=False, blurb=None) -> str:
+def _brief_markup(title, url, image, image_dark, date, with_cover=False, blurb=None, featured=False) -> str:
     """A post as a compact row: a small square picture beside the headline and the date, no blurb and no by-line (nobody writes a post). The home page's Latest Posts and an article's Posts use it.
-    With a cover, the picture is a 16:9 cover above the headline instead (the posts beside the home page's lead)."""
-    picture = mom.card_image(_card_image(image), "", url or title, image_dark=_card_image(image_dark), square=not with_cover)
-    card_class = "rh-brief rh-brief-cover" if with_cover else "rh-brief"
+    With a cover, the picture is a 16:9 cover above the headline instead (the posts beside the home page's lead). Featured, it is a large 16:9 picture beside a large
+    headline, so a four-star post stands clearly above the briefs and lines around it."""
+    picture = mom.card_image(_card_image(image), "", url or title, image_dark=_card_image(image_dark), square=not (with_cover or featured))
+    card_class = "rh-brief rh-brief-cover" if with_cover else "rh-brief rh-brief-feature" if featured else "rh-brief"
     return (f'<a class="{card_class}" href="{_e(url or "#")}">{picture}<span class="rh-brief-text">'
             f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(_date_text(date))}</span>'
             f'{f"<span class=\"rh-brief-blurb papyrus-brief-blurb\">{_e(blurb)}</span>" if blurb else ""}</span></a>')
@@ -474,8 +475,8 @@ def _brief_card(entry) -> str:
 # A card in a prominence row (Papyrus epic PPY-3c4b68). The editors' stars set how large a Story is drawn (`tier`: lead, feature or minimum); the hook never sees a rating.
 # A Story is drawn as a story card, large for a lead, beside its picture for a feature and plain for every other; a post, which has no blurb and which nobody writes,
 # is drawn as a cover, a brief or a line.
-POST_VARIANTS = ("post", "cover", "brief", "line")
-POST_TIER_VARIANTS = {"lead": "cover", "feature": "brief", "minimum": "line"}
+POST_VARIANTS = ("post", "cover", "featured", "brief", "line")
+POST_TIER_VARIANTS = {"lead": "cover", "feature": "featured", "minimum": "line"}
 TIER_CARD_CLASSES = {"lead": "rh-large mom-tier-lead mom-story-card-lead", "feature": "rh-large mom-tier-feature", "minimum": "rh-large mom-tier-minimum"}
 
 
@@ -504,6 +505,8 @@ def card(entry, page, variant=None, index=0, count=None, tier=None):
         return _brief_card(entry)
     if variant == "cover":
         return _brief_markup(entry.title, entry.url or entry.link, entry.image, entry.image_dark, entry.date, with_cover=True)
+    if variant == "featured":
+        return _brief_markup(entry.title, entry.url or entry.link, entry.image, entry.image_dark, entry.date, featured=True)
     strings = page.strings if _translated(page) else None
     if variant == "small":
         return _story_card(entry, "small", strings=strings)
