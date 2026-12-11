@@ -324,9 +324,10 @@ class TierCardTest(unittest.TestCase):
         entry = story("a", "science", "2026-12-01", "post")
         entry.image = entry.image_dark = entry.link = None
         self.assertIn("rh-brief-cover", hooks.card(entry, self.page, "post", 0, 5, "lead"))
-        brief = hooks.card(entry, self.page, "post", 1, 5, "feature")
-        self.assertIn("rh-brief", brief)
-        self.assertNotIn("rh-brief-cover", brief)
+        featured = hooks.card(entry, self.page, "post", 1, 5, "feature")
+        self.assertIn("rh-brief rh-brief-feature", featured)
+        self.assertNotIn("rh-brief-cover", featured)
+        self.assertNotIn("mom-card-image-square", featured)
         self.assertIn("mom-post-line", hooks.card(entry, self.page, "post", 2, 5, "minimum"))
 
     def test_a_card_without_a_tier_is_drawn_as_it_always_was(self):

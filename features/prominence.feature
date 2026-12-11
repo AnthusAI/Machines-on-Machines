@@ -53,10 +53,10 @@ Feature: Index pages size Stories by quality and keep the best featured
     Then the section "Privacy & Security" shows each story once
     And the section "Law & Policy" shows each story once
 
-  Scenario: The Posts page draws a lead as a cover, a feature as a brief and the rest as lines
+  Scenario: The Posts page draws a lead as a cover, a feature as a large picture beside a large headline and the rest as lines
     When I open the page "/posts/"
     Then the section "Privacy & Security" has a lead in its main column with minimum cards beside it
-    And the posts section "Privacy & Security" has the cover "Five star security post", the brief "Four star security post" and lines for the rest
+    And the posts section "Privacy & Security" has the cover "Five star security post", the featured post "Four star security post" and lines for the rest
 
   Scenario: The home page features each section's own stories once
     When I open the page "/"
