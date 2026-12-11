@@ -10,7 +10,7 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPOSITORY_ROOT / "tools"))
 
-from build_design_system import FIGURES_ROOT, GALLERY_ROOT, build  # noqa: E402
+from build_design_system import DESIGN_SYSTEM_ROOT, FIGURES_ROOT, GALLERY_ROOT, build  # noqa: E402
 from papyrus_content.figures.design_system import DirectorySource, load_design_system  # noqa: E402
 from papyrus_content.figures.records import collect, read_settings_file, validate_design_system_document  # noqa: E402
 
@@ -42,9 +42,21 @@ class BuiltDesignSystem(unittest.TestCase):
         self.assertEqual(DirectorySource(self.folder).list_examples(), gallery)
 
     def test_the_files_are_copied_byte_for_byte(self):
-        mapping = json.loads((FIGURES_ROOT / "mapping.json").read_text())
-        self.assertEqual((self.folder / "mapping.json").read_bytes(), (FIGURES_ROOT / "mapping.json").read_bytes())
-        self.assertEqual((self.folder / mapping["tokens_file"]).read_bytes(), (REPOSITORY_ROOT / mapping["tokens_file"]).read_bytes())
+        for name in ("design-system.json", "figures.json", "tokens.json", "README.md", "components/Node/README.md", "fonts/Anton-Regular.ttf"):
+            self.assertEqual((self.folder / name).read_bytes(), (DESIGN_SYSTEM_ROOT / name).read_bytes(), name)
+
+    def test_it_is_in_the_native_layout_with_the_brand_book_as_its_guide(self):
+        design_system = load_design_system(DirectorySource(self.folder))
+        self.assertEqual(design_system.layout, "native")
+        self.assertEqual(next(iter(design_system.guide)), "README.md")
+        self.assertIn("components/DataFlow/README.md", design_system.guide)
+
+    def test_the_figure_stands_out_from_the_page_in_both_themes(self):
+        design_system = load_design_system(DirectorySource(self.folder))
+        for theme_id in ("light", "dark"):
+            colors = design_system.role_colors(theme_id)
+            self.assertNotEqual(colors["ground"], colors["page"], theme_id)
+            self.assertEqual(colors["inset"], colors["page"], theme_id)
 
     def test_the_settings_turn_on_only_the_rating_requirement(self):
         self.assertEqual(read_settings_file(self.folder), {"publishRequiresRating": True})

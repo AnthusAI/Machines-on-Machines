@@ -23,27 +23,18 @@ import sys
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
-FIGURES_ROOT = REPOSITORY_ROOT / "design" / "figures"
-GALLERY_ROOT = FIGURES_ROOT / "gallery"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from figure_design_system import FIGURES_ROOT, GALLERY_ROOT, REPOSITORY_ROOT, font_path, load_mapping, load_tokens  # noqa: E402,F401
 MAX_PICTURE_BYTES = 10 * 1024 * 1024
 MAX_RATIO_DIFFERENCE = 0.005
 LABEL_TARGET_CHARACTERS = 25
 LABEL_LIMIT_CHARACTERS = 30
 REQUIRED_METADATA = ("slug", "kind", "audience", "shows", "complements", "surrounding_text", "alt", "labelled_as", "approved_by", "layout")
 KINDS = ("diagram", "chart", "illustration")
-LABELS = {"none": None, "forecast": "FORECAST, NOT DATA", "invented": "SCENARIO"}
+LABELS = {"none": None, "forecast": "FORECAST, NOT DATA", "invented": "INVENTED EXAMPLE"}
 THEME_IDS = ("light", "dark")
 BANNED_ELEMENTS = ("filter", "linearGradient", "radialGradient", "image", "foreignObject", "script", "animate")
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
-
-
-def load_mapping() -> dict:
-    return json.loads((FIGURES_ROOT / "mapping.json").read_text())
-
-
-def load_tokens(mapping: dict) -> dict:
-    return json.loads((REPOSITORY_ROOT / mapping["tokens_file"]).read_text())
 
 
 def role_colors(mapping: dict, tokens: dict, theme_id: str) -> dict[str, str]:
@@ -73,7 +64,7 @@ def type_style_rules(mapping: dict, tokens: dict, canvas_width: int) -> str:
 def font_face_rules(mapping: dict) -> str:
     rules = []
     for font in mapping["fonts"].values():
-        encoded_font = base64.b64encode((FIGURES_ROOT / font["file"]).read_bytes()).decode()
+        encoded_font = base64.b64encode(font_path(font).read_bytes()).decode()
         rules.append(f"@font-face{{font-family:'{font['family']}';font-weight:{font['weight']};src:url(data:font/ttf;base64,{encoded_font}) format('truetype');font-display:block}}")
     return "\n".join(rules)
 
@@ -124,8 +115,8 @@ def source_problems(figure_source: str, metadata: dict, mapping: dict) -> list[s
     if kind != "illustration" and "rotate(" in figure_source:
         problems.append("nothing tilts in a diagram or chart")
     for rectangle_stroke in re.findall(r'<rect[^>]*\sstroke="([^"]+)"', figure_source):
-        if rectangle_stroke != "{outline}":
-            problems.append("only a document, page or transcript box is outlined, and only in {outline}")
+        if rectangle_stroke not in ("{outline}", "{focal-mark}"):
+            problems.append("only a document, page or transcript box is outlined, in {outline}; only the focal mark and its key swatch take {focal-mark}")
             break
     focal_count = len(re.findall(r'data-focal="true"', figure_source))
     if focal_count > 1:

@@ -19,14 +19,14 @@
 </g>
 
 <g id="car" data-focal="true">
-<circle cx="596" cy="464" r="40" fill="{ink}"/>
-<circle cx="820" cy="464" r="40" fill="{ink}"/>
-<rect x="496" y="400" width="432" height="72" rx="28" fill="{ink}"/>
-<path d="M568 408C580 352 608 332 656 332H748C792 332 816 356 848 408z" fill="{ink}"/>
-<path d="M612 400C620 370 632 356 660 356H696V400z" fill="{on-focal}"/>
-<path d="M720 356H748C772 356 788 370 808 400H720z" fill="{on-focal}"/>
-<circle cx="678" cy="376" r="10" fill="{ink}"/>
-<rect x="662" y="388" width="32" height="14" rx="6" fill="{ink}"/>
+<circle cx="596" cy="464" r="40" fill="{focal-mark}"/>
+<circle cx="820" cy="464" r="40" fill="{focal-mark}"/>
+<rect x="496" y="400" width="432" height="72" rx="28" fill="{focal-mark}"/>
+<path d="M568 408C580 352 608 332 656 332H748C792 332 816 356 848 408z" fill="{focal-mark}"/>
+<path d="M612 400C620 370 632 356 660 356H696V400z" fill="{focal}"/>
+<path d="M720 356H748C772 356 788 370 808 400H720z" fill="{focal}"/>
+<circle cx="678" cy="376" r="10" fill="{focal-mark}"/>
+<rect x="662" y="388" width="32" height="14" rx="6" fill="{focal-mark}"/>
 </g>
 
 </svg>

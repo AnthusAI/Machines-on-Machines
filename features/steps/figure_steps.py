@@ -134,3 +134,74 @@ def step_article_floor(context):
     for style_name in mapping["type_roles"].values():
         article_size = float(styles[style_name]["fontSize"].removesuffix("px")) * canvas["article_width"] / canvas["diagram_width"]
         assert article_size >= canvas["article_text_min"], f"{style_name} is {article_size:.1f}px at article width"
+
+
+# --- the design system: a highlight, never inverted; a frame that stands out from the page; a guide ------------------------------------------------------------
+
+def _luminance(value: str) -> float:
+    def channel(byte: int) -> float:
+        fraction = byte / 255
+        return fraction / 12.92 if fraction <= 0.04045 else ((fraction + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (int(value[index:index + 2], 16) for index in (1, 3, 5))
+    return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
+
+
+def _role_colors(theme_id: str) -> dict[str, str]:
+    from render_figures import load_tokens, role_colors
+
+    mapping = load_mapping()
+    return role_colors(mapping, load_tokens(mapping), theme_id)
+
+
+@then("every gallery figure's focal tile is filled with the focal highlight")
+def step_focal_highlight(context):
+    import re
+
+    for folder in sorted(GALLERY_ROOT.glob("*/figure.svg")):
+        for tile in re.findall(r'<rect[^>]*data-focal="true"[^>]*>', folder.read_text()):
+            assert 'fill="{focal}"' in tile, (folder.parent.name, tile)
+
+
+@then("by day the focal text is darker than the focal fill, and by night lighter")
+def step_focal_not_inverted(context):
+    day, night = _role_colors("light"), _role_colors("dark")
+    assert _luminance(day["on-focal"]) < _luminance(day["focal"]), day
+    assert _luminance(night["on-focal"]) > _luminance(night["focal"]), night
+
+
+@then("in both themes the figure's ground differs from the page colour by at least 1.08:1")
+def step_ground_off_page(context):
+    for theme_id in ("light", "dark"):
+        colors = _role_colors(theme_id)
+        lighter, darker = sorted((_luminance(colors["ground"]), _luminance(colors["page"])), reverse=True)
+        assert (lighter + 0.05) / (darker + 0.05) >= 1.08, (theme_id, colors["ground"], colors["page"])
+
+
+@then("in both themes the figure's inner panel is the page colour")
+def step_inset_is_page(context):
+    for theme_id in ("light", "dark"):
+        colors = _role_colors(theme_id)
+        assert colors["inset"] == colors["page"], (theme_id, colors["inset"], colors["page"])
+
+
+@then("the built design system is in Papyrus's native layout")
+def step_native_layout(context):
+    import tempfile
+
+    from build_design_system import build
+    from papyrus_content.figures.design_system import DirectorySource, load_design_system
+
+    folder = Path(tempfile.mkdtemp(prefix="mom-design-system-")) / "built"
+    folder.mkdir()
+    build(folder)
+    context.built_design_system = load_design_system(DirectorySource(folder))
+    assert context.built_design_system.layout == "native"
+
+
+@then("its guide starts with the brand book and includes each component's guidelines")
+def step_guide(context):
+    guide = list(context.built_design_system.guide)
+    assert guide[0] == "README.md", guide
+    components = sorted(path.parent.name for path in (REPOSITORY_ROOT / "design" / "figures" / "design-system" / "components").glob("*/README.md"))
+    assert all(f"components/{name}/README.md" in guide for name in components), guide
