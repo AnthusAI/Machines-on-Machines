@@ -600,6 +600,14 @@ def _page_path(page) -> str:
     return "/" + page.path.strip("/") + "/" if page.path.strip("/") else "/"
 
 
+def _article_actions(page, entry) -> str:
+    """The Markdown, X, Reddit and Share icons of an article's eyebrow row. They need the live page, so Papyrus's draft preview (``page.preview``, which a release before
+    the field existed does not have) leaves them out."""
+    if getattr(page, "preview", False) or not entry.url:
+        return ""
+    return mom.article_actions(entry.url, entry.title, page.settings.identity.production_url or "")
+
+
 def _page_actions_row(page) -> str:
     """Every page offers its Markdown and sharing. An article carries them in its eyebrow row; other pages carry them here."""
     return f'<div class="mom-page-actions-row">{mom.article_actions(_page_path(page), page.title, page.settings.identity.production_url or "")}</div>'
@@ -844,7 +852,7 @@ def _article_main(page) -> str:
     body, closing_band = _article_ad(page, body)  # one ad on an article page: inside the words, or at the end where the reader has finished
     topic = _topic_label(entry, labels)
     kicker = f'<a class="mom-kicker" href="{_e(section_href)}">{_e(topic)}</a>' if topic else ""
-    actions = mom.article_actions(entry.url, entry.title, page.settings.identity.production_url or "") if entry.url else ""
+    actions = _article_actions(page, entry)
     return (
         f'<div class="mom-article-layout{" mom-has-article-rail" if rail else ""}">'
         '<article class="mom-article">'
