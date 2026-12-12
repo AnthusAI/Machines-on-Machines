@@ -16,9 +16,10 @@ on:
   pull_request:
     branches: [main, develop]
   # A release pull request merged by auto-merge is merged by GITHUB_TOKEN, and that push starts no workflow, so release-pr.yml dispatches this
-  # workflow on main to deploy it (a dispatch on main deploys like a push). Pull requests opened with GITHUB_TOKEN start no checks, so two workflows dispatch this one: release-pr.yml on develop (the release
-  # pull request) and the Papyrus bump workflow on its bump branch. The `ci` job then reports on the pull request head; the deploy jobs
-  # run only on a push to main.
+  # workflow on main to deploy it (a dispatch on main deploys like a push). Otherwise a workflow_dispatch run is for a manual run: it is not
+  # tied to any pull request, so it never satisfies a pull request's required `ci`; the bump and release pull requests, opened with
+  # GITHUB_TOKEN, get theirs from their own held pull_request runs, which bump-papyrus.yml and release-pr.yml approve
+  # (tools/approve_held_bot_runs.py). The deploy jobs run only on a push or a dispatch to main.
   workflow_dispatch:
 
 concurrency:

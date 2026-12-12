@@ -141,16 +141,19 @@ def step_guard(context):
     assert context.source.index("required_status_checks") < context.source.index("gh pr merge")
 
 
-@then("it dispatches the CI and Backend synth workflows on develop when the head has no checks yet")
-def step_dispatches(context):
-    assert "gh workflow run deploy.yml" in context.source and "gh workflow run backend-synth.yml" in context.source
-    assert 'select(.name == "ci" or .name == "synth")' in context.source
+@then("it approves the held runs of the release pull request before it enables auto-merge")
+def step_approves(context):
+    steps = context.workflow["jobs"]["release-pr"]["steps"]
+    approve = next(step for step in steps if "tools/approve_held_bot_runs.py" in str(step.get("run", "")))
+    assert "steps.pr.outputs.number" in approve["run"], approve
+    assert any(str(step.get("uses", "")).startswith("actions/checkout") for step in steps[: steps.index(approve)])
+    assert steps.index(approve) < next(index for index, step in enumerate(steps) if "gh pr merge" in str(step.get("run", "")))
+    assert context.workflow["permissions"]["actions"] == "write"
 
 
-@then("the CI workflow can be dispatched")
-def step_ci_dispatch(context):
-    _, workflow = load("deploy.yml")
-    assert "workflow_dispatch" in triggers(workflow)
+@then("it dispatches no workflow, because a dispatched run never satisfies a pull request's required check")
+def step_no_dispatch(context):
+    assert "gh workflow run" not in context.source
 
 
 @then("after the release pull request merges it dispatches the CI and deploy workflow on main")
