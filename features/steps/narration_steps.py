@@ -40,9 +40,3 @@ def step_mount(context):
 def step_other_pages(context):
     for page in (_page("home"), _page("listing"), _page("item", hooks.WIKI_TYPE)):
         assert "babul" not in hooks.head_extra(page) and hooks._narration_mount(page) == ""
-
-
-@then('the narration policy allows "{script}" for scripts and "{origin}" for connections and media')
-def step_policy(context, script, origin):
-    policy = hooks._narration_content_security_policy()
-    assert script in policy["script-src"] and origin in policy["connect-src"] and origin in policy["media-src"], policy

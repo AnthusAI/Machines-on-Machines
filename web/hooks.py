@@ -563,7 +563,6 @@ def _translate_chrome(html: str, page) -> str:
 
 NARRATION_PATH = Path(__file__).with_name("narration.json")
 NARRATION_SCRIPT_URL = "https://babul.us/embed/v1/babulus.js"
-NARRATION_ORIGIN = "https://babul.us"
 NARRATION_MOUNT_ID = "mom-narration-player"
 NARRATION_BODY_SELECTOR = ".mom-article-body"
 
@@ -575,7 +574,7 @@ def _origin_of(address: str) -> str:
 
 def _narration() -> dict | None:
     """The narration settings from `narration.json`, or None while the site is not configured. The player is off until `siteKey` and `api` are both filled in; with either empty
-    the pages carry no script, no mount and no policy change. The voice is a babul.us site setting and is named nowhere here."""
+    the pages carry no script and no mount. The voice is a babul.us site setting and is named nowhere here."""
     try:
         settings = json.loads(NARRATION_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -584,23 +583,12 @@ def _narration() -> dict | None:
     api = str(settings.get("api") or "").strip().rstrip("/")
     if not site_key or not _origin_of(api):
         return None
-    audio_origin = _origin_of(str(settings.get("audioOrigin") or "")) or _origin_of(api)
-    return {"siteKey": site_key, "api": api, "audioOrigin": audio_origin}
+    return {"siteKey": site_key, "api": api}
 
 
 def _narrates(page) -> bool:
     """Stories and posts narrate; the wiki, listings and every other page do not."""
     return page.kind == "item" and page.entry is not None and not _is_wiki(page.entry)
-
-
-def _narration_content_security_policy() -> dict[str, tuple[str, ...]]:
-    """The origins a Content-Security-Policy must add for the player: the embed script, and the narration API and audio origins. Empty while the site is not configured.
-    The site sends no script, connect or media policy today; whatever builds the edge's headers merges these in."""
-    settings = _narration()
-    if settings is None:
-        return {}
-    api_and_audio = tuple(dict.fromkeys((_origin_of(settings["api"]), settings["audioOrigin"])))
-    return {"script-src": (NARRATION_ORIGIN,), "connect-src": api_and_audio, "media-src": api_and_audio}
 
 
 def _narration_script(page) -> str:

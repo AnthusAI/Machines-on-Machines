@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 import hooks  # noqa: E402
 from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_directory  # noqa: E402
 
-CONFIGURED = {"siteKey": "site-key-123", "api": "https://narration.example.test/prod/", "audioOrigin": "https://audio.example.test/clips"}
+CONFIGURED = {"siteKey": "site-key-123", "api": "https://narration.example.test/prod/"}
 ARTICLE_ROUTE = "/field-notes/a-team-byline-and-no-picture/"
 
 
@@ -36,14 +36,13 @@ class NarrationTest(unittest.TestCase):
         committed = json.loads((REPOSITORY_ROOT / "web" / "narration.json").read_text(encoding="utf-8"))
         self.assertEqual(committed, {"siteKey": "", "api": ""})
 
-    def test_unset_means_no_script_no_mount_and_no_policy(self):
+    def test_unset_means_no_script_no_mount(self):
         for settings in (None, {"siteKey": "", "api": ""}, {"siteKey": "key", "api": ""}, {"siteKey": "", "api": "https://narration.example.test"}):
             if settings is not None:
                 self.configure(settings)
             page = story_page()
             self.assertNotIn("babul", hooks.head_extra(page), settings)
             self.assertEqual(hooks._narration_mount(page), "", settings)
-            self.assertEqual(hooks._narration_content_security_policy(), {}, settings)
 
     def test_set_puts_the_tag_on_a_story_with_the_right_attributes(self):
         self.configure(CONFIGURED)
@@ -68,17 +67,6 @@ class NarrationTest(unittest.TestCase):
         for page in (story_page(kind="home"), story_page(kind="listing"), story_page(kind="tag"), story_page(entry_type=hooks.WIKI_TYPE)):
             self.assertNotIn("babul", hooks.head_extra(page), page.kind)
             self.assertEqual(hooks._narration_mount(page), "", page.kind)
-
-    def test_set_adds_the_origins_to_the_policy(self):
-        self.configure(CONFIGURED)
-        policy = hooks._narration_content_security_policy()
-        self.assertEqual(policy["script-src"], ("https://babul.us",))
-        self.assertEqual(policy["connect-src"], ("https://narration.example.test", "https://audio.example.test"))
-        self.assertEqual(policy["media-src"], ("https://narration.example.test", "https://audio.example.test"))
-
-    def test_the_audio_origin_defaults_to_the_api_origin(self):
-        self.configure({"siteKey": "k", "api": "https://narration.example.test/prod"})
-        self.assertEqual(hooks._narration_content_security_policy()["media-src"], ("https://narration.example.test",))
 
 
 class ProjectedNarrationTest(unittest.TestCase):
