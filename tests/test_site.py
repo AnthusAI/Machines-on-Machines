@@ -252,6 +252,11 @@ class ProjectedSiteTest(unittest.TestCase):
             self.assertNotEqual(found, -1, marker)
             position = found + 1
 
+    def test_the_footer_links_to_the_newsletters_subscribe_page(self):
+        home = page_text(self.out, "/")
+        footer = home[home.index('class="mom-footer'):]
+        self.assertIn('<a href="/notifications/">Newsletters</a>', footer)
+
     def test_the_four_bands_are_the_same_colour(self):
         home = page_text(self.out, "/")
         self.assertEqual(home.count("mom-band-machine"), 4)
