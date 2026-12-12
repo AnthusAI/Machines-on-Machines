@@ -16,6 +16,7 @@ import re
 from datetime import date
 from html import escape, unescape
 from pathlib import Path
+from urllib.parse import urlsplit
 from types import SimpleNamespace
 from urllib.parse import urlsplit, urlunsplit
 from typing import NamedTuple
@@ -558,12 +559,74 @@ def _translate_chrome(html: str, page) -> str:
     return languages.translate_chrome(html, page.strings) if _translated(page) else html
 
 
+# ---------------------------------------------------------------------------------------------- narration (the Babulus player)
+
+NARRATION_PATH = Path(__file__).with_name("narration.json")
+NARRATION_SCRIPT_URL = "https://babul.us/embed/v1/babulus.js"
+NARRATION_ORIGIN = "https://babul.us"
+NARRATION_MOUNT_ID = "mom-narration-player"
+NARRATION_BODY_SELECTOR = ".mom-article-body"
+
+
+def _origin_of(address: str) -> str:
+    parts = urlsplit(address.strip())
+    return f"{parts.scheme}://{parts.netloc}" if parts.scheme and parts.netloc else ""
+
+
+def _narration() -> dict | None:
+    """The narration settings from `narration.json`, or None while the site is not configured. The player is off until `siteKey` and `api` are both filled in; with either empty
+    the pages carry no script, no mount and no policy change. The voice is a babul.us site setting and is named nowhere here."""
+    try:
+        settings = json.loads(NARRATION_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    site_key = str(settings.get("siteKey") or "").strip()
+    api = str(settings.get("api") or "").strip().rstrip("/")
+    if not site_key or not _origin_of(api):
+        return None
+    audio_origin = _origin_of(str(settings.get("audioOrigin") or "")) or _origin_of(api)
+    return {"siteKey": site_key, "api": api, "audioOrigin": audio_origin}
+
+
+def _narrates(page) -> bool:
+    """Stories and posts narrate; the wiki, listings and every other page do not."""
+    return page.kind == "item" and page.entry is not None and not _is_wiki(page.entry)
+
+
+def _narration_content_security_policy() -> dict[str, tuple[str, ...]]:
+    """The origins a Content-Security-Policy must add for the player: the embed script, and the narration API and audio origins. Empty while the site is not configured.
+    The site sends no script, connect or media policy today; whatever builds the edge's headers merges these in."""
+    settings = _narration()
+    if settings is None:
+        return {}
+    api_and_audio = tuple(dict.fromkeys((_origin_of(settings["api"]), settings["audioOrigin"])))
+    return {"script-src": (NARRATION_ORIGIN,), "connect-src": api_and_audio, "media-src": api_and_audio}
+
+
+def _narration_script(page) -> str:
+    settings = _narration()
+    if settings is None or not _narrates(page):
+        return ""
+    entry = page.entry
+    byline = _byline(entry)
+    attributes = [
+        ("data-babulus-site-key", settings["siteKey"]), ("data-babulus-api", settings["api"]), ("data-babulus-name", entry.title),
+        ("data-babulus-byline", byline), ("data-babulus-root", NARRATION_BODY_SELECTOR), ("data-babulus-player-host", f"#{NARRATION_MOUNT_ID}"),
+    ]
+    rendered = " ".join(f'{name}="{_e(value)}"' for name, value in attributes if value)
+    return f'\n<script src="{NARRATION_SCRIPT_URL}" async {rendered}></script>'
+
+
+def _narration_mount(page) -> str:
+    return f'<div id="{NARRATION_MOUNT_ID}" class="mom-narration"></div>' if _narration() is not None and _narrates(page) else ""
+
+
 def head_extra(page):
     moved_to = MOVED_PAGES.get(page.path)
     redirect = f'\n<meta http-equiv="refresh" content="0; url={moved_to}">\n<link rel="canonical" href="{moved_to}">' if moved_to else ""
     return (
         f'<meta name="color-scheme" content="light dark">\n<script>document.documentElement.classList.add("mom-js")</script>\n'
-        f'<script src="{SCRIPT_PATH}" defer></script>{redirect}{_language_head(page)}'
+        f'<script src="{SCRIPT_PATH}" defer></script>{redirect}{_language_head(page)}{_narration_script(page)}'
     )
 
 
@@ -861,6 +924,7 @@ def _article_main(page) -> str:
         + (f'<p class="mom-dek">{_e(subtitle)}</p>' if subtitle else "")
         + (f'<p class="mom-meta">{meta}</p>' if meta else "")
         + _translation_line(page)
+        + _narration_mount(page)
         + "</header>"
         f'{_article_hero(entry, body)}'
         f'<div class="mom-article-body">{_with_end_matter(body, _concepts_html(entry, page, terms))}</div>'
