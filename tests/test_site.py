@@ -122,6 +122,15 @@ class RepositoryContractTest(unittest.TestCase):
         self.assertIn('name: "notifications"', config)
         self.assertNotIn("endymion", config)
 
+    def test_the_weekly_and_daily_lists_are_offered_to_readers_and_carry_no_schedule_here(self):
+        config = (REPOSITORY_ROOT / "papyrus.config.ts").read_text()
+        for list_id in ("weekly", "daily"):
+            self.assertIn(f'id: "{list_id}"', config)
+        self.assertEqual(config.count('kind: "roundup"'), 2)
+        # When a list goes out is the site's lists document, never this file: one place for the time.
+        self.assertNotIn("sendAt", config)
+        self.assertNotIn("cadence:", config)
+
     def test_the_concept_grid_reserves_the_site_card_by_height_not_by_a_row_count(self):
         css = (REPOSITORY_ROOT / "web" / "css-src" / "site-theme.src.css").read_text()
         rule = [line for line in css.splitlines() if ".mom-page-top + .mom-wiki-grid::before" in line]
