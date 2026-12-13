@@ -147,6 +147,20 @@ def use_new_concept_template() -> None:
     print("preview: editor Concept pages drawn with the new body (the index first), in memory; the stored pages are not changed")
 
 
+def render_only_concept_pages() -> None:
+    """Preview only: draw the item pages of the wiki (Concept) pages only, in every language, and skip every Story page. A Story page reads its pictures from the media bucket one at a
+    time, which is most of a full render; the Concept pages are what this review needs. Listing and home pages still render. Nothing is written anywhere but the local folder."""
+    from papyrus_content.projection.standard.projector import StandardMarkusProjector
+
+    original = StandardMarkusProjector.item_pages
+
+    def only_wiki(self, item, site):
+        return original(self, item, site) if item.summary.type in self.standard.wiki.types else {}
+
+    StandardMarkusProjector.item_pages = only_wiki
+    print("preview: only the Concept (wiki) item pages are drawn; Story pages are skipped (they are not what is under review)")
+
+
 RELATIONS_SEEN: dict = {}
 
 
@@ -183,11 +197,15 @@ def add_demo_concept_relations(references_file: str | None, stories_file: str | 
             concept_references[slug] = tuple(dict.fromkeys([*concept_references.get(slug, ()), *keys]))
         concept_stories = {slug: tuple(ids) for slug, ids in found.concept_stories.items()}
         concepts = {item: tuple(slugs) for item, slugs in found.concepts.items()}
-        for slug, ids in demo_stories.items():
+        for slug, ids in ((name, ids) for name, ids in demo_stories.items() if not name.startswith("-")):
             concept_stories[slug] = tuple(dict.fromkeys([*concept_stories.get(slug, ()), *(item for item in ids if item in published)]))
             for item in ids:
                 if item in published:
                     concepts[item] = tuple(dict.fromkeys([*concepts.get(item, ()), slug]))
+        for slug in [name[1:] for name in demo_stories if name.startswith("-")]:   # "-slug": []  shows the Concept as if nothing were filed under it (the empty state)
+            concept_references.pop(slug, None)
+            concept_stories.pop(slug, None)
+            concepts = {item: tuple(other for other in slugs if other != slug) for item, slugs in concepts.items()}
         return dataclasses.replace(found, concept_references=concept_references, concept_stories=concept_stories, concepts=concepts)
 
     source.read_site_relations = with_demo
@@ -204,6 +222,8 @@ def report_concepts(stars: dict[str, int]) -> None:
     for slug, ids in sorted(found.concept_stories.items(), key=lambda row: -len(row[1])):
         rated = [stars.get(lineage.get(item_id, ""), 0) for item_id in ids]
         print(f"  {slug}\t{len(ids)}\t{sum(1 for value in rated if value == 5)}\t{sum(1 for value in rated if value == 4)}\t{len(found.concept_references.get(slug, ()))}")
+    rated = [(item_id, stars.get(lineage.get(item_id, ""), 0)) for item_id in lineage]
+    print("story ids rated 3 stars (for --demo-concept-stories):", [item_id for item_id, value in rated if value == 3][:4])
     for slug in sorted(set(found.concept_references) - set(found.concept_stories)):
         print(f"  {slug}\t0\t0\t0\t{len(found.concept_references[slug])}")
 
@@ -366,6 +386,7 @@ def main() -> None:
     parser.add_argument("--demo-concept-references", help="preview only: a JSON file {concept slug: [public Reference key, ...]} to tag References with Concepts in memory")
     parser.add_argument("--demo-concept-stories", help="preview only: a JSON file {concept slug: [Story item id, ...]} to tag Stories with Concepts in memory")
     parser.add_argument("--concept-report", action="store_true", help="print which Concept lists how many Stories after the render (the private star counts are printed, never written)")
+    parser.add_argument("--only-concept-pages", action="store_true", help="preview only: draw only the wiki (Concept) item pages, not the Story pages (a full render reads every Story's pictures from the media bucket)")
     parser.add_argument("--no-render", action="store_true", help="serve the last render without rendering again")
     arguments = parser.parse_args()
     if arguments.papyrus_src:
@@ -381,6 +402,8 @@ def main() -> None:
         add_demo_references(arguments.demo_references)
     if arguments.demo_video_sections:
         add_demo_video_sections()
+    if arguments.only_concept_pages:
+        render_only_concept_pages()
     if arguments.new_concept_template:
         use_new_concept_template()
     if arguments.demo_concept_references or arguments.demo_concept_stories:
