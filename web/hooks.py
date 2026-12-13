@@ -993,8 +993,13 @@ def _source_tile(source) -> str:
 def _wiki_main(page) -> str:
     entry = page.entry
     superseded = STOCK_SUPERSEDED.search(page.wiki_stamp)
-    rail_ad = _advertisement_html(page, "half-page", 0, "wiki-rail")
+    body = _body_of(page)
+    # A Concept page that draws the index of its Stories and Findings takes the whole width for it, so a rail would dangle beside the index and cross the front's side column.
+    # Its ad is the closing band the other index pages end with; a page of plain text keeps the half page ad in the rail beside it.
+    indexed = "papyrus-concept-index" in body
+    rail_ad = "" if indexed else _advertisement_html(page, "half-page", 0, "wiki-rail")
     in_flow_ad = f'<div class="mom-ad-in-flow">{_advertisement_html(page, "story", 0, "wiki-rail")}</div>' if rail_ad else ""
+    closing_band = _advertisement_html(page, "band", 1, "listing-end", contained=True) if indexed else ""
     rail = f'<div class="mom-ad-rail">{rail_ad}</div>' if rail_ad else ""
     return (
         f'<div class="mom-article-layout mom-wiki-layout{" mom-has-rail" if rail_ad else ""}">'
@@ -1002,8 +1007,8 @@ def _wiki_main(page) -> str:
         f'<header class="mom-article-header"><a class="mom-kicker" href="{_e(page.link_in_language(f"/{WIKI_SECTION}/")[0])}">{_e(_brand(page).phrase(page.strings["wiki.subject"]))}</a>{_chips_html(_wiki_chips(entry))}'
         f'<h1 class="mom-term"><span class="mom-term-hash" aria-hidden="true">#</span>{_e(entry.title)}</h1>{_translation_line(page)}</header>'
         + (superseded.group(0) if superseded else "")
-        + f'<div class="mom-article-body mom-wiki-body">{_body_of(page)}</div>'
-        f"{in_flow_ad}{page.wiki_footer}</article>{rail}"
+        + f'<div class="mom-article-body mom-wiki-body">{body}</div>'
+        f"{in_flow_ad}{closing_band}{page.wiki_footer}</article>{rail}"
         "</div>"
     )
 
