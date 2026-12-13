@@ -238,7 +238,7 @@ class FigureThroughPapyrus(unittest.TestCase):
             projection_path.write_text(json.dumps(projection))
             result = project_directory(content_directory, static_directory, output_directory)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
-            page = next(output_directory.rglob("figure-test/index.html")).read_text()
+            page = next(page for page in output_directory.glob("field-notes/*/index.html") if "A figure test" in page.read_text()).read_text()   # stored under the Story's id
             self.assertIn("papyrus-image-light", page)
             self.assertIn("papyrus-image-dark", page)
             self.assertIn("A timeline of July 6 to July 11", page)

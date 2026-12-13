@@ -13,7 +13,7 @@ import hooks  # noqa: E402
 from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_directory  # noqa: E402
 
 CONFIGURED = {"siteKey": "site-key-123", "api": "https://narration.example.test/prod/"}
-ARTICLE_ROUTE = "/field-notes/a-team-byline-and-no-picture/"
+ARTICLE_ROUTE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
 
 
 def story_page(kind="item", entry_type="article", title='Ada & the "Machines"'):

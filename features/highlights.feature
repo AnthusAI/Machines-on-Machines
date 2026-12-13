@@ -7,7 +7,7 @@ Feature: An editor can highlight the phrase a skimming reader should keep
     Given the Machines on Machines site is projected from the fixtures
 
   Scenario: Equals signs around a phrase become a mark, and nest with a link and emphasis
-    When I open the page "/field-notes/a-highlight-helps-a-reader-skim/"
+    When I open the page "/field-notes/dc7b6805/a-highlight-helps-a-reader-skim/"
     Then the page contains "<mark>Employees and customers will be the ones it sees on its rounds"
     And the highlight that holds a link and emphasis keeps both inside the mark
 

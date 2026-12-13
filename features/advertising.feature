@@ -24,11 +24,11 @@ Feature: Advertisements are assets the advertiser controls; the site draws only 
     And the advertisement card is the fifth card in the grid
 
   Scenario: A long article has exactly one ad, inside its words or at the end
-    When I open the page "/field-notes/durable-execution-for-agents/"
+    When I open the page "/field-notes/998b7482/durable-execution-for-agents/"
     Then the page has exactly one article ad placement
 
   Scenario: A short article has the closing band, because nothing would follow an in-content ad
-    When I open the page "/field-notes/a-team-byline-and-no-picture/"
+    When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
     Then the page has the ad placements "article-end"
 
   Scenario: A wiki term has a half page in the rail on wide screens and a story panel as wide as the text in the flow below that

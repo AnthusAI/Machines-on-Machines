@@ -21,8 +21,23 @@ def project_to_temporary_directory(prefix: str = "mom-site-") -> Path:
     return output_directory
 
 
+def stored_path(route: str) -> str:
+    """Where the page for a public address is stored: the same id route the site's viewer function runs, so `/<type>/<id>/<any slug>/` is the page stored at the id."""
+    from papyrus_content.edge_routes import id_route
+
+    return id_route(unquote(route))
+
+
+def story_address(output_directory: Path, base: str, slug: str) -> str:
+    """The public address `/<base>/<id>/<slug>/` of the Story stored under `base` whose canonical link names this slug: found by that link, never by guessing the id."""
+    for stored in sorted((Path(output_directory) / base).glob("*/index.html")):
+        if f'<link rel="canonical" href="' in (text := stored.read_text(encoding="utf-8")) and f"/{base}/{stored.parent.name}/{slug}/\"" in text:
+            return f"/{base}/{stored.parent.name}/{slug}/"
+    raise AssertionError(f"{slug} was not projected under {base}")
+
+
 def page_text(output_directory: Path, route: str) -> str:
-    relative = unquote(route).strip("/")
+    relative = stored_path(route).strip("/")
     target = output_directory / relative / "index.html" if relative else output_directory / "index.html"
     if not target.exists():
         raise AssertionError(f"{route} was not projected")

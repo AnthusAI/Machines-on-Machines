@@ -26,15 +26,15 @@ LANGUAGES = {"primary": "en", "enabled": ["en", "es-419", "zh-Hans"], "public": 
 SEGMENTS = LANGUAGES["segments"]
 
 CHINESE_SLUG = "如何引导一篇报道"  # the slug a translation of "How to steer a story" is drafted with by the `characters` policy (Papyrus's `localized_slug`)
-STEER = {"en": "/field-notes/steer-a-story/", "es-419": "/es/field-notes/dirigir-una-historia/", "zh-Hans": f"/zh/field-notes/{CHINESE_SLUG}/"}
-MONITOR = {"en": "/field-notes/run-a-monitor/", "es-419": "/es/field-notes/ejecutar-un-monitor/"}
-UNTRANSLATED = "/field-notes/read-the-wire/"
+STEER = {"en": "/field-notes/0b7fb74e/steer-a-story/", "es-419": "/es/field-notes/0b7fb74e/dirigir-una-historia/", "zh-Hans": f"/zh/field-notes/{CHINESE_SLUG}/"}
+MONITOR = {"en": "/field-notes/f42426fc/run-a-monitor/", "es-419": "/es/field-notes/f42426fc/ejecutar-un-monitor/"}
+UNTRANSLATED = "/field-notes/0515786d/read-the-wire/"
 
 # Each translation links to a translated page, an untranslated page, a page outside the site and a spot in itself: what keeps a reader in their language
 # and what must say that it leaves it.
 LINKS = {
-    "es": "Lee también [cómo ejecutar un monitor](/field-notes/run-a-monitor/), [la crónica sin traducir](/field-notes/read-the-wire/), [una fuente](https://example.org/fuente) y [el principio](#top).",
-    "zh": "另见[如何运行监控](/field-notes/run-a-monitor/)、[未翻译的报道](/field-notes/read-the-wire/)、[一个来源](https://example.org/source)。",
+    "es": "Lee también [cómo ejecutar un monitor](/field-notes/f42426fc/run-a-monitor/), [la crónica sin traducir](/field-notes/0515786d/read-the-wire/), [una fuente](https://example.org/fuente) y [el principio](#top).",
+    "zh": "另见[如何运行监控](/field-notes/f42426fc/run-a-monitor/)、[未翻译的报道](/field-notes/0515786d/read-the-wire/)、[一个来源](https://example.org/source)。",
 }
 TRANSLATED_PAGES = {
     # folder, slug: (title, dek, language tag, group, language of the links, type)

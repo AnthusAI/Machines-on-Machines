@@ -19,14 +19,14 @@ Feature: A reader can switch a page to another language, and is welcomed in the 
     Given the language case is projected
 
   Scenario: A page with translations has a switcher listing its languages in their own names
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the switcher lists "English, Español, 中文" in that order
     And the switcher's control is named "Language: English" and shows the Lucide "languages" icon
     And no language is drawn as a flag or a picture
 
   Scenario: Every option is a link with lang and hreflang to the same article in that language
-    When I open the language page "/field-notes/steer-a-story/"
-    Then the switcher links "English" to "/field-notes/steer-a-story/", "Español" to "/es/field-notes/dirigir-una-historia/" and "中文" to "/zh/field-notes/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
+    Then the switcher links "English" to "/field-notes/0b7fb74e/steer-a-story/", "Español" to "/es/field-notes/0b7fb74e/dirigir-una-historia/" and "中文" to "/zh/field-notes/0b7fb74e/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
     And every switcher option has lang "en, es-419, zh-Hans" and hreflang "en, es, zh-Hans" (search engines refuse the region 419)
 
   Scenario Outline: The current language is marked by text, a check mark and aria-current
@@ -37,9 +37,9 @@ Feature: A reader can switch a page to another language, and is welcomed in the 
 
     Examples:
       | page                          | name    | tag     |
-      | /field-notes/steer-a-story/    | English | en      |
-      | /es/field-notes/dirigir-una-historia/ | Español | es-419  |
-      | /zh/field-notes/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/ | 中文    | zh-Hans |
+      | /field-notes/0b7fb74e/steer-a-story/    | English | en      |
+      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | Español | es-419  |
+      | /zh/field-notes/0b7fb74e/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/ | 中文    | zh-Hans |
 
   Scenario Outline: Every index page has the switcher, offering the same index in each language
     When I open the language page "<page>"
@@ -67,40 +67,40 @@ Feature: A reader can switch a page to another language, and is welcomed in the 
     And the page is not indexed
 
   Scenario: A page with no translation in a language does not offer that language
-    When I open the language page "/field-notes/run-a-monitor/"
+    When I open the language page "/field-notes/f42426fc/run-a-monitor/"
     Then the switcher lists "English, Español" in that order
     And the page has no hreflang for "zh-Hans"
 
   Scenario: A page with no translation at all has no switcher, no banner and no language script
-    When I open the language page "/field-notes/read-the-wire/"
+    When I open the language page "/field-notes/0515786d/read-the-wire/"
     Then the page has no language switcher, no welcoming banner, no language script and no hreflang
     And the page's html lang is "en"
 
   Scenario: A page with no translation is unchanged
-    When I open the language page "/field-notes/read-the-wire/"
+    When I open the language page "/field-notes/0515786d/read-the-wire/"
     Then the page has no language switcher, no welcoming banner, no language script and no hreflang
 
   Scenario: Every page of a group lists every language of the group, itself included, and x-default
-    When I open the language page "/es/field-notes/dirigir-una-historia/"
+    When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
     Then the page has hreflang links for "en, es, zh-Hans" with absolute addresses of the matching pages
     And the page has an x-default hreflang that is the English page
     And the page is canonical to itself
 
   Scenario: The same languages are in the full-page menu for a phone
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the menu lists the languages "English, Español, 中文" under a heading named in the page's language
 
   Scenario: The switcher's words are in the page's own language
-    When I open the language page "/zh/field-notes/如何引导一篇报道/"
+    When I open the language page "/zh/field-notes/0b7fb74e/如何引导一篇报道/"
     Then the switcher's control is named "语言: 中文" and shows the Lucide "languages" icon
 
   Scenario: The banner is empty and hidden in the page and drawn before the page's content
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the welcoming banner is hidden, empty and comes right after the skip link
     And the banner's words for every language of the group are in the page as JSON
 
   Scenario: The language script is loaded in the head before the page is drawn and uses no cookie
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the language script is in the head without defer
     And the language script never reads or writes a cookie and keeps the choice only in localStorage under "papyrus.readingLanguage"
 

@@ -168,7 +168,7 @@ def step_label_post(context, label, label_again):
 
 @given('a conversation card in the engine\'s markup that names its section "{section}" and is about a story of the section "{story_section}"')
 def step_card_with_section(context, section, story_section):
-    story = "/articles/synthetic-science-article-1/" if story_section == "Math & Science" else "/articles/synthetic-security-article-1/"
+    story = "/articles/33397958/synthetic-science-article-1/" if story_section == "Math & Science" else "/articles/bad22de8/synthetic-security-article-1/"
     context.card = (
         f'<article class="home-page-thread" data-anchor="story" data-section="{section}"><div class="home-page-body">'
         f'<p class="home-page-eyebrow home-page-anchor" data-kind="story"><span>Story: <a href="{story}">A story</a></span></p>'
@@ -192,7 +192,7 @@ def step_card_boards(context, first, second):
     pages = [SimpleNamespace(id=f"section-{path}", path=path, title=title, description="") for path, title in (("security", "Privacy & Security"), ("science", "Math & Science"))]
     page = SimpleNamespace(
         language="en", primary_language="en", settings=SimpleNamespace(pages=pages, sections=[]), site=None,
-        entries=[SimpleNamespace(url="/articles/synthetic-security-article-1/", topic="security"), SimpleNamespace(url="/articles/synthetic-science-article-1/", topic="science")],
+        entries=[SimpleNamespace(url="/articles/bad22de8/synthetic-security-article-1/", topic="security"), SimpleNamespace(url="/articles/33397958/synthetic-science-article-1/", topic="science")],
     )
     threads = hooks._forum_threads(context.card + context.card2)
     assert [hooks._board_of_thread(page, thread).name for thread in threads] == [first, second], [hooks._board_of_thread(page, thread).name for thread in threads]

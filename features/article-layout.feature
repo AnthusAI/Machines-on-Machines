@@ -6,7 +6,7 @@ Feature: An article page fits its content
     Given the Machines on Machines site is projected from the fixtures
 
   Scenario: The spine's name fits its column
-    When I open the page "/field-notes/steer-a-story/"
+    When I open the page "/field-notes/0c1c0bfa/steer-a-story/"
     Then the spine tells the stylesheet its name is 20 characters long
     And the stylesheet "/css/site-theme.css" sizes the spine's section name to fit the room it has
 
@@ -32,7 +32,7 @@ Feature: An article page fits its content
       | /wiki/                                | Machines |
       | /wiki/benchmarks/                     | Machines |
       | /field-notes/                         | Machines |
-      | /field-notes/a-team-byline-and-no-picture/ | Machines |
+      | /field-notes/d13abb31/a-team-byline-and-no-picture/ | Machines |
 
   Scenario: In a narrow or short window the spine goes away and the name and home icon lead the top bar
     When I open the page "/articles/"
@@ -40,7 +40,7 @@ Feature: An article page fits its content
     And the stylesheet "/css/site-theme.css" shows the spine only when the window has room for it
 
   Scenario: An article with no image gets a slim band of art
-    When I open the page "/field-notes/a-team-byline-and-no-picture/"
+    When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
     Then the article's picture is a slim band of placeholder art
 
   Scenario: An article whose body opens with a figure gets no band
@@ -62,7 +62,7 @@ Feature: An article page fits its content
     Then the concepts of a story are hashtag links, the most used first, and a tag with no concept page is not shown
 
   Scenario: A story with no concepts has no concepts row and no unlinked hashtags
-    When I open the page "/field-notes/a-subtitle-and-a-separate-blurb/"
+    When I open the page "/field-notes/a33b854c/a-subtitle-and-a-separate-blurb/"
     Then the page does not contain "mom-concepts"
     And the page does not contain "<span class="mom-hashtag">"
 
@@ -77,9 +77,9 @@ Feature: An article page fits its content
     And a body with no citations gets no References heading
 
   Scenario: An article offers its Markdown and a way to share either version
-    When I open the page "/field-notes/a-subtitle-and-a-separate-blurb/"
+    When I open the page "/field-notes/a33b854c/a-subtitle-and-a-separate-blurb/"
     Then the page contains "aria-label="View as Markdown""
-    And the page contains "href="/field-notes/a-subtitle-and-a-separate-blurb/index.md""
+    And the page contains "href="/field-notes/a33b854c/a-subtitle-and-a-separate-blurb/index.md""
     And the page contains "Share the web page"
     And the page contains "Share the Markdown"
     And the page contains "https://x.com/intent/post?"
@@ -89,12 +89,12 @@ Feature: An article page fits its content
     Then the stylesheet "/css/site-theme.css" draws a callout as a filled, rounded panel
 
   Scenario: A pull quote carries no caption
-    When I open the page "/field-notes/the-agents-are-writing-the-benchmarks-now/"
+    When I open the page "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
     Then the page contains "mom-pull-quote-text"
     And the page does not contain "chosen by the editor"
 
   Scenario: A pull quote written with the pull-quote block looks like every other pull quote
-    When I open the page "/field-notes/the-agents-are-writing-the-benchmarks-now/"
+    When I open the page "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
     Then the page contains "A benchmark is only as honest as the agent that grades it."
     And the page does not contain "markus-pull-quote--default"
     And the page contains "markus-pull-quote--quiet"
@@ -159,10 +159,10 @@ Feature: An article page fits its content
       | /field-notes/                             | /field-notes/index.md                         |
       | /wiki/                                    | /wiki/index.md                                |
       | /wiki/benchmarks/                         | /wiki/benchmarks/index.md                     |
-      | /field-notes/a-subtitle-and-a-separate-blurb/ | /field-notes/a-subtitle-and-a-separate-blurb/index.md |
+      | /field-notes/a33b854c/a-subtitle-and-a-separate-blurb/ | /field-notes/a33b854c/a-subtitle-and-a-separate-blurb/index.md |
 
   Scenario: The spine is the brand and nothing else
-    When I open the page "/field-notes/a-team-byline-and-no-picture/"
+    When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
     Then the spine shows no reading progress
     And the stylesheet "/css/site-theme.css" fills the window with the spine and keeps the masthead and footer beside it
 
@@ -188,14 +188,14 @@ Feature: An article page fits its content
     Then the list of articles is titled "Machines on Machines"
 
   Scenario: The subtitle goes under the headline and the blurb goes on index pages
-    When I open the page "/field-notes/a-subtitle-and-a-separate-blurb/"
+    When I open the page "/field-notes/a33b854c/a-subtitle-and-a-separate-blurb/"
     Then the line under the headline is "The line a reader sees under this headline."
     And the page does not contain "The paragraph that leads a reader in from an index page." in its article
     When I open the page "/field-notes/"
     Then the page contains "The paragraph that leads a reader in from an index page."
 
   Scenario: An article with an image keeps its wide picture
-    When I open the page "/field-notes/the-agents-are-writing-the-benchmarks-now/"
+    When I open the page "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
     Then the article's picture is the wide image
 
   Scenario: The retired seed sections are not in the navigation and their addresses are not served

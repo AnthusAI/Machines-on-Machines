@@ -128,9 +128,11 @@ def project_controlled_stories(out: Path) -> None:
             destination = content / assert_safe_asset_src(src)
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(FORWARD_FIXTURE / filename, destination)
+        from papyrus_content.story_public_id import computed_public_id
+        public_id = computed_public_id(story["lineageId"])   # the link names the Story by its address: its id selects it, the slug is decoration
         for kind, slug, title in STORIES:
             metadata = {"type": kind, "title": title, "dek": "A fictional story for reviewing a published correction.", "date": "2026-12-01"}
-            follow = f'\nRead [{story["title"]}](/articles/{story["slug"]}/) to follow a story from its first publication.\n' if kind == "article" else ""
+            follow = f'\nRead [{story["title"]}](/articles/{public_id}/{story["slug"]}/) to follow a story from its first publication.\n' if kind == "article" else ""
             (content / f"{slug}.md").write_text("---\n" + yaml.safe_dump(metadata, allow_unicode=True) + "---\n"
                                                 "The approved appropriation is **$150,000**. This is a controlled preview story.\n" + follow)
         source = PublishedFixtureSource(content, capture)

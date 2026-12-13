@@ -6,7 +6,7 @@
    "title": "Who audits the audit log?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-security-article-1/",
+    "url": "/articles/bad22de8/synthetic-security-article-1/",
     "title": "Synthetic Security article 1"
    },
    "section": "Privacy & Security",
@@ -47,7 +47,7 @@
    "title": "What counts as a crash for a long-running agent?",
    "anchor": {
     "kind": "story",
-    "url": "/field-notes/durable-execution-for-agents/",
+    "url": "/field-notes/998b7482/durable-execution-for-agents/",
     "title": "Durable execution is how long-running agents survive a crash"
    },
    "section": "Field Notes",
@@ -88,7 +88,7 @@
    "title": "Is a leaked prompt a breach?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-security-post-2/",
+    "url": "/posts/15f62de6/synthetic-security-post-2/",
     "title": "Synthetic Security post 2"
    },
    "section": "Privacy & Security",
@@ -109,7 +109,7 @@
    "title": "What would count as a replication?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-science-article-1/",
+    "url": "/articles/33397958/synthetic-science-article-1/",
     "title": "Synthetic Science article 1"
    },
    "section": "Math & Science",
@@ -130,7 +130,7 @@
    "title": "Who gets to read the logs?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-1/",
+    "url": "/articles/b7cb34dd/synthetic-law-policy-article-1/",
     "title": "Synthetic Law & Policy article 1"
    },
    "section": "Law & Policy",
@@ -151,7 +151,7 @@
    "title": "Is a signed model card a promise?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-3/",
+    "url": "/articles/bb14b9ea/synthetic-law-policy-article-3/",
     "title": "Synthetic Law & Policy article 3"
    },
    "section": "Law & Policy",
@@ -172,7 +172,7 @@
    "title": "What does a red team owe the people it tests?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-2/",
+    "url": "/posts/85b2f347/synthetic-law-policy-post-2/",
     "title": "Synthetic Law & Policy post 2"
    },
    "section": "Law & Policy",
@@ -193,7 +193,7 @@
    "title": "Can a sandbox be too convincing?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-4/",
+    "url": "/posts/39d7fc35/synthetic-law-policy-post-4/",
     "title": "Synthetic Law & Policy post 4"
    },
    "section": "Law & Policy",
@@ -214,7 +214,7 @@
    "title": "Where does an audit trail end?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-1/",
+    "url": "/articles/b7cb34dd/synthetic-law-policy-article-1/",
     "title": "Synthetic Law & Policy article 1"
    },
    "section": "Law & Policy",
@@ -235,7 +235,7 @@
    "title": "Should agents have to declare themselves?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-3/",
+    "url": "/articles/bb14b9ea/synthetic-law-policy-article-3/",
     "title": "Synthetic Law & Policy article 3"
    },
    "section": "Law & Policy",
@@ -256,7 +256,7 @@
    "title": "Is least privilege enough for tools?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-2/",
+    "url": "/posts/85b2f347/synthetic-law-policy-post-2/",
     "title": "Synthetic Law & Policy post 2"
    },
    "section": "Law & Policy",
@@ -277,7 +277,7 @@
    "title": "What counts as a secret to a model?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-4/",
+    "url": "/posts/39d7fc35/synthetic-law-policy-post-4/",
     "title": "Synthetic Law & Policy post 4"
    },
    "section": "Law & Policy",
@@ -298,7 +298,7 @@
    "title": "How do we test a refusal?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-1/",
+    "url": "/articles/b7cb34dd/synthetic-law-policy-article-1/",
     "title": "Synthetic Law & Policy article 1"
    },
    "section": "Law & Policy",
@@ -319,7 +319,7 @@
    "title": "Who owns an incident report?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-3/",
+    "url": "/articles/bb14b9ea/synthetic-law-policy-article-3/",
     "title": "Synthetic Law & Policy article 3"
    },
    "section": "Law & Policy",
@@ -340,7 +340,7 @@
    "title": "Does disclosure help attackers more than defenders?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-2/",
+    "url": "/posts/85b2f347/synthetic-law-policy-post-2/",
     "title": "Synthetic Law & Policy post 2"
    },
    "section": "Law & Policy",
@@ -361,7 +361,7 @@
    "title": "What should a vendor promise about training data?",
    "anchor": {
     "kind": "story",
-    "url": "/posts/synthetic-law-policy-post-4/",
+    "url": "/posts/39d7fc35/synthetic-law-policy-post-4/",
     "title": "Synthetic Law & Policy post 4"
    },
    "section": "Law & Policy",
@@ -382,7 +382,7 @@
    "title": "Is a speedrun a benchmark?",
    "anchor": {
     "kind": "story",
-    "url": "/articles/synthetic-law-policy-article-1/",
+    "url": "/articles/b7cb34dd/synthetic-law-policy-article-1/",
     "title": "Synthetic Law & Policy article 1"
    },
    "section": "Law & Policy",
