@@ -10,12 +10,18 @@ What it does, in order:
   3. Renders every page from this checkout's `web/` (hooks, components, stylesheet, ads) into a local folder. Nothing is uploaded, saved or purged.
   4. Serves that folder, and fetches anything the render does not write (pictures, renditions, fonts) from the public site.
 
+For the Concept pages (the index of Stories and Findings on each `/wiki/<concept>/`), three more preview-only switches: `--new-concept-template` (draw each editor Concept
+with the body the wiki sync will write after the release, in memory), `--demo-concept-references FILE` and `--demo-concept-stories FILE` (tag References and Stories with
+Concepts in memory, because production holds no such tags yet), and `--concept-report` (which Concept lists how many Stories). The `_data/knowledge/` files the trend and the
+neighbours read are copied read only into the render folder, as the home-page data is.
+
 It never writes to production: the page writer is a local directory, the star store is memory, and the only calls to AWS are reads.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import http.server
 import json
 import mimetypes
@@ -42,13 +48,11 @@ def read_star_ratings() -> dict[str, int]:
     return {lineage: int(value["N"]) for lineage, value in item.get("stars", {}).get("M", {}).items()}
 
 
-def copy_home_page_snapshot(output_directory: Path) -> None:
-    """Read-only: copy the site's published `_data/home-page/` files (the References, the conversations) into the local render folder, so the preview draws Findings,
-    Worth Watching and the conversation rail from the same data production does. Nothing is written to the bucket."""
+def copy_site_data(output_directory: Path, prefix: str, what: str) -> None:
+    """Read-only: copy the site's published files under `prefix` into the local render folder, so the preview reads the same data production does. Nothing is written to the bucket."""
     import boto3
 
     client = boto3.Session(profile_name=AWS_PROFILE, region_name="us-east-1").client("s3")
-    prefix = "_data/home-page/"
     count = 0
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=SITE_BUCKET, Prefix=prefix):
         for entry in page.get("Contents", []):
@@ -56,13 +60,23 @@ def copy_home_page_snapshot(output_directory: Path) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(client.get_object(Bucket=SITE_BUCKET, Key=entry["Key"])["Body"].read())
             count += 1
-    print(f"copied {count} home-page data files from the bucket (read only)")
+    print(f"copied {count} {what} files from the bucket (read only)")
+
+
+def copy_home_page_snapshot(output_directory: Path) -> None:
+    """The site's `_data/home-page/` files (the References, the conversations), so the preview draws Findings, Worth Watching and the conversation rail from the same data production does."""
+    copy_site_data(output_directory, "_data/home-page/", "home-page data")
+
+
+def copy_knowledge_snapshot(output_directory: Path) -> None:
+    """The site's `_data/knowledge/` files (the trend and neighbours of each Concept page), read only, as the home-page data is."""
+    copy_site_data(output_directory, "_data/knowledge/", "knowledge snapshot")
+
 
 def add_demo_links() -> None:
     """Preview only: link the newest published Story to the next few as `see_also` (in memory, on top of what the backend holds) so the rail, See also and Posts can be seen
     before anyone has written such links. Nothing is saved anywhere."""
     from papyrus_content.projection import source
-    from papyrus_content.projection.site_relations import SiteRelations
 
     original = source.read_site_relations
 
@@ -76,7 +90,7 @@ def add_demo_links() -> None:
         for other in ids[1:8]:
             related.setdefault(ids[0], []).append(other)
             related.setdefault(other, []).append(ids[0])
-        return SiteRelations(based_on=found.based_on, concepts=found.concepts, related={key: tuple(dict.fromkeys(value)) for key, value in related.items()})
+        return dataclasses.replace(found, related={key: tuple(dict.fromkeys(value)) for key, value in related.items()})
 
     source.read_site_relations = with_demo
     print("demo links on: the newest Story is see_also-linked to the next seven (preview only, in memory)")
@@ -100,6 +114,92 @@ def add_demo_references(path: str) -> None:
 
     standard_projector.StandardMarkusProjector._page = with_demo
     print(f"demo related references on for {len(demo)} stories (preview only, in memory)")
+
+
+def use_new_concept_template() -> None:
+    """Preview only: production still holds the old body of every Concept page (a "Related coverage" list), which the wiki sync replaces at the release. Draw each published wiki page of
+    an editor Concept with the body the sync will write (`papyrus_content.knowledge_wiki.pages.entity_body`), in memory, keeping its front matter. Nothing is saved anywhere."""
+    from papyrus_content.knowledge_snapshot.keys import kind_key
+    from papyrus_content.knowledge_wiki.pages import CONCEPT_KIND, entity_body
+    from papyrus_content.projection.source import PublishedContentSource
+    from papyrus_content.projection.standard.markdown import FRONT_MATTER
+
+    original = PublishedContentSource._projected
+    redrawn = [0]
+
+    def projected(self, row):
+        item = original(self, row)
+        front = item.summary.front_matter
+        if item.summary.type != "wiki_page" or not front.get("entityKey") or kind_key(str(front.get("kind") or "")) != CONCEPT_KIND:
+            return item
+        match = FRONT_MATTER.match(item.source_text)
+        body = entity_body(str(front.get("title") or front["entityKey"]), str(front["kind"]), front.get("entityAliases") or [], front.get("description"), str(front["entityKey"]), front.get("annotations"))
+        redrawn[0] += 1
+        return dataclasses.replace(item, source_text=(item.source_text[:match.end()] if match else "") + body)
+
+    PublishedContentSource._projected = projected
+    print("preview: editor Concept pages drawn with the new body (the index first), in memory; the stored pages are not changed")
+
+
+RELATIONS_SEEN: dict = {}
+
+
+def watch_relations() -> None:
+    """Preview only: remember the Story relations of the render (for `--concept-report`) and nothing else."""
+    from papyrus_content.projection import source
+
+    original = source.read_site_relations
+
+    def watching(client, stories, page_slugs):
+        stories = list(stories)
+        found = original(client, stories, page_slugs)
+        RELATIONS_SEEN.update(relations=found, stories=stories)
+        return found
+
+    source.read_site_relations = watching
+
+
+def add_demo_concept_relations(references_file: str | None, stories_file: str | None) -> None:
+    """Preview only: tag References (a JSON file {concept slug: [public Reference key, ...]}) and Stories ({concept slug: [Story item id, ...]}) with Concepts, in memory, on top of
+    what the backend holds, because no Reference has been tagged with a Concept in production yet. Nothing is saved anywhere."""
+    from papyrus_content.projection import source
+
+    demo_references = json.loads(Path(references_file).read_text(encoding="utf-8")) if references_file else {}
+    demo_stories = json.loads(Path(stories_file).read_text(encoding="utf-8")) if stories_file else {}
+    original = source.read_site_relations
+
+    def with_demo(client, stories, page_slugs):
+        stories = list(stories)
+        found = original(client, stories, page_slugs)
+        published = {item_id for item_id, *_rest in stories}
+        concept_references = {slug: tuple(keys) for slug, keys in found.concept_references.items()}
+        for slug, keys in demo_references.items():
+            concept_references[slug] = tuple(dict.fromkeys([*concept_references.get(slug, ()), *keys]))
+        concept_stories = {slug: tuple(ids) for slug, ids in found.concept_stories.items()}
+        concepts = {item: tuple(slugs) for item, slugs in found.concepts.items()}
+        for slug, ids in demo_stories.items():
+            concept_stories[slug] = tuple(dict.fromkeys([*concept_stories.get(slug, ()), *(item for item in ids if item in published)]))
+            for item in ids:
+                if item in published:
+                    concepts[item] = tuple(dict.fromkeys([*concepts.get(item, ()), slug]))
+        return dataclasses.replace(found, concept_references=concept_references, concept_stories=concept_stories, concepts=concepts)
+
+    source.read_site_relations = with_demo
+    print(f"preview: demo Concept tags on, in memory: References for {len(demo_references)} Concepts, Stories for {len(demo_stories)} (nothing is saved)")
+
+
+def report_concepts(stars: dict[str, int]) -> None:
+    """Which Concept lists how many Stories, and how many of them are rated 5 stars (a Story the render read: the private ratings are printed here and nowhere else)."""
+    found, stories = RELATIONS_SEEN.get("relations"), RELATIONS_SEEN.get("stories") or []
+    if found is None:
+        return
+    lineage = {item_id: lineage_id for item_id, lineage_id, *_rest in stories}
+    print("concepts (stories listed, of them rated 5 / 4 stars, references tagged):")
+    for slug, ids in sorted(found.concept_stories.items(), key=lambda row: -len(row[1])):
+        rated = [stars.get(lineage.get(item_id, ""), 0) for item_id in ids]
+        print(f"  {slug}\t{len(ids)}\t{sum(1 for value in rated if value == 5)}\t{sum(1 for value in rated if value == 4)}\t{len(found.concept_references.get(slug, ()))}")
+    for slug in sorted(set(found.concept_references) - set(found.concept_stories)):
+        print(f"  {slug}\t0\t0\t0\t{len(found.concept_references[slug])}")
 
 
 DEMO_SECTION_COUNT = 5
@@ -191,7 +291,7 @@ def add_public_languages(tags: list[str]) -> None:
     print(f"preview: {', '.join(wanted)} served as public in this render only (in memory; the stored languages.public setting is not changed)")
 
 
-def render(output_directory: Path) -> None:
+def render(output_directory: Path, report_concepts_too: bool = False) -> None:
     from papyrus_content import project_commands as commands
     from papyrus_content.projection.engine import project_all
     from papyrus_content.projection.story_stars import MemoryStarStore
@@ -210,6 +310,8 @@ def render(output_directory: Path) -> None:
     print(f"rendered {written} pages from production content, with {len(stars)} star ratings; errors: {len(report.errors)}")
     for error in report.errors[:5]:
         print("error:", error)
+    if report_concepts_too:
+        report_concepts(stars)
 
 
 def serve(directory: Path, port: int) -> None:
@@ -254,6 +356,10 @@ def main() -> None:
     parser.add_argument("--demo-video-sections", action="store_true", help="preview only: file videos that carry no section under the first five sections in memory, so the Videos page's section rows can be seen")
     parser.add_argument("--public-language", action="append", default=[], metavar="TAG", help="preview only: serve this enabled language (es-419) as public in the render, in memory; repeat for several. The stored setting is never changed")
     parser.add_argument("--skip-unavailable-story-history", action="store_true", help="preview only: leave out a story history that cannot be built (retired media bucket, an unreadable video address), instead of stopping the render")
+    parser.add_argument("--new-concept-template", action="store_true", help="preview only: draw each editor Concept's wiki page with the new body (the index of its Stories and Findings first), in memory")
+    parser.add_argument("--demo-concept-references", help="preview only: a JSON file {concept slug: [public Reference key, ...]} to tag References with Concepts in memory")
+    parser.add_argument("--demo-concept-stories", help="preview only: a JSON file {concept slug: [Story item id, ...]} to tag Stories with Concepts in memory")
+    parser.add_argument("--concept-report", action="store_true", help="print which Concept lists how many Stories after the render (the private star counts are printed, never written)")
     parser.add_argument("--no-render", action="store_true", help="serve the last render without rendering again")
     arguments = parser.parse_args()
     if arguments.papyrus_src:
@@ -269,10 +375,17 @@ def main() -> None:
         add_demo_references(arguments.demo_references)
     if arguments.demo_video_sections:
         add_demo_video_sections()
+    if arguments.new_concept_template:
+        use_new_concept_template()
+    if arguments.demo_concept_references or arguments.demo_concept_stories:
+        add_demo_concept_relations(arguments.demo_concept_references, arguments.demo_concept_stories)
+    if arguments.concept_report:
+        watch_relations()   # after the demo tags, so the report counts what the pages draw
     if not arguments.no_render:
         output_directory.mkdir(parents=True, exist_ok=True)
         copy_home_page_snapshot(output_directory)
-        render(output_directory)
+        copy_knowledge_snapshot(output_directory)
+        render(output_directory, arguments.concept_report)
     serve(output_directory, arguments.port)
 
 

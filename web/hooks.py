@@ -936,7 +936,7 @@ def _concepts_html(entry, page, terms: dict) -> str:
         href = terms.get(_hashtag_key(tag))
         if href and href not in known:
             known.add(href)
-            found.append((href, tag, len(_stories_using(page, _hashtag_key(tag)))))
+            found.append((href, tag, _story_use_counts(page).get(_hashtag_key(tag), 0)))
     if not found:
         return ""
     found.sort(key=lambda row: (-row[2], row[1].casefold()))
@@ -990,21 +990,8 @@ def _source_tile(source) -> str:
             f'<span class="mom-source-title">{_e(source["title"])}</span>{summary}</a>')
 
 
-def _stories_using(page, term_key: str) -> list:
-    return [
-        entry for entry in page.entries
-        if not _is_wiki(entry) and any(_hashtag_key(tag) == term_key for tag in entry.tags)
-    ]
-
-
 def _wiki_main(page) -> str:
     entry = page.entry
-    stories = _stories_using(page, _hashtag_key(entry.title))
-    stories_html = (
-        '<section class="mom-wiki-stories" aria-labelledby="mom-wiki-stories-h"><h2 id="mom-wiki-stories-h" class="mom-panel-head">Stories that use this term</h2>'
-        f'<div class="mom-story-grid">{"".join(_story_card(story, "small") for story in stories)}</div></section>'
-        if stories else ""
-    )
     superseded = STOCK_SUPERSEDED.search(page.wiki_stamp)
     rail_ad = _advertisement_html(page, "half-page", 0, "wiki-rail")
     in_flow_ad = f'<div class="mom-ad-in-flow">{_advertisement_html(page, "story", 0, "wiki-rail")}</div>' if rail_ad else ""
@@ -1016,7 +1003,7 @@ def _wiki_main(page) -> str:
         f'<h1 class="mom-term"><span class="mom-term-hash" aria-hidden="true">#</span>{_e(entry.title)}</h1>{_translation_line(page)}</header>'
         + (superseded.group(0) if superseded else "")
         + f'<div class="mom-article-body mom-wiki-body">{_body_of(page)}</div>'
-        f"{in_flow_ad}{stories_html}{page.wiki_footer}</article>{rail}"
+        f"{in_flow_ad}{page.wiki_footer}</article>{rail}"
         "</div>"
     )
 
