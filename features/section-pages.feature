@@ -159,5 +159,5 @@ Feature: Every newsroom section has a page
     And the file "security/index.md" contains "Synthetic Security article 1"
 
   Scenario: An article's section label leads to the section's page
-    When I open the page "/articles/synthetic-security-article-1/"
+    When I open the page "/articles/bad22de8/synthetic-security-article-1/"
     Then the page contains "<a class="mom-kicker" href="/security/">Privacy &amp; Security</a>"

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from preview_spimes import project_controlled_stories
 
+from projection_support import stored_path, story_address
 from history_pages import expand_history, files_reader, site_reader
 
 
@@ -23,8 +24,8 @@ def edition(context):
 @when("a reader opens each story in that edition")
 def stories(context):
     context.spime_pages = []
-    for route in ("articles/the-town-project", "posts/the-budget-notice"):
-        page = html.parse(context.spime_site / route / "index.html")
+    for base, slug in (("articles", "the-town-project"), ("posts", "the-budget-notice")):
+        page = html.parse(context.spime_site / stored_path(story_address(context.spime_site, base, slug)).strip("/") / "index.html")
         pointers = page.xpath('//details[@class="spime"]/@data-spime-url')
         assert len(pointers) == 1 and pointers[0].startswith("/_story-history/"), pointers
         assert not page.xpath('//details[@class="spime"]//li'), "the history loads on demand, not inline"
@@ -55,7 +56,7 @@ def diff(context):
 
 @when("a reader opens the post whose source material was suppressed")
 def post(context):
-    page = html.parse(context.spime_site / "posts/the-budget-notice/index.html")
+    page = html.parse(context.spime_site / stored_path(story_address(context.spime_site, "posts", "the-budget-notice")).strip("/") / "index.html")
     expand_history(page.getroot(), site_reader(context.spime_site))
     context.spime_post = html.tostring(page, encoding="unicode")
     history = context.spime_site / "_story-history"

@@ -39,9 +39,9 @@ Feature: No text on the site is too small to read
       | /security/                                           | 1440  |
       | /field-notes/                                        | 375   |
       | /field-notes/                                        | 820   |
-      | /field-notes/the-agents-are-writing-the-benchmarks-now/ | 375   |
-      | /field-notes/the-agents-are-writing-the-benchmarks-now/ | 820   |
-      | /field-notes/the-agents-are-writing-the-benchmarks-now/ | 1440  |
+      | /field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/ | 375   |
+      | /field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/ | 820   |
+      | /field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/ | 1440  |
       | /wiki/                                               | 375   |
       | /wiki/durable-execution/                             | 375   |
       | /wiki/durable-execution/                             | 820   |

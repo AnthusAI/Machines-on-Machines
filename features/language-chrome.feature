@@ -18,11 +18,11 @@ Feature: The site's chrome is in the reader's language only, and a language with
 
     Examples:
       | page                                  | prefix | articles                | posts                   | findings      | videos      | conversations      | concepts       | labels                                                          |
-      | /es/field-notes/dirigir-una-historia/ | /es/   | /es/articulos/          | /es/publicaciones/      | /es/findings/ | /es/videos/ | /es/conversations/ | /es/conceptos/ | Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos |
-      | /zh/field-notes/如何引导一篇报道/     | /zh/   | /zh/%E6%96%87%E7%AB%A0/ | /zh/%E5%8A%A8%E6%80%81/ | /zh/findings/ | /zh/videos/ | /zh/conversations/ | /wiki/         | 文章, 动态, 发现, 视频, 对话, 概念 英文                              |
+      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | /es/   | /es/articulos/          | /es/publicaciones/      | /es/findings/ | /es/videos/ | /es/conversations/ | /es/conceptos/ | Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos |
+      | /zh/field-notes/0b7fb74e/如何引导一篇报道/     | /zh/   | /zh/%E6%96%87%E7%AB%A0/ | /zh/%E5%8A%A8%E6%80%81/ | /zh/findings/ | /zh/videos/ | /zh/conversations/ | /wiki/         | 文章, 动态, 发现, 视频, 对话, 概念 英文                              |
 
   Scenario: The menu and the footer are in the language and stay under its prefix
-    When I open the language page "/es/field-notes/dirigir-una-historia/"
+    When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
     Then the menu names "Inicio, Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos" with lines in the language
     And the footer reads "Hallazgos, Conversaciones, Acerca de en inglés, Correcciones en inglés, RSS, Para agentes en inglés, Privacidad, Configuración de cookies" with the feed of the language
     And the engine's chrome is in the language: "Saltar al contenido principal", "Compartir", "Cookies y análisis", "Aceptar todo"
@@ -33,22 +33,22 @@ Feature: The site's chrome is in the reader's language only, and a language with
 
     Examples:
       | page                                  | sentence                           | words              | original                    |
-      | /es/field-notes/dirigir-una-historia/ | Traducido por IA del original en inglés | original en inglés | /field-notes/steer-a-story/ |
-      | /zh/field-notes/如何引导一篇报道/     | 由 AI 翻译自英文原文                | 英文原文           | /field-notes/steer-a-story/ |
+      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | Traducido por IA del original en inglés | original en inglés | /field-notes/0b7fb74e/steer-a-story/ |
+      | /zh/field-notes/0b7fb74e/如何引导一篇报道/     | 由 AI 翻译自英文原文                | 英文原文           | /field-notes/0b7fb74e/steer-a-story/ |
       | /es/conceptos/evaluaciones-de-agentes/ | Traducido por IA del original en inglés | original en inglés | /wiki/agent-evals/          |
 
   Scenario: The original and a page that is not a translation carry no such line
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the page has no translation line
 
   Scenario: A byline and a date use the language's own words and month names
-    When I open the language page "/es/field-notes/dirigir-una-historia/"
+    When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
     Then the byline reads "Por varios bots y Ada Reader · 27 de octubre de 2026"
-    When I open the language page "/zh/field-notes/如何引导一篇报道/"
+    When I open the language page "/zh/field-notes/0b7fb74e/如何引导一篇报道/"
     Then the byline reads "作者：多个机器人 和 Ada Reader · 2026年10月27日"
 
   Scenario: A reviewed translation's byline does not name its reviewer
-    When I open the language page "/es/field-notes/ejecutar-un-monitor/"
+    When I open the language page "/es/field-notes/f42426fc/ejecutar-un-monitor/"
     Then the byline reads "Por varios bots y Ada Reader · 27 de octubre de 2026"
 
   Scenario: The Concepts page of a language is at its prefix plus concepts, and the nav marks it as current
@@ -83,18 +83,18 @@ Feature: The site's chrome is in the reader's language only, and a language with
 
   Scenario: A language's section lists only its own stories
     When I open the language page "/es/field-notes/"
-    Then the list links to "/es/field-notes/dirigir-una-historia/" and "/es/field-notes/ejecutar-un-monitor/" and to no English page
+    Then the list links to "/es/field-notes/0b7fb74e/dirigir-una-historia/" and "/es/field-notes/f42426fc/ejecutar-un-monitor/" and to no English page
     When I open the language page "/es/publicaciones/"
     Then the page lists no story
 
   Scenario: The section's title is the section's title in the language
-    When I open the language page "/es/field-notes/dirigir-una-historia/"
+    When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
     Then the section label reads "Notas de campo"
     When I open the language page "/zh/field-notes/"
     Then the section label reads "现场笔记"
 
   Scenario: The primary language's chrome and addresses do not change
-    When I open the language page "/field-notes/steer-a-story/"
+    When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the navigation reads "Articles, Posts, Findings, Videos, Conversations, Concepts" and nothing else
     And the navigation links go to "/articles/", "/posts/", "/findings/", "/videos/", "/conversations/" and "/wiki/"
     And the footer reads "Findings, Conversations, About, Corrections, RSS, For agents, Privacy, Cookie settings" with the feed of the language

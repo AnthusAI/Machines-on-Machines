@@ -76,7 +76,7 @@ def step_panel(context):
 
 @then('the article "{slug}" links directly to a video rated two stars or lower')
 def step_article_links(context, slug):
-    found = list(context.case_directory.glob(f"**/{slug}/index.html"))
+    found = [page for page in context.case_directory.glob("**/index.html") if re.search(rf'<link rel="canonical" href="[^"]*/{re.escape(slug)}/"', page.read_text(encoding="utf-8"))]
     assert found, f"{slug} was not projected"
     markup = found[0].read_text(encoding="utf-8")
     context.linked_address = next((address for address in _excluded(context) if _mentions(markup, address)), None)

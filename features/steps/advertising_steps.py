@@ -213,7 +213,7 @@ IN_CONTENT_PARAGRAPH_FOR_CASES = {"story": 4, "pullquote": 3, "aside": 2}
 def step_article_with_unit(context, unit):
     """A real article's ad is chosen by its address, so the case page is the fixture article with the named unit set where an article would carry it."""
     import hooks
-    article = (context.output_directory / "field-notes" / "durable-execution-for-agents" / "index.html").read_text(encoding="utf-8")
+    article = (context.output_directory / "field-notes" / "998b7482" / "index.html").read_text(encoding="utf-8")
     article = re.sub(r'<aside class="mom-ad.*?</aside>', "", article, flags=re.S)
     ad = hooks._advertisements()[0]
     start = article.index('<article class="markus-document">')

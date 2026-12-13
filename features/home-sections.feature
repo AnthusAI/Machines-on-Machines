@@ -152,8 +152,8 @@ Feature: The home page is made of whole sections, and videos, conversations and 
       | /conversations/                | index   |
       | /about/                        | index   |
       | /corrections/                  | index   |
-      | /articles/synthetic-law-policy-article-1/ | content |
-      | /posts/synthetic-gaming-post-1/ | content |
+      | /articles/b7cb34dd/synthetic-law-policy-article-1/ | content |
+      | /posts/2e12a5fb/synthetic-gaming-post-1/ | content |
       | /wiki/durable-execution/       | content |
 
   Scenario: Footer variants by page kind: an article, a post and a wiki term get the content footer, and an unlisted kind gets the index footer

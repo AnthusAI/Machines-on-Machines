@@ -14,8 +14,8 @@ import mom_components as mom  # noqa: E402
 from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_directory  # noqa: E402
 
 ADS_FILE = REPOSITORY_ROOT / "web" / "ads.json"
-LONG_ARTICLE = "/field-notes/durable-execution-for-agents/"
-SHORT_ARTICLE = "/field-notes/a-team-byline-and-no-picture/"
+LONG_ARTICLE = "/field-notes/998b7482/durable-execution-for-agents/"
+SHORT_ARTICLE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
 EXAMPLE_ASSET = "/assets/ads/papyrus-newsroom-half-page.webp"  # a real file, so the example ads pass the check that an asset exists
 PICTURE = {"src": EXAMPLE_ASSET, "alt": "Example Co: an example creative with some words", "width": 300, "height": 250}
 BAND_IMAGES = {"wide": {**PICTURE, "width": 1263}, "medium": {**PICTURE, "width": 728}, "column": {**PICTURE, "width": 618}, "narrow": {**PICTURE, "width": 358}}
