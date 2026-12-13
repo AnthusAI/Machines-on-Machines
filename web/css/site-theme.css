@@ -454,7 +454,8 @@ a.mom-hashtag:hover { text-decoration: underline; }
    reading measure the description keeps, so the front's main column and side column have room. */
 .mom-wiki-body { max-width: none; }
 .mom-wiki-term { max-width: 1280px; } /* room for the front's main column and its side column; the description and the header keep the reading measure */
-.mom-wiki-term > .mom-article-header, .mom-wiki-term > .papyrus-wiki-superseded { max-width: 920px; }
+/* On a page with an index every block of the article (the header, the body, the ad band, the footer) takes the index's own left edge and width; the reading measure applies to the description's text only (next rule) */
+.mom-wiki-term:has(.papyrus-concept-index) > * { max-width: none; margin-inline: 0; }
 .mom-wiki-body > .markus-document > :is(p, ul, ol, blockquote, h2, h3, h4), .mom-wiki-body > :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: var(--measure); }
 .papyrus-concept-index { display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-8) 0; min-width: 0; }
 .papyrus-concept-index > section { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
@@ -1671,7 +1672,8 @@ a.mom-hashtag:hover { text-decoration: underline; }
    reading measure the description keeps, so the front's main column and side column have room. */
 .mom-wiki-body { max-width: none; }
 .mom-wiki-term { max-width: 960px; } /* room for the front's main column and its side column; the description and the header keep the reading measure */
-.mom-wiki-term > .mom-article-header, .mom-wiki-term > .papyrus-wiki-superseded { max-width: 690px; }
+/* On a page with an index every block of the article (the header, the body, the ad band, the footer) takes the index's own left edge and width; the reading measure applies to the description's text only (next rule) */
+.mom-wiki-term:has(.papyrus-concept-index) > * { max-width: none; margin-inline: 0; }
 .mom-wiki-body > .markus-document > :is(p, ul, ol, blockquote, h2, h3, h4), .mom-wiki-body > :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: var(--measure); }
 .papyrus-concept-index { display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-8) 0; min-width: 0; }
 .papyrus-concept-index > section { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
