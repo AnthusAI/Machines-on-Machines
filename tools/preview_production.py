@@ -49,18 +49,24 @@ def read_star_ratings() -> dict[str, int]:
 
 
 def copy_site_data(output_directory: Path, prefix: str, what: str) -> None:
-    """Read-only: copy the site's published files under `prefix` into the local render folder, so the preview reads the same data production does. Nothing is written to the bucket."""
-    import boto3
+    """Read-only: copy the site's published files under `prefix` into the local render folder, so the preview reads the same data production does. Nothing is written to the bucket.
+    The files are fetched eight at a time with generous retries, because a few hundred small files over a flaky connection must not stop a preview."""
+    from concurrent.futures import ThreadPoolExecutor
 
-    client = boto3.Session(profile_name=AWS_PROFILE, region_name="us-east-1").client("s3")
-    count = 0
-    for page in client.get_paginator("list_objects_v2").paginate(Bucket=SITE_BUCKET, Prefix=prefix):
-        for entry in page.get("Contents", []):
-            target = output_directory / entry["Key"]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(client.get_object(Bucket=SITE_BUCKET, Key=entry["Key"])["Body"].read())
-            count += 1
-    print(f"copied {count} {what} files from the bucket (read only)")
+    import boto3
+    from botocore.config import Config
+
+    client = boto3.Session(profile_name=AWS_PROFILE, region_name="us-east-1").client("s3", config=Config(retries={"max_attempts": 10, "mode": "standard"}))
+    keys = [entry["Key"] for page in client.get_paginator("list_objects_v2").paginate(Bucket=SITE_BUCKET, Prefix=prefix) for entry in page.get("Contents", [])]
+
+    def fetch(key: str) -> None:
+        target = output_directory / key
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(client.get_object(Bucket=SITE_BUCKET, Key=key)["Body"].read())
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(fetch, keys))
+    print(f"copied {len(keys)} {what} files from the bucket (read only)")
 
 
 def copy_home_page_snapshot(output_directory: Path) -> None:

@@ -437,7 +437,7 @@ def _story_use_counts(page) -> dict:
                 for key in {_hashtag_key(tag) for tag in entry.tags}:
                     counts[key] = counts.get(key, 0) + 1
         return counts
-    return page.site.memo("story-use-counts", build) if page.site is not None else build()
+    return page.site.memo("story-use-counts", build) if getattr(page, "site", None) is not None else build()
 
 
 def _wiki_associations(entry, page) -> int | None:
