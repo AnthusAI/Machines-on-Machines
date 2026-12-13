@@ -896,5 +896,17 @@
       "vimeo",
       "instagram"
     ]
+  },
+  "redirects": {
+    "patterns": [
+      {
+        "pattern": "^/posts/paul-christiano-hinton-lectures-ai-takeover/(index\\.(html|md))?$",
+        "to": "/posts/openai-board-member-ai-accident-most-likely-cause-of-death/"
+      },
+      {
+        "pattern": "^/posts/openai-board-member-ai-accident-most-of-audience-will-die/(index\\.(html|md))?$",
+        "to": "/posts/openai-board-member-ai-accident-most-likely-cause-of-death/"
+      }
+    ]
   }
 }
