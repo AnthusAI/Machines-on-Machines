@@ -14,16 +14,16 @@ import subprocess
 from behave import given, then, when
 
 from image_ratio_steps import served_directory_origin  # noqa: E402
-from projection_support import REPOSITORY_ROOT, page_text, project_language_case  # noqa: E402
+from projection_support import REPOSITORY_ROOT, page_text, project_language_case, stored_path  # noqa: E402
 
 CHECK_SCRIPT = REPOSITORY_ROOT / "tools" / "check_language_switcher.cjs"
 LANGUAGE_SCRIPT = REPOSITORY_ROOT / "web" / "assets" / "mom-language.js"
 STYLESHEET_SOURCES = (REPOSITORY_ROOT / "design" / "system" / "components" / "bundle.css", REPOSITORY_ROOT / "web" / "css-src" / "site-theme.src.css")
 OPTION = re.compile(r'<a class="(?:mom|markus)-language-option[^"]*" href="([^"]*)" lang="([^"]*)" hreflang="([^"]*)" data-language="([^"]*)"( aria-current="true")?>'
                     r'<span class="(?:mom|markus)-language-name">([^<]*)</span>(<svg.*?</svg>)?</a>', re.S)
-ENGLISH = "/field-notes/steer-a-story/"
-SPANISH = "/es/field-notes/dirigir-una-historia/"
-CHINESE = "/zh/field-notes/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
+ENGLISH = "/field-notes/0b7fb74e/steer-a-story/"
+SPANISH = "/es/field-notes/0b7fb74e/dirigir-una-historia/"
+CHINESE = "/zh/field-notes/0b7fb74e/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
 NOTE_UNDO = "撤销"
 
 
@@ -346,7 +346,7 @@ def step_nothing(context):
 @then("there is no banner, the page stays and Chinese is not in the switcher")
 def step_no_banner(context):
     found = context.measured["noChinesePage"]
-    assert not found["banner"]["shown"] and found["page"]["path"] == "/field-notes/run-a-monitor/" and found["options"] == ["English", "Español"], found
+    assert not found["banner"]["shown"] and found["page"]["path"] == "/field-notes/f42426fc/run-a-monitor/" and found["options"] == ["English", "Español"], found
     assert not context.measured["untranslated"]["banner"]["present"] and not context.measured["untranslated"]["hasSwitcher"]
 
 
@@ -423,7 +423,7 @@ def step_undo(context):
 @then("a remembered language leaves a page that does not exist in it alone")
 def step_remembered_no_page(context):
     found = context.measured["rememberedButNoPage"]
-    assert found["page"]["path"] == "/field-notes/run-a-monitor/" and not found["banner"]["shown"], found
+    assert found["page"]["path"] == "/field-notes/f42426fc/run-a-monitor/" and not found["banner"]["shown"], found
 
 
 @when("a browser 1440 pixels wide that prefers Chinese opens the English page with storage blocked")
@@ -567,7 +567,7 @@ def step_list_english(context, one, other):
 
 def main_stories(page):
     main = page.split("<main", 1)[1].split("</main>", 1)[0]
-    return [html.unescape(href) for href in re.findall(r'<a [^>]*href="(/(?:es/|zh/)?field-notes/[^"/]+/)"', without_switcher(main))]
+    return [html.unescape(href) for href in re.findall(r'<a [^>]*href="(/(?:es/|zh/)?field-notes/[0-9a-f]{8}/[^"/]+/)"', without_switcher(main))]
 
 
 @then('the page has no marked link and no link into "{one}" or "{other}" outside the switcher')
@@ -579,20 +579,22 @@ def step_primary_unchanged(context, one, other):
 
 # ---------------------------------------------------------------------------------------------- slugs and Unicode addresses (features/language-slugs.feature)
 
-CHINESE_PAGE = "/zh/field-notes/如何引导一篇报道/"
-CHINESE_PAGE_ENCODED = "/zh/field-notes/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
+CHINESE_PAGE = "/zh/field-notes/0b7fb74e/如何引导一篇报道/"
+CHINESE_PAGE_ENCODED = "/zh/field-notes/0b7fb74e/%E5%A6%82%E4%BD%95%E5%BC%95%E5%AF%BC%E4%B8%80%E7%AF%87%E6%8A%A5%E9%81%93/"
 
 
 @then('the directory "{relative}" holds the Chinese page')
 def step_directory(context, relative):
-    page = (context.language_directory / relative / "index.html")
+    page = (context.language_directory / stored_path("/" + relative + "/").strip("/") / "index.html")
     assert page.is_file() and '<html lang="zh-Hans">' in page.read_text(encoding="utf-8").split("\n", 2)[1]
 
 
 @then('the server returns that page at "{address}"')
 def step_served(context, address):
     from urllib.request import urlopen
-    with urlopen(served_directory_origin(context.language_directory) + address) as response:
+    from urllib.parse import quote
+    # a plain static server stands for the bucket; the viewer function's id route (stored_path) names the page the address is answered from
+    with urlopen(served_directory_origin(context.language_directory) + quote(stored_path(address))) as response:
         assert response.status == 200 and "<html lang=\"zh-Hans\">" in response.read().decode("utf-8")[:300]
 
 

@@ -8,4 +8,4 @@ Feature: Translations are invisible until the site makes a language public
     Then no page of the site is under "es/" or "zh/"
     And no page of the site has a language switcher, a welcoming banner, a language script or an hreflang link
     And the sitemap lists no address under "/es/" or "/zh/"
-    And the English article "/field-notes/steer-a-story/" is where it always was and says its language is "en"
+    And the English article "/field-notes/0b7fb74e/steer-a-story/" is where it always was and says its language is "en"

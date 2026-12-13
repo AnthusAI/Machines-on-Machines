@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_directory  # noqa: E402
 
-ARTICLE = "/field-notes/the-agents-are-writing-the-benchmarks-now/"
-NO_IMAGE_ARTICLE = "/field-notes/a-team-byline-and-no-picture/"
-HUMAN_ARTICLE = "/field-notes/who-owns-an-agents-mistakes/"
+ARTICLE = "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
+NO_IMAGE_ARTICLE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
+HUMAN_ARTICLE = "/field-notes/22751557/who-owns-an-agents-mistakes/"
 PAPYRUS_VERSION = "6.24.0"
 
 
@@ -309,7 +309,7 @@ class ProjectedSiteTest(unittest.TestCase):
         self.assertNotIn("What the colors mean", article)
 
     def test_the_spine_tells_the_stylesheet_how_long_the_section_name_is(self):
-        article = page_text(self.out, "/field-notes/steer-a-story/")
+        article = page_text(self.out, "/field-notes/0c1c0bfa/steer-a-story/")
         self.assertIn("--mom-spine-characters: 20", article)  # "Machines on Field Notes"
         self.assertIn("Field Notes", article)
 
@@ -375,7 +375,7 @@ class ProjectedSiteTest(unittest.TestCase):
     def test_the_wiki_term_page_lists_the_stories_that_use_the_term(self):
         wiki = page_text(self.out, "/wiki/durable-execution/")
         self.assertIn("Stories that use this term", wiki)
-        self.assertIn("/field-notes/durable-execution-for-agents/", wiki)
+        self.assertIn("/field-notes/998b7482/durable-execution-for-agents/", wiki)
 
     def test_findings_opens_with_a_front_of_the_unfiled_sources_and_has_no_pending_panel(self):
         findings = page_text(self.out, "/findings/")

@@ -60,12 +60,12 @@ Feature: The Posts page shows the posts, grouped by section
     And the page "/posts/page/2/" was not projected
 
   Scenario: Posts keep their own pages, feed entries and sitemap entries
-    Then the file "sitemap.xml" contains "/posts/synthetic-security-post-2/"
+    Then the file "sitemap.xml" contains "/posts/15f62de6/synthetic-security-post-2/"
     And the file "sitemap.xml" contains "/posts/"
-    And the file "feed.xml" contains "/posts/synthetic-security-post-2/"
-    And the file "atom.xml" contains "/posts/synthetic-security-post-2/"
+    And the file "feed.xml" contains "/posts/15f62de6/synthetic-security-post-2/"
+    And the file "atom.xml" contains "/posts/15f62de6/synthetic-security-post-2/"
     And the file "posts/index.md" contains "Synthetic Security post 2"
-    When I open the page "/posts/synthetic-security-post-2/"
+    When I open the page "/posts/15f62de6/synthetic-security-post-2/"
     Then the page contains "Synthetic Security post 2"
 
   Scenario: A five-star post is first in its section and its section is first

@@ -46,5 +46,5 @@ Feature: A story card on an index page shows its date, not its byline
       | /security/    |
 
   Scenario: An article page keeps its byline
-    When I open the page "/field-notes/the-agents-are-writing-the-benchmarks-now/"
+    When I open the page "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
     Then the page contains "By various bots and Ada Reader"

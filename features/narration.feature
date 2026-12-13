@@ -6,7 +6,7 @@ Feature: Story narration is off until the site is configured
     Given the Machines on Machines site is projected from the fixtures
 
   Scenario: The committed site has no narration
-    When I open the page "/field-notes/a-team-byline-and-no-picture/"
+    When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
     Then the page does not contain "babul"
     And the page does not contain "mom-narration"
 

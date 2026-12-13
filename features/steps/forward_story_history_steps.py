@@ -8,6 +8,7 @@ from behave import then, when
 from lxml import html
 from PIL import Image, ImageChops
 
+from projection_support import stored_path, story_address
 from history_pages import expand_history, site_reader
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,11 +18,11 @@ FIXTURE = ROOT / "tests/fixtures/forward-spime"
 @when("the reader follows the town project article's link to the calibration chart story")
 def follow(context):
     context.forward = json.loads((FIXTURE / "fixture.json").read_text())
-    target = "/articles/" + context.forward["story"]["slug"] + "/"
-    start = html.parse(context.spime_site / "articles/the-town-project/index.html")
+    target = story_address(context.spime_site, "articles", context.forward["story"]["slug"])
+    start = html.parse(context.spime_site / stored_path(story_address(context.spime_site, "articles", "the-town-project")).strip("/") / "index.html")
     assert start.xpath('//a[@href=$target]', target=target)
     context.forward_route = target
-    context.forward_page = html.parse(context.spime_site / target.strip("/") / "index.html")
+    context.forward_page = html.parse(context.spime_site / stored_path(target).strip("/") / "index.html")
     pointers = context.forward_page.xpath('//details[@class="spime"]/@data-spime-url')
     assert len(pointers) == 1 and pointers[0].startswith("/_story-history/"), pointers
     assert not context.forward_page.xpath('//details[@class="spime"]//li'), "the history loads on demand, not inline"
@@ -76,7 +77,7 @@ def current_image(context):
     sources = context.forward_page.xpath('//article//img[not(ancestor::details)]/@src')
     final_source, = context.forward["assets"]
     stem = Path(final_source).stem
-    found = [urljoin(context.forward_route, src) for src in sources if stem in src]
+    found = [urljoin(stored_path(context.forward_route), src) for src in sources if stem in src]   # relative to where the page is stored (`/articles/<id>/`), which is where the renderer counted from
     assert found, sources
     for url in found:
         address = urlsplit(url)

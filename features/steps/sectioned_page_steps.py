@@ -138,7 +138,8 @@ def step_none_featured(context):
 
 @then('the file "{path}" contains "{text}"')
 def step_file_contains(context, path, text):
-    assert text in (context.output_directory / path).read_text(encoding="utf-8"), f"{path} lacks {text!r}"
+    stored = __import__("projection_support").stored_path("/" + path).lstrip("/")
+    assert text in (context.output_directory / stored).read_text(encoding="utf-8"), f"{path} lacks {text!r}"
 
 
 @then('the page "{route}" was not projected')
@@ -148,7 +149,8 @@ def step_not_projected(context, route):
 
 @then('the file "{path}" does not contain "{text}"')
 def step_file_lacks(context, path, text):
-    assert text not in (context.output_directory / path).read_text(encoding="utf-8"), f"{path} has {text!r}"
+    stored = __import__("projection_support").stored_path("/" + path).lstrip("/")
+    assert text not in (context.output_directory / stored).read_text(encoding="utf-8"), f"{path} has {text!r}"
 
 
 @then('the navigation lists "{labels}" in that order')

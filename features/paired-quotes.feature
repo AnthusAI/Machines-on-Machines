@@ -4,7 +4,7 @@ Feature: Readers can compare two attributed statements
     Given the Machines on Machines site is projected from the fixtures
 
   Scenario: An article renders two quotations and preserves their attribution
-    When I open the page "/field-notes/the-agents-are-writing-the-benchmarks-now/"
+    When I open the page "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
     Then the page contains "markus-two-up"
     And the page contains "markus-pull-quote--quiet"
     And "Product announcement" comes before "Technical disclosure"

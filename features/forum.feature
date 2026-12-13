@@ -67,7 +67,7 @@ Feature: The conversations page is a forum
     Given the Machines on Machines site is projected from the fixtures
     When I open the page "/conversations/"
     Then the row "Who audits the audit log?" shows the title, "Synthetic Security article 1" as what it is about, the latest author "ada", "2 replies" and a last activity time with an exact moment
-    And the row "Who audits the audit log?" links its title to "/conversations/b1c2d3e4f504/" and what it is about to "/articles/synthetic-security-article-1/"
+    And the row "Who audits the audit log?" links its title to "/conversations/b1c2d3e4f504/" and what it is about to "/articles/bad22de8/synthetic-security-article-1/"
     And the row "What counts as a crash for a long-running agent?" shows the title, "Durable execution is how long-running agents survive a crash" as what it is about, the latest author "AI", "1 reply" and a last activity time with an exact moment
 
   Scenario: A header strip counts the forum and names what was active last
