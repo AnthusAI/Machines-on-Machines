@@ -80,7 +80,7 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
 /* ===== NAV END ===== */
 
 /* Page frame */
-.mom-page { box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-12) var(--space-12); }
+.mom-page, .markus-notifications-page { box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-12) var(--space-12); }
 .mom-page-head { display: flex; flex-direction: column; gap: var(--space-3); max-width: 900px; margin-bottom: var(--space-10); }
 .mom-page-title { margin: 0; font: 400 clamp(52px, 7vw, 92px) / 0.92 var(--font-display); text-transform: uppercase; text-wrap: balance; }
 .mom-dek { margin: 0; font: 400 24px / 1.45 var(--font-text); max-width: var(--measure); }
@@ -615,7 +615,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 .mom-footer-tagline { margin: 0; font: 400 22px / 1.1 var(--font-display); text-transform: uppercase; }
 .mom-footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-5); font-weight: 800; }
 .mom-footer-note { margin: 0; font: 600 14px / 1.4 var(--font-text); color: var(--ink-muted); }
-.mom-prose-page { max-width: var(--measure); margin-inline: auto; }
+.mom-prose-page, .markus-notifications-page { max-width: var(--measure); margin-inline: auto; }
 
 /* Tablet and phone: one column, a spine that becomes a bar, and the gutter the design asks for */
 @media (max-width: 899px) {
@@ -625,7 +625,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 @media (max-width: 899px) {
   .mom-nav { padding: var(--space-2) var(--space-4); }
   .mom-page-actions-row { padding: var(--space-3) var(--space-4) 0; }
-  .mom-page { padding: var(--space-6) var(--space-4) var(--space-10); }
+  .mom-page, .markus-notifications-page { padding: var(--space-6) var(--space-4) var(--space-10); }
   .home-page-thread-page.mom-topic { padding: var(--space-6) var(--space-4) var(--space-10); }
   .mom-article { padding: var(--space-6) var(--space-4) var(--space-10); }
   .markus-site-footer { padding: var(--space-8) var(--space-4); }
@@ -1204,3 +1204,6 @@ body.mom .home-page-excerpt { font-size: 17px; }
 :lang(zh-Hans) .mom-section-title [lang="en"], :lang(zh-Hans) .papyrus-group-title [lang="en"] { font-weight: 400; text-transform: uppercase; line-height: 1; letter-spacing: normal; }
 .mom-nav-pill .mom-link-language, .mom-menu-name .mom-link-language, .mom-footer-links .mom-link-language { margin-inline-start: 0.4em; opacity: 0.8; }
 :lang(zh-Hans) :is(.mom-band-word, .mom-band-on):not(:lang(en)) { font-weight: 800; letter-spacing: 0; line-height: 1.1; font-style: normal; }
+
+/* The notifications form and pages (the Papyrus plugin's own stylesheet) take the publication's brand for the Subscribe button and chosen lists. */
+.markus-notifications-page, papyrus-notifications { --papyrus-button-bg: var(--brand); --papyrus-button-ink: var(--on-brand); --papyrus-radius: var(--radius-lg); }
