@@ -712,6 +712,24 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-home-rail { grid-column: 1 / -1; grid-row: 2; margin-right: 0; }
 }
 
+/* Very wide windows: one column of section groups that grows in steps and stops. The page is centred at 1680 real pixels (2240 designed) from 1840 real pixels
+   of window (2453 designed) and at 1920 real (2560 designed) from 2200 real (2933 designed). Gutters, the gap between cards and card headlines grow a little with the
+   window (px lengths here are scaled to 75% with everything else; vw is not). The navigation bar and the page's action row follow the page's edges. */
+@media (min-width: 1840px) {
+  .mom-page, .markus-notifications-page { --space-5: clamp(20px, 1.3vw, 28px); padding-inline: clamp(var(--space-12), 3.2vw, 72px); }
+  .mom-story-card:not(.mom-story-card-lead) .mom-story-card-headline { font-size: clamp(24px, 1.25vw, 28px); line-height: round(up, 1.17em, var(--rhythm)); }
+  .mom-story-card-small .mom-story-card-headline { font-size: clamp(20px, 1.05vw, 24px); }
+  .mom-post-line-title, .mom-source-title { font-size: clamp(17px, 0.95vw, 20px); }
+}
+@media (min-width: 2453px) {
+  .mom-page, .markus-notifications-page { max-width: 2240px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2240px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
+}
+@media (min-width: 2933px) {
+  .mom-page, .markus-notifications-page { max-width: 2560px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2560px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
+}
+
 /* A card with a Night image draws both; the theme picks one, and a person's choice beats the system's */
 .mom-card-image-day, .mom-card-image-night { display: contents; }
 .mom-card-image-night { display: none; }
@@ -1095,7 +1113,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1; min-width: 0; padding: var(--space-6); box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .mom-home-posts .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); }
 /* Narrower than very wide: whole rows of posts across the panel, each a small 16:9 cover beside its title and date. One column of three on a phone, two
-   of two on a tablet and a laptop, three of two on a wide laptop. */
+   of two on a tablet and a laptop, three of two on a wide laptop, four of two from 1840px. */
 .mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 .mom-home-posts-list > .rh-brief-cover { grid-template-columns: 112px minmax(0, 1fr); }
 .mom-home-posts-list > .rh-brief-cover .mom-media { width: 100%; }
@@ -1110,6 +1128,11 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-home-posts-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
+}
+@media (min-width: 1840px) {
+  .mom-home-posts-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: grid; }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 9) { display: none; }
 }
 /* The posts the column above shows are left out of the section, which then shows its first twelve of the rest */
 .rh-posts .rh-brief-list > .rh-brief:nth-child(n + 13) { display: none; }
@@ -1135,12 +1158,15 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-rail-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); }
 @media (max-width: 639px) { .mom-article-rail { padding: 0 var(--space-4) var(--space-10); } }
 @media (min-width: 825pt) {
-  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) 420px; column-gap: var(--space-7); justify-content: center; align-items: start; }
+  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) var(--mom-article-rail-width, 420px); column-gap: var(--space-7); justify-content: center; align-items: start; }
   .mom-has-article-rail > .mom-article { margin: 0; }
   .mom-has-article-rail > .mom-article-rail { max-width: none; margin: 0; padding: var(--space-10) var(--space-12) var(--space-12) 0; }
   .mom-rail-cards { grid-template-columns: minmax(0, 1fr); }
-  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + 420px + var(--space-7) - 2 * var(--space-12)); }
+  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + var(--mom-article-rail-width, 420px) + var(--space-7) - 2 * var(--space-12)); }
 }
+
+/* From 1840px the side column has more room (up to 560px designed) while the text keeps its measure */
+@media (min-width: 1840px) { body:has(.mom-article-rail) { --mom-article-rail-width: clamp(420px, 24vw, 560px); } }
 
 /* Related findings (related References): quiet text tiles, a third look beside the large article cards and the compact post rows. They lead out of the site, so they carry the external-link icon and are never louder than our own work. */
 .mom-rail-sources { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -1157,11 +1183,17 @@ body.mom .home-page-excerpt { font-size: 17px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
-/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
-   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
-   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+/* The card holds three videos. From 2400px designed (1800 real) it spans its whole group, under the lead and the side column whichever is taller, and shows all
+   three, so the width beside the lead's column is not left blank. Narrower it shows two, as before, and a section with only two videos keeps the lead's two thirds
+   from 2400px, so its two cards stay laptop-sized. */
+@media (max-width: 2399px) {
+  .mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }
+}
+@media (min-width: 640px) and (max-width: 2399px) {
+  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 2400px) {
-  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+  .rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count="3"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
 }
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
 .mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
@@ -1914,6 +1946,24 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-home-rail { grid-column: 1 / -1; grid-row: 2; margin-right: 0; }
 }
 
+/* Very wide windows: one column of section groups that grows in steps and stops. The page is centred at 1680 real pixels (2240 designed) from 1840 real pixels
+   of window (2453 designed) and at 1920 real (2560 designed) from 2200 real (2933 designed). Gutters, the gap between cards and card headlines grow a little with the
+   window (px lengths here are scaled to 75% with everything else; vw is not). The navigation bar and the page's action row follow the page's edges. */
+@media (min-width: 1380px) {
+  .mom-page, .markus-notifications-page { --space-5: clamp(15px, 1.3vw, 21px); padding-inline: clamp(var(--space-12), 3.2vw, 54px); }
+  .mom-story-card:not(.mom-story-card-lead) .mom-story-card-headline { font-size: clamp(18px, 1.25vw, 21px); line-height: round(up, 1.17em, var(--rhythm)); }
+  .mom-story-card-small .mom-story-card-headline { font-size: clamp(15px, 1.05vw, 18px); }
+  .mom-post-line-title, .mom-source-title { font-size: clamp(12.75px, 0.95vw, 15px); }
+}
+@media (min-width: 1839.75px) {
+  .mom-page, .markus-notifications-page { max-width: 1680px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 1680px) / 2 + clamp(var(--space-12), 3.2vw, 54px)); }
+}
+@media (min-width: 2199.75px) {
+  .mom-page, .markus-notifications-page { max-width: 1920px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 1920px) / 2 + clamp(var(--space-12), 3.2vw, 54px)); }
+}
+
 /* A card with a Night image draws both; the theme picks one, and a person's choice beats the system's */
 .mom-card-image-day, .mom-card-image-night { display: contents; }
 .mom-card-image-night { display: none; }
@@ -2297,7 +2347,7 @@ body.mom .home-page-excerpt { font-size: 14px; }
 .mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1; min-width: 0; padding: var(--space-6); box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .mom-home-posts .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); }
 /* Narrower than very wide: whole rows of posts across the panel, each a small 16:9 cover beside its title and date. One column of three on a phone, two
-   of two on a tablet and a laptop, three of two on a wide laptop. */
+   of two on a tablet and a laptop, three of two on a wide laptop, four of two from 1840px. */
 .mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 .mom-home-posts-list > .rh-brief-cover { grid-template-columns: 84px minmax(0, 1fr); }
 .mom-home-posts-list > .rh-brief-cover .mom-media { width: 100%; }
@@ -2312,6 +2362,11 @@ body.mom .home-page-excerpt { font-size: 14px; }
   .mom-home-posts-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
+}
+@media (min-width: 1380px) {
+  .mom-home-posts-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: grid; }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 9) { display: none; }
 }
 /* The posts the column above shows are left out of the section, which then shows its first twelve of the rest */
 .rh-posts .rh-brief-list > .rh-brief:nth-child(n + 13) { display: none; }
@@ -2337,12 +2392,15 @@ body.mom .home-page-excerpt { font-size: 14px; }
 .mom-rail-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); }
 @media (max-width: 479.25px) { .mom-article-rail { padding: 0 var(--space-4) var(--space-10); } }
 @media (min-width: 825pt) {
-  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 690px) 315px; column-gap: var(--space-7); justify-content: center; align-items: start; }
+  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 690px) var(--mom-article-rail-width, 315px); column-gap: var(--space-7); justify-content: center; align-items: start; }
   .mom-has-article-rail > .mom-article { margin: 0; }
   .mom-has-article-rail > .mom-article-rail { max-width: none; margin: 0; padding: var(--space-10) var(--space-12) var(--space-12) 0; }
   .mom-rail-cards { grid-template-columns: minmax(0, 1fr); }
-  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(690px + 315px + var(--space-7) - 2 * var(--space-12)); }
+  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(690px + var(--mom-article-rail-width, 315px) + var(--space-7) - 2 * var(--space-12)); }
 }
+
+/* From 1840px the side column has more room (up to 560px designed) while the text keeps its measure */
+@media (min-width: 1380px) { body:has(.mom-article-rail) { --mom-article-rail-width: clamp(315px, 24vw, 420px); } }
 
 /* Related findings (related References): quiet text tiles, a third look beside the large article cards and the compact post rows. They lead out of the site, so they carry the external-link icon and are never louder than our own work. */
 .mom-rail-sources { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -2359,11 +2417,17 @@ body.mom .home-page-excerpt { font-size: 14px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
-/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
-   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
-   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
+/* The card holds three videos. From 2400px designed (1800 real) it spans its whole group, under the lead and the side column whichever is taller, and shows all
+   three, so the width beside the lead's column is not left blank. Narrower it shows two, as before, and a section with only two videos keeps the lead's two thirds
+   from 2400px, so its two cards stay laptop-sized. */
+@media (max-width: 1799.25px) {
+  .mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }
+}
+@media (min-width: 480px) and (max-width: 1799.25px) {
+  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 1800px) {
-  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+  .rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count="3"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
 }
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
 .mom-worth-watching-title { margin: 0; font: 400 24px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }

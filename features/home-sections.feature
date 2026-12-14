@@ -62,7 +62,7 @@ Feature: The home page is made of whole sections, and videos, conversations and 
     And every "Worth Watching" card holds one or two videos
 
   Scenario: The home page asks, for every section, for that section's own videos, before the Videos section's
-    Then the home page asks for the best 2 videos filed under each section of "web/sections.json", in that order, before the Videos section's videos
+    Then the home page asks for the best 3 videos filed under each section of "web/sections.json", in that order, before the Videos section's videos
 
   Scenario Outline: A section's Worth Watching card holds only its own videos, and the Videos section the best of the rest
     Given a home page with the topic sections "security, agents, music, history"
@@ -118,10 +118,10 @@ Feature: The home page is made of whole sections, and videos, conversations and 
     Then the stylesheet "/css/site-theme.css" draws the Worth Watching card as a flat panel across the columns of its section
     And the stylesheet "/css/site-theme.css" draws every Worth Watching panel in the quiet panel tone, not the brand colour
 
-  Scenario: On a wide window the Worth Watching card is as wide as the front's main column, so its video cards stay laptop-sized
+  Scenario: On a wide window the Worth Watching card spans its whole group with three videos, and a card with two keeps the main column's width
     With one section across a 2000-pixel window the card spanned the whole page and each of its two videos was about 870 pixels wide (Ryan, 2026-12-10).
     From 1800 real pixels, the card takes the main column under the lead, its right edge on the lead's.
-    Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the width of the front's main column from 2400px designed
+    Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the whole group's width with three videos and the main column's width with two from 2400px designed
 
   # The topic sections are one column at every width. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so two columns of sections left blank
   # holes under the shorter one and their rows never lined up across (Ryan, 2026-12-10 and 2026-12-14).

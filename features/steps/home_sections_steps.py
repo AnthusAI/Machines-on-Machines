@@ -136,12 +136,14 @@ def step_stylesheet(context, path):
     assert "border:" not in rule.group(1) and "outline" not in rule.group(1) and "box-shadow" not in rule.group(1)
 
 
-@then('the stylesheet "{path}" gives the Worth Watching card the width of the front\'s main column from 2400px designed')
+@then('the stylesheet "{path}" gives the Worth Watching card the whole group\'s width with three videos and the main column\'s width with two from 2400px designed')
 def step_worth_watching_width(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    rule = ".rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }"
+    rule = ".rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count=\"3\"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }"
     found = [match.start() for match in re.finditer(re.escape(rule), text)]
     assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 1800px)", "@media (min-width: 2400px)"], [_media_before(text, p) for p in found]
+    hidden = ".mom-worth-watching-row[data-count=\"3\"] > li:nth-child(3) { display: none; }"
+    assert hidden in text, "the third video is not left out below 2400px designed"
 
 
 @then('the stylesheet "{path}" draws every Worth Watching panel in the quiet panel tone, not the brand colour')
