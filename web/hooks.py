@@ -437,7 +437,7 @@ def _story_use_counts(page) -> dict:
                 for key in {_hashtag_key(tag) for tag in entry.tags}:
                     counts[key] = counts.get(key, 0) + 1
         return counts
-    return page.site.memo("story-use-counts", build) if page.site is not None else build()
+    return page.site.memo("story-use-counts", build) if getattr(page, "site", None) is not None else build()
 
 
 def _wiki_associations(entry, page) -> int | None:
@@ -936,7 +936,7 @@ def _concepts_html(entry, page, terms: dict) -> str:
         href = terms.get(_hashtag_key(tag))
         if href and href not in known:
             known.add(href)
-            found.append((href, tag, len(_stories_using(page, _hashtag_key(tag)))))
+            found.append((href, tag, _story_use_counts(page).get(_hashtag_key(tag), 0)))
     if not found:
         return ""
     found.sort(key=lambda row: (-row[2], row[1].casefold()))
@@ -990,24 +990,16 @@ def _source_tile(source) -> str:
             f'<span class="mom-source-title">{_e(source["title"])}</span>{summary}</a>')
 
 
-def _stories_using(page, term_key: str) -> list:
-    return [
-        entry for entry in page.entries
-        if not _is_wiki(entry) and any(_hashtag_key(tag) == term_key for tag in entry.tags)
-    ]
-
-
 def _wiki_main(page) -> str:
     entry = page.entry
-    stories = _stories_using(page, _hashtag_key(entry.title))
-    stories_html = (
-        '<section class="mom-wiki-stories" aria-labelledby="mom-wiki-stories-h"><h2 id="mom-wiki-stories-h" class="mom-panel-head">Stories that use this term</h2>'
-        f'<div class="mom-story-grid">{"".join(_story_card(story, "small") for story in stories)}</div></section>'
-        if stories else ""
-    )
     superseded = STOCK_SUPERSEDED.search(page.wiki_stamp)
-    rail_ad = _advertisement_html(page, "half-page", 0, "wiki-rail")
+    body = _body_of(page)
+    # A Concept page that draws the index of its Stories and Findings takes the whole width for it, so a rail would dangle beside the index and cross the front's side column.
+    # Its ad is the closing band the other index pages end with; a page of plain text keeps the half page ad in the rail beside it.
+    indexed = "papyrus-concept-index" in body
+    rail_ad = "" if indexed else _advertisement_html(page, "half-page", 0, "wiki-rail")
     in_flow_ad = f'<div class="mom-ad-in-flow">{_advertisement_html(page, "story", 0, "wiki-rail")}</div>' if rail_ad else ""
+    closing_band = _advertisement_html(page, "band", 1, "listing-end", contained=True) if indexed else ""
     rail = f'<div class="mom-ad-rail">{rail_ad}</div>' if rail_ad else ""
     return (
         f'<div class="mom-article-layout mom-wiki-layout{" mom-has-rail" if rail_ad else ""}">'
@@ -1015,8 +1007,8 @@ def _wiki_main(page) -> str:
         f'<header class="mom-article-header"><a class="mom-kicker" href="{_e(page.link_in_language(f"/{WIKI_SECTION}/")[0])}">{_e(_brand(page).phrase(page.strings["wiki.subject"]))}</a>{_chips_html(_wiki_chips(entry))}'
         f'<h1 class="mom-term"><span class="mom-term-hash" aria-hidden="true">#</span>{_e(entry.title)}</h1>{_translation_line(page)}</header>'
         + (superseded.group(0) if superseded else "")
-        + f'<div class="mom-article-body mom-wiki-body">{_body_of(page)}</div>'
-        f"{in_flow_ad}{stories_html}{page.wiki_footer}</article>{rail}"
+        + f'<div class="mom-article-body mom-wiki-body">{body}</div>'
+        f"{in_flow_ad}{closing_band}{page.wiki_footer}</article>{rail}"
         "</div>"
     )
 

@@ -13,7 +13,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/22751557/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "6.26.2"
+PAPYRUS_VERSION = "6.27.0"
 
 
 def npm_version(pin):
@@ -372,10 +372,26 @@ class ProjectedSiteTest(unittest.TestCase):
         reviewed = page_text(self.out, "/wiki/agent-evals/")
         self.assertIn("Reviewed by Ada Reader on 29 October 2026", reviewed)
 
-    def test_the_wiki_term_page_lists_the_stories_that_use_the_term(self):
+    def test_the_wiki_term_page_no_longer_lists_stories_by_scanning_hashtags(self):
+        """The Stories of a Concept come from the Concept index block (Papyrus), from the Concept relations, ranked and sized like the news index. The hook's own scan of the
+        hashtag tags, with its "Stories that use this term" grid, is gone: a Story that only carries the hashtag is not listed."""
         wiki = page_text(self.out, "/wiki/durable-execution/")
-        self.assertIn("Stories that use this term", wiki)
-        self.assertIn("/field-notes/998b7482/durable-execution-for-agents/", wiki)
+        self.assertNotIn("Stories that use this term", wiki)
+        self.assertNotIn("mom-wiki-stories", wiki)
+        self.assertNotIn("/field-notes/998b7482/durable-execution-for-agents/", wiki.split('class="mom-article-body mom-wiki-body"', 1)[1].split("</article>", 1)[0])
+
+    def test_the_concept_index_has_its_headings_in_every_public_language(self):
+        words = {tag: json.loads((REPOSITORY_ROOT / "web" / "strings" / f"{tag}.json").read_text(encoding="utf-8")) for tag in ("en", "es-419", "zh-Hans")}
+        self.assertEqual((words["en"]["concept.stories"], words["en"]["concept.references"]), ("Stories", "Findings"))
+        for tag, strings in words.items():
+            self.assertTrue(strings["concept.stories"].strip() and strings["concept.references"].strip(), tag)
+            self.assertNotIn("\u2014", strings["concept.stories"] + strings["concept.references"])
+
+    def test_the_concept_index_headings_and_width_are_styled_by_selector(self):
+        css = (REPOSITORY_ROOT / "web" / "css" / "site-theme.css").read_text(encoding="utf-8")
+        self.assertIn(".papyrus-concept-index h2", css)
+        self.assertIn(".papyrus-concept-index", css)
+        self.assertNotIn("mom-wiki-stories", css)
 
     def test_findings_opens_with_a_front_of_the_unfiled_sources_and_has_no_pending_panel(self):
         findings = page_text(self.out, "/findings/")
