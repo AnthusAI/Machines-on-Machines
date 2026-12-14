@@ -91,9 +91,9 @@ Feature: The Articles page shows the articles, grouped by section
     And the page contains "Go to Articles"
     And the file "sitemap.xml" does not contain "/stories/"
 
-  Scenario: On a very wide window a section's rows sit two across so cards stay the size they are on a laptop
-    Articles and Posts share this layout. From 3200px as designed (2400 real pixels, a very wide display) a section's rows of two and three cards sit side by side, as the home page's featured sections do, while a row of one stays full width.
-    Then the stylesheet "css/site-theme.css" lays a section's rows two across on a very wide window
+  Scenario: On a very wide window a section's rows stay in one column and the side column clears the site card
+    Articles and Posts share this layout. At every width, a very wide display included, the sections stack one under another and are never set side by side (Ryan, 2026-12-14). The site card grows with the window, so the side column of the first section starts lower the wider the window is, and never sits under the card.
+    Then the stylesheet "css/site-theme.css" keeps a section's rows in one column at every width and clears the site card on a very wide window
 
   Scenario: A five-star article is first in its section and its section is first
     Papyrus ranks the articles as the home page does (`page.ranked`); here its real ranking is applied to a small set of articles dated the same week.

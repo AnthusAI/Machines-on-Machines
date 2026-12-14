@@ -142,8 +142,8 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-halftone[data-too-short] { visibility: hidden; }
 }
 /* The page header on Findings and Videos has the same halftone under its site card, in the last column beside the first row (mom.js sets its edges).
-   Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns until the article rows go two
-   sections across (3200px designed, 2400 real pixels), then four. The first row stops one of those columns short of the card, leaving the halftone's space. */
+   Its columns follow the home page's top row, so the site card has the same size and place on all five pages: three columns. The first row stops one of those columns short of
+   the card, leaving the halftone's space. */
 @media (min-width: 900px) {
   .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }
   .mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }
@@ -151,17 +151,13 @@ html.mom-menu-open, html.mom-menu-open body.mom { overflow: hidden; }
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .papyrus-group-head,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-halftone) .mom-refs-section[data-rank="0"] > .mom-refs-row:first-of-type { margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }
 }
-@media (min-width: 3200px) {
-  .mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }
-}
 /* On the home page the site card and the sentence under it count toward the top row's height, so when they are taller than the lead the row grows
    instead of the side spilling into the next row. The halftone (flex 1 1 0, a canvas laid over it) and the posts beside the lead (size-contained)
    add no height of their own: they fill what the lead or the card leaves. */
 @media (min-width: 900px) {
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { height: auto; min-height: 0; }
 }
-/* From 3200px the sections go two across and the first one sits under the lead, not under the halftone, so only narrower windows need the guard */
-@media (min-width: 900px) and (max-width: 3199px) {
+@media (min-width: 900px) {
   /* With the script the latest posts sit between the top row and that heading, so only a page without it needs the guard */
   html:not(.mom-js) .mom-home-top:has(.mom-halftone) + .rh-features > .rh-group:first-child > .papyrus-group-head { padding-right: calc(100% / 3 + var(--space-5)); }
 }
@@ -419,6 +415,24 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body .papyrus-image { margin: var(--space-8) 0; }
 .mom-article-body .papyrus-image picture, .mom-article-body .papyrus-image img { display: block; width: 100%; height: auto; }
 .mom-article-body .papyrus-image figcaption { margin-top: var(--space-3); font: 600 13px / 1.4 var(--font-text); color: var(--ink-muted); }
+/* An embedded X post (::tweet): a static card from the snapshot saved with the Story. A fill and space, no hairline; the copy is navy ink in both themes. */
+.mom-article-body .papyrus-tweet { margin: var(--space-8) 0; }
+.mom-article-body .papyrus-tweet-card { margin: 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); font: 400 18px / 1.5 var(--font-text); }
+.mom-article-body .papyrus-tweet-author { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); }
+.mom-article-body .papyrus-tweet-avatar { flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: var(--radius-pill); background: var(--machine); }
+.mom-article-body .papyrus-tweet-avatar picture, .mom-article-body .papyrus-tweet-avatar img { display: block; width: 48px; height: 48px; object-fit: cover; }
+.mom-article-body .papyrus-tweet-names { display: flex; flex-direction: column; min-width: 0; font: 600 15px / 1.3 var(--font-text); }
+.mom-article-body .papyrus-tweet-name { font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-handle { color: var(--ink-muted); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-text p { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-text p:last-child { margin-bottom: 0; }
+.mom-article-body .papyrus-tweet-pictures { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.mom-article-body .papyrus-tweet-media picture, .mom-article-body .papyrus-tweet-media img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.mom-article-body .papyrus-tweet-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: var(--space-4) 0 0; font: 600 13px / 1.4 var(--font-text); color: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-link { color: var(--ink-muted); text-decoration: none; }
+.mom-article-body .papyrus-tweet-link:hover, .mom-article-body .papyrus-tweet-link:focus-visible { color: var(--ink); text-decoration: underline; }
+.mom-article-body .papyrus-tweet-plain { margin: var(--space-8) 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-plain p { margin: 0; }
 .mom-hashtag { font-weight: 800; color: var(--machine-text); text-decoration: none; }
 a.mom-hashtag:hover { text-decoration: underline; }
 .mom-hashtags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -457,6 +471,10 @@ a.mom-hashtag:hover { text-decoration: underline; }
 .mom-wiki-body > .markus-document > :is(p, ul, ol, blockquote, h2, h3, h4), .mom-wiki-body > :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: var(--measure); }
 .papyrus-concept-index { display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-8) 0; min-width: 0; }
 .papyrus-concept-index > section { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+/* The index's story cards are links inside the article body, so they take a link color; Ryan liked that and asked for it in the publication's own navy (12-14). By night navy is a fill, so the cards use the readable brand text */
+.mom-article-body .papyrus-concept-index a { color: var(--brand); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .mom-article-body .papyrus-concept-index a { color: var(--brand-text); } }
+:root[data-theme=dark] .mom-article-body .papyrus-concept-index a { color: var(--brand-text); }
 .papyrus-wiki-superseded, .papyrus-wiki-stamp { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--panel); font-weight: 600; }
 .papyrus-wiki-stamp { display: none; }
 .papyrus-wiki-updated { color: var(--ink-muted); font-weight: 600; }
@@ -674,7 +692,7 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-halftone { grid-column: -2 / -1; grid-row: 1 / -1; }
 }
 /* The home page's article rows keep three columns until they go two sections across, so its top row keeps the same three: the site card's column is exactly one of theirs */
-@media (min-width: 1512px) and (max-width: 3199px) {
+@media (min-width: 1512px) {
   .rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-lead { grid-column: span 2; }
   .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { grid-column: 3 / -1; display: flex; flex-direction: column; }
@@ -690,6 +708,24 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 }
 @media (min-width: 1512px) and (max-width: 1839px) {
   .mom-home-rail { grid-column: 1 / -1; grid-row: 2; margin-right: 0; }
+}
+
+/* Very wide windows: one column of section groups that grows in steps and stops. The page is centred at 1680 real pixels (2240 designed) from 1840 real pixels
+   of window (2453 designed) and at 1920 real (2560 designed) from 2200 real (2933 designed). Gutters, the gap between cards and card headlines grow a little with the
+   window (px lengths here are scaled to 75% with everything else; vw is not). The navigation bar and the page's action row follow the page's edges. */
+@media (min-width: 1840px) {
+  .mom-page, .markus-notifications-page { --space-5: clamp(20px, 1.3vw, 28px); padding-inline: clamp(var(--space-12), 3.2vw, 72px); }
+  .mom-story-card:not(.mom-story-card-lead) .mom-story-card-headline { font-size: clamp(24px, 1.25vw, 28px); line-height: round(up, 1.17em, var(--rhythm)); }
+  .mom-story-card-small .mom-story-card-headline { font-size: clamp(20px, 1.05vw, 24px); }
+  .mom-post-line-title, .mom-source-title { font-size: clamp(17px, 0.95vw, 20px); }
+}
+@media (min-width: 2453px) {
+  .mom-page, .markus-notifications-page { max-width: 2240px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2240px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
+}
+@media (min-width: 2933px) {
+  .mom-page, .markus-notifications-page { max-width: 2560px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2560px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
 }
 
 /* A card with a Night image draws both; the theme picks one, and a person's choice beats the system's */
@@ -849,8 +885,8 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .papyrus-front .papyrus-front-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .papyrus-front .papyrus-front-rail .rh-brief { grid-template-columns: 96px minmax(0, 1fr); }
   .papyrus-front .papyrus-front-rail .rh-brief .mom-media { width: 96px; }
-  /* Where the page header's site card hangs over the first section (the Articles and Posts pages), the side column of that section starts below it */
-  .mom-page:has(> .mom-page-top > .mom-site-card-slot) .mom-stories-section:first-of-type .papyrus-front-rail { padding-top: var(--mom-site-card-clearance, 200px); }
+  /* Where the page header's site card hangs over the first section (the Articles and Posts pages), the side column of that section starts below it. The card grows with the window (one column wide), so past a laptop the clearance grows with the window too (vw is not scaled with the px). */
+  .mom-page:has(> .mom-page-top > .mom-site-card-slot) .mom-stories-section:first-of-type .papyrus-front-rail { padding-top: max(var(--mom-site-card-clearance, 200px), calc(16.5vw - 296px)); }
   /* A feature in the main column is smaller than the lead: its picture beside its words, each half the column, on a panel so the two read as one card */
   .papyrus-front .papyrus-front-main > .papyrus-slot[data-tier="feature"] > .mom-story-card {
     background: var(--panel); border-radius: var(--radius-2xl); padding: var(--space-5);
@@ -881,16 +917,9 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
      about 0.6 to 0.73 of a column's width, so the side column (a grid item, whose padding in percent is measured against its own column) starts four-fifths of
      its width down, as the concept grid's spacer does */
   .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-rail,
-  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-rail { padding-top: 80%; }
+  .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-rail { padding-top: calc(80% + max(0px, 4.5vw - 114px)); }
   .mom-refs-page:has(> .mom-page-top > .mom-site-card-slot) .mom-refs-lead .papyrus-front-grid,
   .mom-refs-page:not(:has(.mom-refs-lead)):has(> .mom-page-top > .mom-site-card-slot) .mom-refs-section[data-rank="0"] .papyrus-front-grid { margin-right: calc((100% + var(--space-8)) / 3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* Very wide displays only (3200px designed, 2400 real pixels: an external monitor, never a laptop window): the Articles and Posts pages set their sections in
-   two columns, a section never split, so a card stays the size it is on a laptop. Narrower, two columns misalign vertically for too little gain (Ryan, 2026-12-10). */
-@media (min-width: 3200px) {
-  .mom-stories { column-count: 2; column-gap: var(--space-5); }
-  .mom-stories > .mom-page-top { column-span: all; }
-  .mom-stories > .mom-stories-section { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
 }
 /* The Articles and Posts pages: a head over each section's rows */
 .mom-stories-section { margin-top: var(--space-12); min-width: 0; }
@@ -948,20 +977,6 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
 /* The featured sections stack in rank order (each carries its rank, because the page writes them column after column). */
 .rh-features { display: grid; grid-template-columns: minmax(0, 1fr); }
 .rh-features > * { order: var(--mom-rank, 0); }
-/* Very wide displays only: the featured sections sit in two columns instead of one section stretched over the whole window, so their cards stay the size they are on a laptop.
-   The switch is 3200px designed, which the site's 75% scale makes 2400 real pixels: above every laptop window (a 16-inch MacBook Pro at its most space is 2056) and
-   the M3's 2000-pixel window, so only an external monitor gets it, where each column is still as wide as a laptop's single front. The two columns' rows never line up
-   across, which reads badly on anything narrower (Ryan, 2026-12-10).
-   The page puts each section, in rank order, into the shorter column by its height in rows of cards, and writes the columns one after the other; the second column
-   starts where the page says, and a section never splits. So the two columns end together and a short section is followed by the next one at once, not left with a blank hole beside a taller one. */
-@media (min-width: 3200px) {
-  .rh-features { display: block; column-count: 2; column-gap: var(--space-5); margin-top: var(--space-12); }
-  .rh-features > * { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }
-  .rh-features > [data-column-start] { break-before: column; }
-  /* Side by side, the pictures of neighbouring sections start on the same line, so a lone story's picture is not centred against taller text. */
-  .rh-features .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo { align-items: start; }
-  .rh-features .papyrus-group:not(.rh-panel)[data-count="1"] > .rh-solo > .mom-media { align-self: start; }
-}
 @media (max-width: 639px) {
   .rh-mosaic { grid-template-columns: minmax(0, 1fr); }
   .rh-mosaic > * { grid-column: 1 / -1 !important; }
@@ -1096,7 +1111,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1; min-width: 0; padding: var(--space-6); box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .mom-home-posts .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); }
 /* Narrower than very wide: whole rows of posts across the panel, each a small 16:9 cover beside its title and date. One column of three on a phone, two
-   of two on a tablet and a laptop, three of two on a wide laptop. */
+   of two on a tablet and a laptop, three of two on a wide laptop, four of two from 1840px. */
 .mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 .mom-home-posts-list > .rh-brief-cover { grid-template-columns: 112px minmax(0, 1fr); }
 .mom-home-posts-list > .rh-brief-cover .mom-media { width: 100%; }
@@ -1112,18 +1127,10 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
 }
-@media (min-width: 3200px) {
-  .mom-js .mom-home-posts { grid-column: 3; grid-row: 1; min-height: 0; contain: size; }
-  /* Short, wide rows: whatever height the lead leaves, the space under the last whole post is less than one row */
-  .mom-home-posts-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: var(--space-8) var(--space-6); overflow: hidden; }
-  /* A post is a row: a small 16:9 cover of fixed width, its title and date beside it */
-  .mom-home-posts-list > .rh-brief-cover, .mom-home-posts-list > .rh-brief-cover:nth-child(n) { display: grid; width: 100%; grid-template-columns: 176px minmax(0, 1fr); gap: var(--space-4); align-items: center; }
-  /* The article rows under the top row are two sections side by side, each split by its own cards. The top row takes the same halves:
-     the lead is the left half, the width of the section under it, and the posts and the site card split the right half, as two cards do.
-     Four equal columns with the rows' gap give exactly those edges. */
-  .rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-5); }
-  .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-lead { grid-column: 1 / span 2; }
-  .rh-home:not(.mom-section-front) > .mom-home-top > .mom-home-side { grid-column: 4 / -1; }
+@media (min-width: 1840px) {
+  .mom-home-posts-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: grid; }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 9) { display: none; }
 }
 /* The posts the column above shows are left out of the section, which then shows its first twelve of the rest */
 .rh-posts .rh-brief-list > .rh-brief:nth-child(n + 13) { display: none; }
@@ -1149,12 +1156,15 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-rail-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); }
 @media (max-width: 639px) { .mom-article-rail { padding: 0 var(--space-4) var(--space-10); } }
 @media (min-width: 825pt) {
-  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) 420px; column-gap: var(--space-7); justify-content: center; align-items: start; }
+  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) var(--mom-article-rail-width, 420px); column-gap: var(--space-7); justify-content: center; align-items: start; }
   .mom-has-article-rail > .mom-article { margin: 0; }
   .mom-has-article-rail > .mom-article-rail { max-width: none; margin: 0; padding: var(--space-10) var(--space-12) var(--space-12) 0; }
   .mom-rail-cards { grid-template-columns: minmax(0, 1fr); }
-  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + 420px + var(--space-7) - 2 * var(--space-12)); }
+  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + var(--mom-article-rail-width, 420px) + var(--space-7) - 2 * var(--space-12)); }
 }
+
+/* From 1840px the side column has more room (up to 560px designed) while the text keeps its measure */
+@media (min-width: 1840px) { body:has(.mom-article-rail) { --mom-article-rail-width: clamp(420px, 24vw, 560px); } }
 
 /* Related findings (related References): quiet text tiles, a third look beside the large article cards and the compact post rows. They lead out of the site, so they carry the external-link icon and are never louder than our own work. */
 .mom-rail-sources { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -1171,11 +1181,17 @@ body.mom .home-page-excerpt { font-size: 17px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
-/* From 2400px designed (1800 real) until the sections go two across, one section spans a wide window and the card would stretch with it (two videos of about
-   870 real pixels each at 2000). There it takes the front's main column instead (two thirds less the gap), under the lead and the same width, so its video cards
-   stay laptop-sized and its right edge lines up with the lead's. Narrower, and in a column of two, it spans its section as before (Ryan, 2026-12-10). */
-@media (min-width: 2400px) and (max-width: 3199px) {
-  .rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
+/* The card holds three videos. From 2400px designed (1800 real) it spans its whole group, under the lead and the side column whichever is taller, and shows all
+   three, so the width beside the lead's column is not left blank. Narrower it shows two, as before, and a section with only two videos keeps the lead's two thirds
+   from 2400px, so its two cards stay laptop-sized. */
+@media (max-width: 2399px) {
+  .mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }
+}
+@media (min-width: 640px) and (max-width: 2399px) {
+  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 2400px) {
+  .rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count="3"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
 }
 .mom-worth-watching .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); margin-bottom: var(--space-4); }
 .mom-worth-watching-title { margin: 0; font: 400 32px / 1 var(--font-display); text-transform: uppercase; color: var(--ink); }
