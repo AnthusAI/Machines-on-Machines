@@ -919,6 +919,10 @@
       {
         "pattern": "^/posts/a-blackout-gave-waymos-remote-staff-a-queue/(index\\.(html|md))?$",
         "to": "/posts/b9a4e1ba/a-blackout-gave-waymos-remote-staff-a-queue/"
+      },
+      {
+        "pattern": "^/articles/when-the-safest-move-is-to-shut-it-off/(index\\.(html|md))?$",
+        "to": "/articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/"
       }
     ]
   }

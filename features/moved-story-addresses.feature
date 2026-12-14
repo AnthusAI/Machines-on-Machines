@@ -28,6 +28,8 @@ Feature: A Story whose address changed keeps its old addresses working
       | /articles/waymo-driverless-cars-are-safer-than-human-drivers/         | /articles/1c8652ec/waymo-driverless-cars-are-safer-than-human-drivers/          |
       | /articles/waymo-driverless-cars-are-safer-than-human-drivers/index.md | /articles/1c8652ec/waymo-driverless-cars-are-safer-than-human-drivers/          |
       | /posts/a-blackout-gave-waymos-remote-staff-a-queue/                   | /posts/b9a4e1ba/a-blackout-gave-waymos-remote-staff-a-queue/                    |
+      | /articles/when-the-safest-move-is-to-shut-it-off/                     | /articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/                      |
+      | /articles/when-the-safest-move-is-to-shut-it-off/index.md             | /articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/                      |
 
   Scenario: The id address itself is served, not redirected
     When the edge is asked for "/articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/"
