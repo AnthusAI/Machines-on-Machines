@@ -459,6 +459,10 @@ a.mom-hashtag:hover { text-decoration: underline; }
 .mom-wiki-body > .markus-document > :is(p, ul, ol, blockquote, h2, h3, h4), .mom-wiki-body > :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: var(--measure); }
 .papyrus-concept-index { display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-8) 0; min-width: 0; }
 .papyrus-concept-index > section { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+/* The index's story cards are links inside the article body, so they take a link color; Ryan liked that and asked for it in the publication's own navy (12-14). By night navy is a fill, so the cards use the readable brand text */
+.mom-article-body .papyrus-concept-index a { color: var(--brand); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .mom-article-body .papyrus-concept-index a { color: var(--brand-text); } }
+:root[data-theme=dark] .mom-article-body .papyrus-concept-index a { color: var(--brand-text); }
 .papyrus-wiki-superseded, .papyrus-wiki-stamp { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--panel); font-weight: 600; }
 .papyrus-wiki-stamp { display: none; }
 .papyrus-wiki-updated { color: var(--ink-muted); font-weight: 600; }
@@ -1677,6 +1681,10 @@ a.mom-hashtag:hover { text-decoration: underline; }
 .mom-wiki-body > .markus-document > :is(p, ul, ol, blockquote, h2, h3, h4), .mom-wiki-body > :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: var(--measure); }
 .papyrus-concept-index { display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-8) 0; min-width: 0; }
 .papyrus-concept-index > section { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+/* The index's story cards are links inside the article body, so they take a link color; Ryan liked that and asked for it in the publication's own navy (12-14). By night navy is a fill, so the cards use the readable brand text */
+.mom-article-body .papyrus-concept-index a { color: var(--brand); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .mom-article-body .papyrus-concept-index a { color: var(--brand-text); } }
+:root[data-theme=dark] .mom-article-body .papyrus-concept-index a { color: var(--brand-text); }
 .papyrus-wiki-superseded, .papyrus-wiki-stamp { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--panel); font-weight: 600; }
 .papyrus-wiki-stamp { display: none; }
 .papyrus-wiki-updated { color: var(--ink-muted); font-weight: 600; }
