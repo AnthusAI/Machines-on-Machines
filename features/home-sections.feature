@@ -120,20 +120,14 @@ Feature: The home page is made of whole sections, and videos, conversations and 
 
   Scenario: On a wide window the Worth Watching card is as wide as the front's main column, so its video cards stay laptop-sized
     With one section across a 2000-pixel window the card spanned the whole page and each of its two videos was about 870 pixels wide (Ryan, 2026-12-10).
-    From 1800 real pixels until the sections go two across, the card takes the main column under the lead, its right edge on the lead's.
-    Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the width of the front's main column from 2400px designed until the sections go two across
+    From 1800 real pixels, the card takes the main column under the lead, its right edge on the lead's.
+    Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the width of the front's main column from 2400px designed
 
-  # On a very wide display the topic sections sit in two columns. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so rows of two would
-  # leave a blank hole under the shorter one. The columns are filled by the browser and balanced, a section never splits, and the next section follows at once.
-  Scenario: On wide displays the topic sections fill two balanced columns instead of rows that leave blank holes
-    Then the stylesheet "/css/site-theme.css" flows the topic sections into two balanced columns and never splits a section
-
-  Scenario: Only a very wide display gets two columns of sections; a laptop or a 2000-pixel window keeps one
-    The two columns' rows never line up across, which reads badly where the extra column adds little (Ryan, 2026-12-10). The switch is 3200px as
-    designed, which the site's 75% scale makes 2400 real pixels: wider than any laptop window and the 2000-pixel window Ryan reads on, so only an external
-    monitor, where each column is still as wide as a laptop's single front, gets two columns. The home page's top row, the page header's site card and the
-    Articles and Posts pages switch at the same width.
-    Then the stylesheet "/css/site-theme.css" sets the sections in two columns only from 3200px designed, 2400 real pixels
+  # The topic sections are one column at every width. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so two columns of sections left blank
+  # holes under the shorter one and their rows never lined up across (Ryan, 2026-12-10 and 2026-12-14).
+  Scenario: The topic sections are one column at every width and are never set side by side
+    On a very wide external monitor the page is as wide as the window and each section is as wide as the page; the home page's top row, the page header's site card and the Articles and Posts pages keep their three columns.
+    Then the stylesheet "/css/site-theme.css" never sets the sections side by side at any width
 
   Scenario Outline: The footer has two variants, chosen by the kind of page
     An index page is wide, so its footer has the page margins and width of the index pages' content and fills the page where the content fills it. A single-column content page has the footer centred under its column, as before. Every page that is not a single-column content page, including a special page nobody named, has the index footer. The masthead is the same everywhere.
