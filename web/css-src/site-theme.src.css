@@ -692,6 +692,24 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-home-rail { grid-column: 1 / -1; grid-row: 2; margin-right: 0; }
 }
 
+/* Very wide windows: one column of section groups that grows in steps and stops. The page is centred at 1680 real pixels (2240 designed) from 1840 real pixels
+   of window (2453 designed) and at 1920 real (2560 designed) from 2200 real (2933 designed). Gutters, the gap between cards and card headlines grow a little with the
+   window (px lengths here are scaled to 75% with everything else; vw is not). The navigation bar and the page's action row follow the page's edges. */
+@media (min-width: 1840px) {
+  .mom-page, .markus-notifications-page { --space-5: clamp(20px, 1.3vw, 28px); padding-inline: clamp(var(--space-12), 3.2vw, 72px); }
+  .mom-story-card:not(.mom-story-card-lead) .mom-story-card-headline { font-size: clamp(24px, 1.25vw, 28px); line-height: round(up, 1.17em, var(--rhythm)); }
+  .mom-story-card-small .mom-story-card-headline { font-size: clamp(20px, 1.05vw, 24px); }
+  .mom-post-line-title, .mom-source-title { font-size: clamp(17px, 0.95vw, 20px); }
+}
+@media (min-width: 2453px) {
+  .mom-page, .markus-notifications-page { max-width: 2240px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2240px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
+}
+@media (min-width: 2933px) {
+  .mom-page, .markus-notifications-page { max-width: 2560px; }
+  .mom-nav, .mom-page-actions-row { padding-inline: calc((100% - 2560px) / 2 + clamp(var(--space-12), 3.2vw, 72px)); }
+}
+
 /* A card with a Night image draws both; the theme picks one, and a person's choice beats the system's */
 .mom-card-image-day, .mom-card-image-night { display: contents; }
 .mom-card-image-night { display: none; }
@@ -1075,7 +1093,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1; min-width: 0; padding: var(--space-6); box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 .mom-home-posts .mom-section-head { align-items: baseline; flex-wrap: wrap; column-gap: var(--space-4); }
 /* Narrower than very wide: whole rows of posts across the panel, each a small 16:9 cover beside its title and date. One column of three on a phone, two
-   of two on a tablet and a laptop, three of two on a wide laptop. */
+   of two on a tablet and a laptop, three of two on a wide laptop, four of two from 1840px. */
 .mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 .mom-home-posts-list > .rh-brief-cover { grid-template-columns: 112px minmax(0, 1fr); }
 .mom-home-posts-list > .rh-brief-cover .mom-media { width: 100%; }
@@ -1090,6 +1108,11 @@ body.mom .home-page-excerpt { font-size: 17px; }
   .mom-home-posts-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 5) { display: grid; }
   .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: none; }
+}
+@media (min-width: 1840px) {
+  .mom-home-posts-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 7) { display: grid; }
+  .mom-home-posts-list > .rh-brief-cover:nth-child(n + 9) { display: none; }
 }
 /* The posts the column above shows are left out of the section, which then shows its first twelve of the rest */
 .rh-posts .rh-brief-list > .rh-brief:nth-child(n + 13) { display: none; }
@@ -1115,12 +1138,15 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-rail-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); }
 @media (max-width: 639px) { .mom-article-rail { padding: 0 var(--space-4) var(--space-10); } }
 @media (min-width: 825pt) {
-  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) 420px; column-gap: var(--space-7); justify-content: center; align-items: start; }
+  .mom-article-layout.mom-has-article-rail { display: grid; grid-template-columns: minmax(0, 920px) var(--mom-article-rail-width, 420px); column-gap: var(--space-7); justify-content: center; align-items: start; }
   .mom-has-article-rail > .mom-article { margin: 0; }
   .mom-has-article-rail > .mom-article-rail { max-width: none; margin: 0; padding: var(--space-10) var(--space-12) var(--space-12) 0; }
   .mom-rail-cards { grid-template-columns: minmax(0, 1fr); }
-  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + 420px + var(--space-7) - 2 * var(--space-12)); }
+  body:has(.mom-article-rail) .mom-footer-content { max-width: calc(920px + var(--mom-article-rail-width, 420px) + var(--space-7) - 2 * var(--space-12)); }
 }
+
+/* From 1840px the side column has more room (up to 560px designed) while the text keeps its measure */
+@media (min-width: 1840px) { body:has(.mom-article-rail) { --mom-article-rail-width: clamp(420px, 24vw, 560px); } }
 
 /* Related findings (related References): quiet text tiles, a third look beside the large article cards and the compact post rows. They lead out of the site, so they carry the external-link icon and are never louder than our own work. */
 .mom-rail-sources { display: flex; flex-direction: column; gap: var(--space-3); }
