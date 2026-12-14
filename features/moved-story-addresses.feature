@@ -16,3 +16,19 @@ Feature: A Story whose address changed keeps its old addresses working
   Scenario: The current address is served, not redirected
     When the edge is asked for "/posts/openai-board-member-ai-accident-most-likely-cause-of-death/"
     Then it does not redirect
+
+  Scenario Outline: The short address of a Story addressed by id redirects to its id address
+    When the edge is asked for "<short path>"
+    Then it answers 301 with "<id path>"
+
+    Examples:
+      | short path                                                            | id path                                                                         |
+      | /articles/when-driverless-vehicles-ask-humans-for-help/               | /articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/                |
+      | /articles/when-driverless-vehicles-ask-humans-for-help/index.html     | /articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/                |
+      | /articles/waymo-driverless-cars-are-safer-than-human-drivers/         | /articles/1c8652ec/waymo-driverless-cars-are-safer-than-human-drivers/          |
+      | /articles/waymo-driverless-cars-are-safer-than-human-drivers/index.md | /articles/1c8652ec/waymo-driverless-cars-are-safer-than-human-drivers/          |
+      | /posts/a-blackout-gave-waymos-remote-staff-a-queue/                   | /posts/b9a4e1ba/a-blackout-gave-waymos-remote-staff-a-queue/                    |
+
+  Scenario: The id address itself is served, not redirected
+    When the edge is asked for "/articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/"
+    Then it does not redirect
