@@ -196,5 +196,7 @@
   "spime.evidence": "Public evidence",
   "spime.approval": "Approved by {name}",
   "spime.versionAffected": "Affected: {versions}",
-  "spime.unavailableVersion": "Historical version unavailable."
+  "spime.unavailableVersion": "Historical version unavailable.",
+  "concept.stories": "Stories",
+  "concept.references": "Findings"
 }

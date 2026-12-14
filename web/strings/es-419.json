@@ -176,5 +176,7 @@
   "spime.evidence": "Evidencia pública",
   "spime.approval": "Aprobado por {name}",
   "spime.versionAffected": "Versión afectada: {versions}",
-  "spime.unavailableVersion": "La versión anterior no está disponible."
+  "spime.unavailableVersion": "La versión anterior no está disponible.",
+  "concept.stories": "Historias",
+  "concept.references": "Hallazgos"
 }

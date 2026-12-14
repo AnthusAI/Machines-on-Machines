@@ -176,5 +176,7 @@
   "spime.evidence": "公开证据",
   "spime.approval": "由{name}批准",
   "spime.versionAffected": "涉及版本：{versions}",
-  "spime.unavailableVersion": "历史版本暂不可用。"
+  "spime.unavailableVersion": "历史版本暂不可用。",
+  "concept.stories": "报道",
+  "concept.references": "发现"
 }
