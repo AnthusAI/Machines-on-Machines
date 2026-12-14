@@ -54,7 +54,7 @@ IN_CONTENT_AD_MINIMUM_PARAGRAPHS = 7
 SECTION_AD_CARD_POSITION = 5
 # The home page's pre-programmed choices (named by the section's address): how many videos a topic section's "Worth Watching" card holds (web/pages/home.md asks
 # for that many of the section's own videos), which sections carry an advertisement as one more card, how many videos the Videos section shows, and how many concepts end the page.
-HOME_WORTH_WATCHING_VIDEOS = 2
+HOME_WORTH_WATCHING_VIDEOS = 3
 HOME_AD_CARD_SECTIONS = ("science", "art")
 HOME_VIDEOS_SHOWN = 6
 HOME_CONCEPTS_SHOWN = 12
