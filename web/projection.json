@@ -907,6 +907,18 @@
       {
         "pattern": "^/posts/openai-board-member-ai-accident-most-of-audience-will-die/(index\\.(html|md))?$",
         "to": "/posts/openai-board-member-ai-accident-most-likely-cause-of-death/"
+      },
+      {
+        "pattern": "^/articles/when-driverless-vehicles-ask-humans-for-help/(index\\.(html|md))?$",
+        "to": "/articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/"
+      },
+      {
+        "pattern": "^/articles/waymo-driverless-cars-are-safer-than-human-drivers/(index\\.(html|md))?$",
+        "to": "/articles/1c8652ec/waymo-driverless-cars-are-safer-than-human-drivers/"
+      },
+      {
+        "pattern": "^/posts/a-blackout-gave-waymos-remote-staff-a-queue/(index\\.(html|md))?$",
+        "to": "/posts/b9a4e1ba/a-blackout-gave-waymos-remote-staff-a-queue/"
       }
     ]
   }
