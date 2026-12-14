@@ -136,12 +136,12 @@ def step_stylesheet(context, path):
     assert "border:" not in rule.group(1) and "outline" not in rule.group(1) and "box-shadow" not in rule.group(1)
 
 
-@then('the stylesheet "{path}" gives the Worth Watching card the width of the front\'s main column from 2400px designed until the sections go two across')
+@then('the stylesheet "{path}" gives the Worth Watching card the width of the front\'s main column from 2400px designed')
 def step_worth_watching_width(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     rule = ".rh-group > .mom-worth-watching { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }"
     found = [match.start() for match in re.finditer(re.escape(rule), text)]
-    assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 1800px) and (max-width: 2399.25px)", "@media (min-width: 2400px) and (max-width: 3199px)"], [_media_before(text, p) for p in found]
+    assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 1800px)", "@media (min-width: 2400px)"], [_media_before(text, p) for p in found]
 
 
 @then('the stylesheet "{path}" draws every Worth Watching panel in the quiet panel tone, not the brand colour')
@@ -170,26 +170,15 @@ def _media_before(text: str, position: int) -> str:
     return ""
 
 
-@then('the stylesheet "{path}" sets the sections in two columns only from 3200px designed, 2400 real pixels')
-def step_two_columns_very_wide(context, path):
+@then('the stylesheet "{path}" never sets the sections side by side at any width')
+def step_one_column(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    for rule in (".rh-features { display: block; column-count: 2;", ".mom-stories { column-count: 2;",
-                 ".mom-js .mom-home-posts { grid-column: 3;", ".mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }"):
-        found = [match.start() for match in re.finditer(re.escape(rule), text)]
-        assert found, rule
-        # The generated file holds each rule twice: as designed (phones) and at 75% (wider screens)
-        assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 2400px)", "@media (min-width: 3200px)"], (rule, [_media_before(text, p) for p in found])
+    assert "column-count" not in text, "a section is set in a second column"
+    assert "min-width: 3200px" not in text and "max-width: 3199px" not in text
+    rule = ".rh-features { display: grid; grid-template-columns: minmax(0, 1fr); }"
+    assert rule in text, "the featured sections are not one column"
     three = [match.start() for match in re.finditer(re.escape(".rh-home:not(.mom-section-front) > .mom-home-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }"), text)]
-    assert sorted(_media_before(text, position) for position in three) == ["@media (min-width: 1134px) and (max-width: 2399.25px)", "@media (min-width: 1512px) and (max-width: 3199px)"], [_media_before(text, p) for p in three]
-
-
-@then('the stylesheet "{path}" flows the topic sections into two balanced columns and never splits a section')
-def step_two_columns(context, path):
-    text = (context.output_directory / path.lstrip("/")).read_text()
-    columns = re.search(r"\.rh-features \{[^}]*column-count: ?2[^}]*\}", text)
-    assert columns, "the wide display does not use two columns"
-    assert "display: grid" not in columns.group(0)
-    assert re.search(r"\.rh-features > \* \{[^}]*break-inside: avoid", text), "a section can split across the columns"
+    assert sorted(_media_before(text, position) for position in three) == ["@media (min-width: 1134px)", "@media (min-width: 1512px)"], [_media_before(text, p) for p in three]
 
 
 # ---------------------------------------------------------------------------------------------- a home page made for the scenario

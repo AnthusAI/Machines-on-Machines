@@ -264,7 +264,7 @@ def step_page_has_no_halftone(context):
 def step_page_header_home_columns(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     assert ".mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 3; }" in text
-    assert ".mom-page:has(> .mom-page-top > .mom-halftone) { --mom-page-card-columns: 4; }" in text
+    assert "--mom-page-card-columns: 4" not in text, "the page header's card has the same three columns at every width"
     assert ".mom-page-top:has(> .mom-halftone) { --mom-cols: var(--mom-page-card-columns); position: relative; }" in text
     assert "margin-right: calc((100% + var(--space-5)) / var(--mom-page-card-columns)); }" in text
 
@@ -338,12 +338,12 @@ def step_lower_posts_cover_the_top(context):
     assert len(lower) >= min(len(top) + 12, len(set(lower)))
 
 
-@then('the stylesheet "{path}" shows the latest posts beside the lead on very wide windows and as a full-width grid under it narrower, only with the script')
+@then('the stylesheet "{path}" shows the latest posts as a full-width grid under the lead at every width, only with the script')
 def step_posts_panel_layout(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     assert ".mom-home-posts { display: none; }" in text
     assert ".mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1;" in text
-    assert ".mom-js .mom-home-posts { grid-column: 3; grid-row: 1; min-height: 0; contain: size; }" in text
+    assert ".mom-js .mom-home-posts { grid-column: 3;" not in text, "the posts are never a column beside the lead"
     assert ".mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr);" in text
     assert ".rh-posts { display: none; }" not in text
 
@@ -1021,24 +1021,25 @@ def step_headline_fills_width(context):
     assert "text-wrap: pretty" in rules[0] and "balance" not in rules[0]
 
 
-@then('the stylesheet "{path}" gives the mosaic and the featured sections more columns on a very wide window')
+@then('the stylesheet "{path}" gives the mosaic more columns and the featured sections one column on a very wide window')
 def step_wide_mosaic_and_features(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     assert ".rh-mosaic { grid-template-columns: repeat(var(--mom-cols, 4), minmax(0, 1fr)); }" in text
-    assert ".rh-features { display: block; column-count: 2;" in text
+    assert "column-count" not in text, "no section is set in a second column"
 
 
-@then('the stylesheet "{path}" lays a section\'s rows two across on a very wide window')
+@then('the stylesheet "{path}" keeps a section\'s rows in one column at every width and clears the site card on a very wide window')
 def step_wide_section_rows(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".mom-stories { column-count: 2;" in text
-    assert ".mom-stories > .mom-stories-section { break-inside: avoid;" in text
+    assert "column-count" not in text and "min-width: 3200px" not in text and "max-width: 3199px" not in text
+    assert "padding-top: max(var(--mom-site-card-clearance, 200px), calc(16.5vw - 296px));" in text, "the side column starts below the site card, which grows with the window"
 
 
-@then('the stylesheet "{path}" gives the featured sections a row gap and no block margin on a very wide window')
+@then('the stylesheet "{path}" stacks the featured sections in rank order with no column break on a very wide window')
 def step_wide_features_rhythm(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".rh-features > * { break-inside: avoid; margin-top: 0; margin-bottom: var(--space-12); }" in text
+    assert ".rh-features > * { order: var(--mom-rank, 0); }" in text
+    assert "break-inside" not in text and "break-before" not in text and "data-column-start" not in text
 
 
 # ---------------------------------------------------------------------------------------------- section pages

@@ -91,17 +91,16 @@ Feature: The home page puts stories first and weaves the newsroom in
     When I open the page "/"
     Then the Top Posts section comes right after the Videos block
 
-  Scenario: The latest posts sit beside the lead on very wide windows and under it on narrower ones, and Top Posts leaves them out
-    The latest posts are their own item in the top row, newest first. Once the article rows go two sections across, the row has a column
-    between the lead and the site card, which the posts fill, showing only the whole posts that fit. Narrower, they are a full-width grid of
-    whole rows under the lead and the card, above the first section. The section further down is Top Posts: the site's ranking, the same as
+  Scenario: The latest posts sit under the lead and Top Posts leaves them out
+    The latest posts are their own item in the top row, newest first. At every width they are a full-width grid of whole rows under the
+    lead and the card, above the first section, never a column beside the lead. The section further down is Top Posts: the site's ranking, the same as
     Top Articles (this week first, the editors' best-rated first inside it). It leaves out whichever posts are shown above at the current
     width, and shows twelve of the rest.
     When I open the page "/"
     Then the top row holds a Latest Posts panel of posts with covers after the site card's column, linking to all posts
     And the Latest Posts panel lists posts newest first and the Top Posts section lists them in the site's ranking
     And the Top Posts section further down holds the posts shown above too, with enough beyond them to show twelve
-    And the stylesheet "/css/site-theme.css" shows the latest posts beside the lead on very wide windows and as a full-width grid under it narrower, only with the script
+    And the stylesheet "/css/site-theme.css" shows the latest posts as a full-width grid under the lead at every width, only with the script
     And the script "/assets/mom.js" leaves out of the Top Posts section the posts shown whole above
     And the script "/assets/mom.js" stops the home page's halftone at the bottom of the card's column when the latest posts sit under the top row
     And the script "/assets/mom.js" prints the halftone, moves it with scrolling and holds it still under reduced motion
@@ -284,8 +283,8 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the page does not contain "media/assets/"
 
   Scenario: On a very wide window the cards stay the size they are on a laptop
-    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and on a very wide display (2400 real pixels and up) the featured sections sit in two columns, so no card grows with the window.
-    Then the stylesheet "css/site-theme.css" gives the mosaic and the featured sections more columns on a very wide window
+    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and the featured sections stay in one column however wide the window is.
+    Then the stylesheet "css/site-theme.css" gives the mosaic more columns and the featured sections one column on a very wide window
 
   Scenario: A story group's section name links to the section's page, and a group of more than one story ends with More
     When I open the page "/"
@@ -313,8 +312,8 @@ Feature: The home page puts stories first and weaves the newsroom in
       | 430   |
 
   Scenario: On a very wide window the blocks of a row start on the same line
-    The featured sections flow in two balanced columns; none of their blocks carries a top margin of its own, so the first block of each column starts on the column's top line, and a section is never split between the columns.
-    Then the stylesheet "css/site-theme.css" gives the featured sections a row gap and no block margin on a very wide window
+    The featured sections stack in one column in rank order, with no column break between them, so every block starts on the line the section above leaves.
+    Then the stylesheet "css/site-theme.css" stacks the featured sections in rank order with no column break on a very wide window
 
   Scenario: Articles get most of the page and posts are set apart as compact rows
     The home page shows up to ten sections of articles, with large cards. Posts sit in their own quieter band below, each a small square picture beside the headline and by-line, so they read as lighter than an article. The Findings grid at the bottom is short.
