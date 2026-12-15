@@ -54,9 +54,20 @@ def step_late_runs(context, first, second):
     context.listings = [[], [], [run(1, first), run(2, second)]]
 
 
+@given('its head commit has only a held "{first}" run at first, then also a held "{second}" run')
+def step_partial_runs(context, first, second):
+    context.listings = [[run(1, first)], [run(1, first)], [run(1, first), run(2, second)]]
+
+
+@given('its head commit never gets a "{name}" pull_request run')
+def step_never_runs(context, name):
+    context.listings = [[run(1, "CI and deploy")]]
+
+
 @when("the held runs are approved")
 def step_approve(context):
     approver = load_approver()
+    context.failure = None
     listings = list(context.listings)
     context.calls = []
 
@@ -71,7 +82,11 @@ def step_approve(context):
         raise AssertionError(f"unexpected call {method} {path}")
 
     approver.gh_json = github
-    context.approved = approver.approve(REPO, 7, sleep=lambda seconds: None)
+    try:
+        context.approved = approver.approve(REPO, 7, sleep=lambda seconds: None)
+    except approver.MissingRuns as error:
+        context.approved = []
+        context.failure = str(error)
 
 
 @then("both held runs are approved")
@@ -83,6 +98,12 @@ def step_both(context):
 @then("only the held run of the current head is approved")
 def step_only_current(context):
     assert context.approved == [1], context.approved
+
+
+@then("approval fails for the missing run and approves nothing")
+def step_fails(context):
+    assert context.failure and "Backend synth" in context.failure, context.failure
+    assert not any(method != "GET" for method, _ in context.calls), context.calls
 
 
 @then("nothing is approved")
