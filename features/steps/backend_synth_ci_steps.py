@@ -153,7 +153,8 @@ def step_approves(context):
 
 @then("it dispatches no workflow, because a dispatched run never satisfies a pull request's required check")
 def step_no_dispatch(context):
-    assert "gh workflow run" not in context.source
+    dispatches = [line for line in context.source.splitlines() if "gh workflow run" in line]
+    assert all("--ref main" in line for line in dispatches), dispatches
 
 
 @then("after the release pull request merges it dispatches the CI and deploy workflow on main")

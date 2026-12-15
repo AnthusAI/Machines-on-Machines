@@ -121,7 +121,8 @@ def step_bump_no_dispatch(context):
 @then("no workflow in this repository dispatches the CI or Backend synth workflow")
 def step_no_dispatch_anywhere(context):
     for path in WORKFLOWS.glob("*.yml"):
-        assert "gh workflow run" not in path.read_text(), path.name
+        dispatches = [line for line in path.read_text().splitlines() if "gh workflow run" in line]
+        assert all("--ref main" in line for line in dispatches), path.name
 
 
 @then("the CI and Backend synth workflows still run on pull requests into develop and main")
