@@ -1,6 +1,7 @@
 import { defineSite } from "@anthusai/papyrus/define-site";
 import { machinesOnMachinesBrand } from "./publication/brand";
 import sectionList from "./web/sections.json";
+import emailTheme from "./design/newsletter/email-theme.json";
 
 // The forum: the site-wide conversations page, its thread pages, and each section's conversations page. The edge keeps these for seconds, not minutes, so a reply shows up while people are still talking.
 const liveForumPrefixes = ["conversations/", ...sectionList.sections.map((section) => `${section.id}/conversations/`)];
@@ -62,7 +63,8 @@ export default defineSite({
         sendingDomain: "mail.machines-on-machines.anth.us",
         fromAddress: "notifications@mail.machines-on-machines.anth.us",
         fromName: "Machines on Machines",
-        theme: { accent: "#e2725f", text: "#111111", background: "#ffffff" },
+        // The one email theme (navy bands, Helvetica, the wordmark image), also used by the newsletter design; edit design/newsletter/email-theme.json, not this line.
+        theme: emailTheme,
         // Which lists a reader can join. When each list goes out, which items it carries and who approves it are the site's `lists` document, set with
         // `papyrus announcements lists update` by an admin who is a person (weekly Monday 04:00 and daily 07:00, both America/New_York; Ryan, 2026-12-12). A roundup list is never sent each story.
         lists: [

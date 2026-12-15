@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "ab27d473-81fc-4f10-9003-e768f72bc64f",
+  "issue_id": "MOM-be4d2d74-856d-4bbd-a300-74a653598a58",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-15T02:03:21.444Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Notification emails use the one MoM email theme",
+    "description": "Ryan 12-14: \"The branding is wrong in the emails.\" MoM confirmation email: coral heading, unreadable light-blue button text, serif on near-black. Cause: papyrus.config.ts notifications theme was hand-typed coral/black/white. Fix: use design/newsletter/email-theme.json (navy bands, wordmark image, Helvetica, navy copy, tokens-matched) as the single source. Follow-up: the JSON still duplicates design/system/tokens.css values (a test pins them); Papyrus dark-mode page/card colours are fixed warm-dark, not themable.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": null,
+    "labels": []
+  }
+}
