@@ -88,8 +88,8 @@ def step_menu(context):
 def step_footer(context, labels):
     english = footer(page_text(context.language_directory, "/"))
     found = footer(context.language_page)
-    assert len(found) == len(english) == 8, (found, english)
-    for (_, _, text), label in zip(found[:4], labels.split(", ")):
+    assert len(found) == len(english) == 9, (found, english)
+    for (_, _, text), label in zip(found[:5], labels.split(", ")):
         assert html.unescape(text).strip().startswith(label), (text, label)
     assert [modulo_prefix(target) for target, _, _ in found] == [modulo_prefix(target) for target, _, _ in english]
 
@@ -97,5 +97,5 @@ def step_footer(context, labels):
 @then('the footer\'s English-only links are marked lang "en"')
 def step_footer_marked(context):
     for target, attributes, _ in footer(context.language_page):
-        if target in ENGLISH_ONLY + ("/about/", "/corrections/", "/llms.txt"):
+        if target in ENGLISH_ONLY + ("/about/", "/corrections/", "/notifications/", "/llms.txt"):
             assert 'lang="en"' in attributes, (target, attributes)

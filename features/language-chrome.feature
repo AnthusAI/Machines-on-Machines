@@ -24,7 +24,7 @@ Feature: The site's chrome is in the reader's language only, and a language with
   Scenario: The menu and the footer are in the language and stay under its prefix
     When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
     Then the menu names "Inicio, Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos" with lines in the language
-    And the footer reads "Hallazgos, Conversaciones, Acerca de en inglés, Correcciones en inglés, RSS, Para agentes en inglés, Privacidad, Configuración de cookies" with the feed of the language
+    And the footer reads "Hallazgos, Conversaciones, Acerca de en inglés, Correcciones en inglés, Boletines en inglés, RSS, Para agentes en inglés, Privacidad, Configuración de cookies" with the feed of the language
     And the engine's chrome is in the language: "Saltar al contenido principal", "Compartir", "Cookies y análisis", "Aceptar todo"
 
   Scenario Outline: A translated page says it was translated by AI, under the byline, with a link to the original
@@ -97,7 +97,7 @@ Feature: The site's chrome is in the reader's language only, and a language with
     When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the navigation reads "Articles, Posts, Findings, Videos, Conversations, Concepts" and nothing else
     And the navigation links go to "/articles/", "/posts/", "/findings/", "/videos/", "/conversations/" and "/wiki/"
-    And the footer reads "Findings, Conversations, About, Corrections, RSS, For agents, Privacy, Cookie settings" with the feed of the language
+    And the footer reads "Findings, Conversations, About, Corrections, Newsletters, RSS, For agents, Privacy, Cookie settings" with the feed of the language
 
   Scenario: The interface strings of every language hold every key of the primary language
     Then every language file is a flat object holding every key of English except the sections' names the label store holds, none empty, with twelve month names
