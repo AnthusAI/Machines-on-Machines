@@ -36,6 +36,18 @@ Feature: Pull requests the automation opens get their required checks and merge 
     When the held runs are approved
     Then both held runs are approved
 
+  Scenario: Approval waits until every expected run has appeared
+    Given an open pull request opened by "github-actions[bot]" from a branch of this repository
+    And its head commit has only a held "CI and deploy" run at first, then also a held "Backend synth" run
+    When the held runs are approved
+    Then both held runs are approved
+
+  Scenario: Runs that never appear fail loudly
+    Given an open pull request opened by "github-actions[bot]" from a branch of this repository
+    And its head commit never gets a "Backend synth" pull_request run
+    When the held runs are approved
+    Then approval fails for the missing run and approves nothing
+
   Scenario: The bump workflow approves the held runs of the open bump pull request
     Given the Bump Papyrus workflow
     Then a job after the bump approves the held runs of open bump pull requests into develop opened by github-actions
