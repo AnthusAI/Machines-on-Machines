@@ -1457,3 +1457,19 @@ def step_shared_date_weight(context):
     css = (REPOSITORY_ROOT / "design" / "system" / "components" / "bundle.css").read_text()
     rules = re.findall(r"[^}\n]*\.mom-card-date[^{]*\{([^}]*)\}", css)
     assert len(rules) == 1 and "font: 400 14px/20px" in rules[0] and "color: var(--ink-muted)" in rules[0], rules
+
+
+def _newsletter_list_line(context, list_id):
+    lines = [line for line in context.backend_configuration.splitlines() if f'{{ id: "{list_id}",' in line]
+    assert len(lines) == 1, lines
+    return lines[0]
+
+
+@then('the newsletter list "{list_id}" starts On')
+def step_newsletter_list_on(context, list_id):
+    assert "selected: true" in _newsletter_list_line(context, list_id)
+
+
+@then('the newsletter list "{list_id}" starts Off')
+def step_newsletter_list_off(context, list_id):
+    assert "selected" not in _newsletter_list_line(context, list_id)
