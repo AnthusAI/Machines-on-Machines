@@ -1183,14 +1183,21 @@ body.mom .home-page-excerpt { font-size: 17px; }
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
    outweighed the stories (Ryan, 2026-12-10). The panel and its heading still make the videos one group. */
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
-/* The card holds three videos. From 2400px designed (1800 real) it spans its whole group, under the lead and the side column whichever is taller, and shows all
-   three, so the width beside the lead's column is not left blank. Narrower it shows two, as before, and a section with only two videos keeps the lead's two thirds
-   from 2400px, so its two cards stay laptop-sized. */
-@media (max-width: 2399px) {
+/* The card holds up to three videos, and its cards share the row's full width: a section with three shows three columns, a section with two shows two, so there is no
+   empty slot (Ryan, 2026-12-15, on an iPad Pro in portrait). Under 960px designed (720 real) three columns would be cramped, so the third video is left out as before:
+   two columns from 640px designed, stacked on phones. From 2400px designed (1800 real) a section with only two videos keeps the lead's two thirds, so its two cards
+   stay laptop-sized. */
+@media (max-width: 959px) {
   .mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }
 }
-@media (min-width: 640px) and (max-width: 2399px) {
+@media (min-width: 640px) and (max-width: 959px) {
   .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) {
+  .mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 2400px) {
   .rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count="3"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }

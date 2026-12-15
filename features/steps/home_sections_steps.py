@@ -142,8 +142,17 @@ def step_worth_watching_width(context, path):
     rule = ".rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count=\"3\"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }"
     found = [match.start() for match in re.finditer(re.escape(rule), text)]
     assert sorted(_media_before(text, position) for position in found) == ["@media (min-width: 1800px)", "@media (min-width: 2400px)"], [_media_before(text, p) for p in found]
-    hidden = ".mom-worth-watching-row[data-count=\"3\"] > li:nth-child(3) { display: none; }"
-    assert hidden in text, "the third video is not left out below 2400px designed"
+
+
+@then('the stylesheet "{path}" lays the Worth Watching row out in as many columns as it has videos from 960px designed, and keeps two columns and the third video left out below that')
+def step_worth_watching_columns(context, path):
+    text = (context.output_directory / path.lstrip("/")).read_text()
+    three = '.mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }'
+    two = '.mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }'
+    hidden = '.mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }'
+    assert _media_before(text, text.index(three)) == "@media (min-width: 960px)"
+    assert _media_before(text, text.index(two)) == "@media (min-width: 640px)"
+    assert _media_before(text, text.index(hidden)) == "@media (max-width: 959px)"
 
 
 @then('the stylesheet "{path}" draws every Worth Watching panel in the quiet panel tone, not the brand colour')
