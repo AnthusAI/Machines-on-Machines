@@ -29,6 +29,12 @@
   --wordmark-on-wide-scale: 1.1em;
   --wordmark-seal-wide-height: 1.66em;
   --wordmark-seal-size: 1.35em;
+  --blurb-lead-size: 26px;
+  --blurb-lead-line: 36px;
+  --blurb-feature-size: 24px;
+  --blurb-feature-line: 32px;
+  --blurb-minimum-size: 22px;
+  --blurb-minimum-line: 28px;
   --rhythm: 4px;
   --ratio-media: calc(16 / 9);
   --ratio-square: 1;
