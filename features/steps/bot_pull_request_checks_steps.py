@@ -21,7 +21,10 @@ def load_approver():
 
 
 def run(run_id, name, status="action_required", head_sha=HEAD):
-    return {"id": run_id, "name": name, "event": "pull_request", "status": status, "head_sha": head_sha}
+    """A run as GitHub lists it: a held run is status "completed" with conclusion "action_required"."""
+    if status == "action_required":
+        return {"id": run_id, "name": name, "event": "pull_request", "status": "completed", "conclusion": "action_required", "head_sha": head_sha}
+    return {"id": run_id, "name": name, "event": "pull_request", "status": status, "conclusion": None, "head_sha": head_sha}
 
 
 def triggers(workflow):
