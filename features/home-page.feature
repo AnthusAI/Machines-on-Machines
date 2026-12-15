@@ -133,6 +133,7 @@ Feature: The home page puts stories first and weaves the newsroom in
     When I open the page "/"
     Then the page contains ">About</a>"
     And the page contains ">Corrections</a>"
+    And the page contains ">Newsletters</a>"
     And the page contains "https://anth.us/privacy/"
     And the page contains "#cookie-settings"
     And the page contains "Built with <a href="https://p.apyr.us" data-cta-location="footer">Papyrus</a>"
