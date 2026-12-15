@@ -6,9 +6,11 @@
 # Auto-merge waits only for the checks the base branch REQUIRES. Without a required check on main it would merge at once, before CI, so
 # this workflow leaves the pull request open (and says so) until main requires one. No environment approval gate is involved.
 #
-# A pull request opened with GITHUB_TOKEN starts no checks, so this dispatches deploy.yml and backend-synth.yml on develop; the checks
-# attach to develop's head, which is the pull request's head. The schedule is a backstop for a bump that landed without a push event
-# (a merge made by a token starts none).
+# The pull request is opened with GITHUB_TOKEN, so GitHub holds its `pull_request` runs ("CI and deploy", "Backend synth") at action_required
+# whenever develop's head is a commit made by the automation too (the squash of a bump). Only those runs can satisfy main's required `ci` and
+# `synth` checks; a workflow_dispatch run on develop is not tied to the pull request and never counts. So this approves the held runs
+# (tools/approve_held_bot_runs.py) instead of dispatching anything. The schedule is a backstop for a bump that landed without a push event
+# (a merge made by a token starts none), and approves the runs of a head that moved since.
 #
 # Auto-merge merges with GITHUB_TOKEN too, so the push to main starts no deploy. The deploy-main job waits for the release pull request to
 # merge and then dispatches deploy.yml on main, which deploys like a push. On every run (the schedule included) it also deploys main's head
@@ -54,7 +56,6 @@ jobs:
           fi
           echo "open=true" >> "$GITHUB_OUTPUT"
           echo "ahead=$ahead" >> "$GITHUB_OUTPUT"
-          echo "head=$(gh api "repos/$REPO/commits/develop" --jq .sha)" >> "$GITHUB_OUTPUT"
           echo "pin=$(gh api "repos/$REPO/contents/infra/site.json?ref=develop" --jq .content | base64 -d | jq -r .papyrusVersion)" >> "$GITHUB_OUTPUT"
       - id: pr
         if: steps.plan.outputs.open == 'true'
@@ -67,17 +68,11 @@ jobs:
             number="${url##*/}"
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
-      # Checks for the head of develop, once: a run per push would repeat a test the head already has.
-      - name: Start the checks on develop's head
+      - uses: actions/checkout@v4
         if: steps.plan.outputs.open == 'true'
-        run: |
-          have="$(gh api "repos/$REPO/commits/${{ steps.plan.outputs.head }}/check-runs" --jq '[.check_runs[] | select(.name == "ci" or .name == "synth")] | length')"
-          if [ "$have" = "0" ]; then
-            gh workflow run deploy.yml --repo "$REPO" --ref develop
-            gh workflow run backend-synth.yml --repo "$REPO" --ref develop
-          else
-            echo "develop's head already has its checks."
-          fi
+      - name: Approve the held checks of the release pull request
+        if: steps.plan.outputs.open == 'true'
+        run: python3 tools/approve_held_bot_runs.py "${{ steps.pr.outputs.number }}"
       - name: Auto-merge
         if: steps.plan.outputs.open == 'true'
         run: |
