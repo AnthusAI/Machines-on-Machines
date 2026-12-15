@@ -51,8 +51,13 @@ def opened_by_automation(pull_request, repo):
     )
 
 
+def is_held(run):
+    """GitHub lists a run waiting for approval as status "completed" with conclusion "action_required" (older payloads put it in status)."""
+    return run.get("conclusion") == HELD or run.get("status") == HELD
+
+
 def held_runs_of_head(runs, head_sha):
-    return [run for run in runs if run.get("event") == "pull_request" and run.get("head_sha") == head_sha and run.get("status") == HELD]
+    return [run for run in runs if run.get("event") == "pull_request" and run.get("head_sha") == head_sha and is_held(run)]
 
 
 def pull_request_runs_of(repo, head_sha):
