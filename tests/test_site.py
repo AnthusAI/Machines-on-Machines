@@ -13,7 +13,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/22751557/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "6.28.0"
+PAPYRUS_VERSION = "6.30.0"
 
 
 def npm_version(pin):
@@ -199,6 +199,37 @@ class RepositoryContractTest(unittest.TestCase):
         self.assertIn(":where(body.mom a) { color: inherit; }", theme)
         self.assertNotRegex(theme, r"(?m)^body\.mom a \{")
 
+    def test_the_notification_emails_use_the_one_email_theme_and_it_matches_the_site_tokens(self):
+        config = (REPOSITORY_ROOT / "papyrus.config.ts").read_text()
+        self.assertIn('import emailTheme from "./design/newsletter/email-theme.json";', config)
+        self.assertIn("theme: emailTheme,", config)
+        self.assertNotIn("e2725f", config)  # the old hand-typed coral theme
+        theme_config = json.loads((REPOSITORY_ROOT / "design" / "newsletter" / "email-theme.json").read_text())
+        tokens = (REPOSITORY_ROOT / "design" / "system" / "tokens.css").read_text()
+
+        def token(name):
+            return re.search(rf"--{name}: (#[0-9a-fA-F]{{6}});", tokens).group(1).lower()
+
+        self.assertEqual(theme_config["headerBand"].lower(), token("brand"))
+        self.assertEqual(theme_config["buttonFill"].lower(), token("brand"))
+        self.assertEqual(theme_config["buttonText"].lower(), token("on-brand"))
+        self.assertEqual(theme_config["headerText"].lower(), token("on-brand-accent"))
+        self.assertEqual(theme_config["text"].lower(), token("ink"))  # copy is navy, never black
+        self.assertEqual(theme_config["background"].lower(), token("panel"))
+        self.assertEqual(theme_config["muted"].lower(), token("ink-muted"))
+
+        def luminance(color):
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        def contrast(a, b):
+            high, low = sorted((luminance(a), luminance(b)), reverse=True)
+            return (high + 0.05) / (low + 0.05)
+
+        self.assertGreaterEqual(contrast(theme_config["buttonText"], theme_config["buttonFill"]), 4.5)
+        self.assertGreaterEqual(contrast(theme_config["headerText"], theme_config["headerBand"]), 4.5)
+
     def test_the_newsletter_theme_is_valid_and_its_wordmark_image_exists(self):
         theme_config = json.loads((REPOSITORY_ROOT / "design" / "newsletter" / "email-theme.json").read_text())
         wordmark_path = REPOSITORY_ROOT / "web" / "assets" / "email" / theme_config["wordmarkImageUrl"].rsplit("/", 1)[-1]
@@ -251,6 +282,11 @@ class ProjectedSiteTest(unittest.TestCase):
             found = main.find(marker, position)
             self.assertNotEqual(found, -1, marker)
             position = found + 1
+
+    def test_the_footer_links_to_the_newsletters_subscribe_page(self):
+        home = page_text(self.out, "/")
+        footer = home[home.index('class="mom-footer'):]
+        self.assertIn('<a href="/notifications/">Newsletters</a>', footer)
 
     def test_the_four_bands_are_the_same_colour(self):
         home = page_text(self.out, "/")

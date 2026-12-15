@@ -783,7 +783,9 @@ def _footer_variant(page) -> str:
 
 # The footer links to pages the site has only in its primary language. Papyrus renders no authored page in a language edition, so a translated page leaves them out
 # rather than offer an English page in the language's place.
-PRIMARY_ONLY_FOOTER_LINKS = (("Findings", FINDINGS_PATH), ("Conversations", CONVERSATIONS_PATH), ("About", "/about/"), ("Corrections", "/corrections/"))
+# The notifications plugin's subscribe page (Papyrus draws it at the site root only): where a reader chooses the weekly and daily emails.
+NOTIFICATIONS_PATH = "/notifications/"
+PRIMARY_ONLY_FOOTER_LINKS = (("Findings", FINDINGS_PATH), ("Conversations", CONVERSATIONS_PATH), ("About", "/about/"), ("Corrections", "/corrections/"), ("Newsletters", NOTIFICATIONS_PATH))
 
 
 def footer(page):
@@ -792,7 +794,7 @@ def footer(page):
     feed = f"/{page.settings.language_prefix}{FEED_PATH}" if translated else FEED_PATH
     primary_only = (
         (strings["nav./findings/.label"], FINDINGS_PATH), (strings["nav./conversations/.label"], CONVERSATIONS_PATH),
-        (strings["footerAbout"], "/about/"), (strings["footerCorrections"], "/corrections/"),
+        (strings["footerAbout"], "/about/"), (strings["footerCorrections"], "/corrections/"), (strings["footerNewsletters"], NOTIFICATIONS_PATH),
     ) if translated else PRIMARY_ONLY_FOOTER_LINKS
     links = (
         *primary_only,

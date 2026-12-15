@@ -1,7 +1,7 @@
 Feature: Every language's navigation, menu and footer have the same destinations as the English site
   The bar, the full-page menu and the footer of a language edition list every destination the English site lists, in the same order, with the language's own labels and
   lines (`nav.<href>.label`, `nav.<href>.description`, `footer*` in `web/strings/<tag>.json`). A destination that has a page in the language goes to it; one that exists only in
-  English (Findings, Videos, Conversations, About, Corrections, For agents) goes to the English page, marked as leaving the language (`lang`, `hreflang`, the Languages icon, and
+  English (Findings, Videos, Conversations, About, Corrections, Newsletters, For agents) goes to the English page, marked as leaving the language (`lang`, `hreflang`, the Languages icon, and
   the language's name for a screen reader). Concepts go to the language's own index once a concept page exists in it, and to the English Concepts until then, never to an empty
   shell. A page that gains a localization (it appears in the page's link map) is linked there with no change to this list.
 
@@ -35,5 +35,5 @@ Feature: Every language's navigation, menu and footer have the same destinations
 
     Examples:
       | page | labels |
-      | /es/ | Hallazgos, Conversaciones, Acerca de, Correcciones |
-      | /zh/ | 发现, 对话, 关于, 更正 |
+      | /es/ | Hallazgos, Conversaciones, Acerca de, Correcciones, Boletines |
+      | /zh/ | 发现, 对话, 关于, 更正, 新闻简报 |

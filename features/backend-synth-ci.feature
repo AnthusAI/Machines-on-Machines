@@ -32,6 +32,6 @@ Feature: A backend that cannot be synthesized fails the pull request, not the Am
     Then the synth job keeps the bundle cache directory with a key that names the Papyrus pin
     And the npm downloads are cached
 
-  Scenario: The bump workflow can start the check on a pull request opened with a token
+  Scenario: A manual run always synthesizes
     Given the Backend synth workflow
     Then it can be dispatched by hand and always synthesizes when it is
