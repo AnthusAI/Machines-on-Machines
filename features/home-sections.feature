@@ -123,6 +123,10 @@ Feature: The home page is made of whole sections, and videos, conversations and 
     From 1800 real pixels, the card takes the main column under the lead, its right edge on the lead's.
     Then the stylesheet "/css/site-theme.css" gives the Worth Watching card the whole group's width with three videos and the main column's width with two from 2400px designed
 
+  Scenario: The Worth Watching row has no empty slot: its cards share the row's full width at every width above a phone's
+    On an iPad Pro in portrait a section with three videos showed two and left a third of the row empty (Ryan, 2026-12-15). A row with three videos is three columns from 960px designed (720 real), a row with two is two, and below that the third is left out as before (two columns, stacked on phones). A lone video takes one column's width, left-aligned, not the whole row.
+    Then the stylesheet "/css/site-theme.css" lays the Worth Watching row out in as many columns as it has videos from 960px designed, and keeps two columns and the third video left out below that
+
   # The topic sections are one column at every width. Sections differ in height (a Worth Watching panel, a solo story, an ad card), so two columns of sections left blank
   # holes under the shorter one and their rows never lined up across (Ryan, 2026-12-10 and 2026-12-14).
   Scenario: The topic sections are one column at every width and are never set side by side
