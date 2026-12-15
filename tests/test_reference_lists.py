@@ -285,7 +285,9 @@ class SectionNameOnTheCardTest(unittest.TestCase):
         html = run(page_html("videos", [keyed("a", section="Papyrus")], source_items=[plain("a", "Papyrus")], lead=1), PAGE)
         card = re.search(r'<article class="home-page-tile".*?</article>', html, re.S).group(0)
         self.assertIn('data-shown="true">Papyrus<', card)
-        self.assertIn("Papyrus</span>", hooks.STOCK_TILE.sub(hooks._tile_to_reference_card, card))
+        shown = hooks.STOCK_TILE.sub(hooks._tile_to_reference_card, card)
+        self.assertRegex(shown, r"Papyrus(?:<svg[^>]*>.*?</svg>)?</span>")
+        self.assertIn('data-icon="external-link"', shown)   # a card that goes to the source ends with the external-link icon
 
     def test_a_card_from_another_page_does_not_say_its_section(self):
         card = hooks.STOCK_TILE.sub(hooks._tile_to_reference_card, tile("a", "Papyrus"))

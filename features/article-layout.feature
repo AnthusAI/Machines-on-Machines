@@ -73,7 +73,8 @@ Feature: An article page fits its content
     Then the stylesheet "/css/site-theme.css" puts the article rail beside the text from 825pt and keeps the footer under the text column
 
   Scenario: The References heading appears only over references
-    Then a body with citations gets a References heading after the concepts
+    Papyrus writes the heading with the list (in the edition's language); the site only puts the concepts above it.
+    Then a body with citations keeps the concepts above Papyrus's References heading
     And a body with no citations gets no References heading
 
   Scenario: An article offers its Markdown and a way to share either version
@@ -103,7 +104,7 @@ Feature: An article page fits its content
     Then the stylesheet "/css/site-theme.css" styles article tables with a header row and alternating row tones and no borders
 
   Scenario: Long URLs in the references list wrap instead of overflowing
-    Then the stylesheet "/css/site-theme.css" wraps long URLs in the references list
+    Then the stylesheet "/css/papyrus-links.css" wraps long URLs in the references list
 
   Scenario: Only the short lead headline is set in capitals
     Then the stylesheet "/css/site-theme.css" sets card headlines, article headlines and subheads in sentence case
@@ -226,12 +227,13 @@ Feature: An article page fits its content
     Then the stylesheet "css/site-theme.css" holds an article page's footer to the article's text column
 
   Scenario: A citation number is a superscript right against the claim
-    A citation number is small, lifted above the line and pulled back over the space before it, so it reads as a footnote mark and not a full-size underlined digit.
-    Then the stylesheet "css/site-theme.css" draws a citation number as a superscript pulled against the text
+    A citation number is small, lifted above the line and pulled back over the space before it, so it reads as a footnote mark and not a full-size underlined digit. The look is Papyrus's standard (css/papyrus-links.css), the same on every Papyrus site; this site no longer draws its own copy.
+    Then the stylesheet "css/papyrus-links.css" draws a citation number as a superscript pulled against the text
+    And the site stylesheet "css/site-theme.css" has no rule of its own for the citation number
 
   Scenario: Outside links in the References carry the external-link icon and open in a new tab, ours do not
-    The site opts in to the icon (citations externalIcon). A cited source we have a post for links to our own page with no icon; every other source is an outside link marked with the icon.
-    Then the site settings turn on the external-link icon for citations and keep outside links opening in a new tab
+    Papyrus gives every site the icon and the new tab, with no setting (the setting "citations.externalIcon" was removed). A cited source we have a post for links to our own page with no icon; every other source is an outside link marked with the icon.
+    Then the site settings leave the citation look and the external-link icon to Papyrus
 
   Scenario: Related findings are quiet text tiles that open in a new tab, and only appear when there are some
     A related Reference is somebody else's page, so it is a quiet tile with the site, the headline and a short summary when there is one, the external-link icon, and a new tab. It is the third kind of related content beside the article cards and the post rows.
@@ -239,7 +241,7 @@ Feature: An article page fits its content
 
   Scenario: Citation numbers that run together keep a space between them
     A claim cited by several sources ends in a run of small raised numbers, such as 3 4 5 1. Each number used to be pulled back over the space before it, so a run read as one number, "3451". Numbers that follow another number keep the space between them, at the size of the superscript. A single number, and the first of a run, are still pulled against the claim.
-    Then the stylesheet "css/site-theme.css" keeps the space between citation numbers that follow each other
+    Then the stylesheet "css/papyrus-links.css" keeps the space between citation numbers that follow each other
 
   Scenario: A concept card that has no definition is only as tall as its own title
     The Concepts page is a grid of cards, and a card that has a definition is taller than one that has none. Cards used to stretch to the tallest card in their row, so a concept with no definition showed a large empty box. Each card now takes only the height it needs.
@@ -255,3 +257,10 @@ Feature: An article page fits its content
       | width | theme |
       | 1440  | light |
       | 375   | dark  |
+
+  Scenario: Every finding card that goes to its source ends with the external-link icon
+    Ryan, 2026-12-15: "Anytime we link to a third-party site, we need to show the icon." The Findings page, Related findings and See also use the same card, and the icon is Papyrus's (one drawing, aria-hidden), sized here to the card's small text.
+    Given the "some" Reference case is projected
+    When I open the case page "/findings/"
+    Then the page contains "papyrus-external-icon"
+    And the page contains "mom-reference-card"

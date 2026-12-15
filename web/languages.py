@@ -130,7 +130,7 @@ CHROME_KEYS = (
 )
 # Words the site's own components write in English (Reference and thread cards, the forum), by exact text, and the phrases with a number or a name in them.
 FIXED_WORDS = ("chrome.acceptedCyclotron", "chrome.acceptedAi", "chrome.acceptedRule", "chrome.acceptedAutomatic", "chrome.recommended", "chrome.hasReplies", "chrome.noReplies",
-               "chrome.recentlyActive", "chrome.mostActive", "chrome.general", "chrome.generalNote", "chrome.loadMore", "chrome.on", "chrome.lastActivity", "chrome.play")
+               "chrome.recentlyActive", "chrome.mostActive", "chrome.general", "chrome.generalNote", "chrome.loadMore", "chrome.on", "chrome.lastActivity", "chrome.play", "links.newTab")
 COUNTED_PHRASES = (("chrome.reply", r"(\d+) repl(?:y|ies)"), ("chrome.message", r"(\d+) messages?"), ("chrome.conversation", r"(\d+) conversations?"), ("chrome.board", r"(\d+) boards?"))
 SKIPPED_ELEMENTS = re.compile(r"(<(script|style|pre|code)\b.*?</\2>)", re.S | re.I)
 TEXT_NODE = re.compile(r">([^<>]+)<")

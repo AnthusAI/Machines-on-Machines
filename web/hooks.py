@@ -64,7 +64,8 @@ TOKEN_NON_ALPHANUMERIC = re.compile(r"[^a-z0-9]+")
 HASHTAG = re.compile(r"(?<![\w&/#])#([A-Za-z][A-Za-z0-9]*)")
 HTML_TAG_SPLIT = re.compile(r"(<[^>]*>)")
 MARKUS_HEADER = re.compile(r'<header class="markus-header">.*?</header>', re.S)
-CITATION_LIST_WITH_ITEMS = '<ol class="citationslist"><li'
+#: The References heading and list as Papyrus writes them (the heading is Papyrus's, in the edition's language, and comes with the list); the concepts go before the heading.
+CITATION_LIST_WITH_ITEMS = re.compile(r'(?:<h2 id="references">[^<]*</h2>\s*)?<ol class="citationslist"><li')
 BODY_OPENS_WITH_FIGURE = re.compile(r"\s*<article\b[^>]*>\s*(?:<style>.*?</style>\s*)?(?:<p>\s*)?(?:<style>.*?</style>\s*)?<figure\b", re.S)
 ARTICLE_QUOTE = re.compile(
     r'(?P<markus_quote><figure\b[^>]*class="markus-pull-quote\b[^"]*"[^>]*>.*?</figure>)'
@@ -947,10 +948,10 @@ def _concepts_html(entry, page, terms: dict) -> str:
 
 
 def _with_end_matter(body: str, concepts: str) -> str:
-    """Puts the concepts and then the References heading before the citation list, each only when it has something under it."""
-    list_start = body.find(CITATION_LIST_WITH_ITEMS)
-    if list_start >= 0:
-        return f'{body[:list_start]}{concepts}<h2 id="references">References</h2>{body[list_start:]}'
+    """Puts the concepts before the References (Papyrus's heading and list), only when there are some."""
+    found = CITATION_LIST_WITH_ITEMS.search(body)
+    if found:
+        return f'{body[:found.start()]}{concepts}{body[found.start():]}'
     if not concepts:
         return body
     document_end = body.rfind("</article>")
@@ -988,7 +989,7 @@ def _source_tile(source) -> str:
     label = " · ".join(part for part in (host, kind) if part)
     summary = f'<span class="mom-source-summary">{_e(source["summary"])}</span>' if source.get("summary") else ""
     return (f'<a class="mom-source" href="{_e(source["url"])}" target="_blank" rel="noopener noreferrer">'
-            f'<span class="mom-source-host">{_e(label)}{mom.lucide_icon("external-link")}</span>'
+            f'<span class="mom-source-host">{_e(label)}{mom.external_ending(new_tab=True)}</span>'
             f'<span class="mom-source-title">{_e(source["title"])}</span>{summary}</a>')
 
 
@@ -1597,7 +1598,7 @@ def _finding_row(tile: str) -> str:
     meta = " · ".join(part for part in (_plain(host) if host else "", _date_text(dated.group(1)) if dated else "") if part)
     picture = mom.card_image(unescape(image) if image else None, "", href or title, square=True)
     return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
-            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(meta)}{mom.lucide_icon("external-link")}</span></span></a>')
+            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(meta)}{mom.external_ending(new_tab=True)}</span></span></a>')
 
 
 def _home_findings(html: str) -> str:
@@ -1994,7 +1995,7 @@ def _finding_brief(record: dict) -> str:
     blurb = f'<span class="rh-brief-blurb papyrus-brief-blurb mom-finding-summary">{_e(summary)}</span>' if summary else ""
     return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
             f'<span class="rh-brief-title mom-finding-title">{_e(title)}</span>'
-            f'<span class="mom-card-date">{_e(meta)}{mom.lucide_icon("external-link")}</span>{blurb}</span></a>')
+            f'<span class="mom-card-date">{_e(meta)}{mom.external_ending(new_tab=True)}</span>{blurb}</span></a>')
 
 
 def _finding_featured(record: dict, tier: str, section: str | None) -> str:
