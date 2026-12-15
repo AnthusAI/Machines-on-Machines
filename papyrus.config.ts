@@ -66,7 +66,7 @@ export default defineSite({
         // Which lists a reader can join. When each list goes out, which items it carries and who approves it are the site's `lists` document, set with
         // `papyrus announcements lists update` by an admin who is a person (weekly Monday 04:00 and daily 07:00, both America/New_York; Ryan, 2026-12-12). A roundup list is never sent each story.
         lists: [
-          { id: "stories", name: "New articles and posts", rule: { types: ["article", "post"] }, approval: "admin" },
+          { id: "stories", name: "New articles and posts", description: "An email each time Machines on Machines publishes a new article or post.", rule: { types: ["article", "post"] }, approval: "admin" },
           { id: "weekly", name: "The weekly", description: "One email on Monday with the week's best articles and posts.", kind: "roundup" },
           { id: "daily", name: "The daily", description: "One email each morning with the best new articles and posts.", kind: "roundup" },
         ],
