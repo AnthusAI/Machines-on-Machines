@@ -66,11 +66,11 @@ export default defineSite({
         // The one email theme (navy bands, Helvetica, the wordmark image), also used by the newsletter design; edit design/newsletter/email-theme.json, not this line.
         theme: emailTheme,
         // Which lists a reader can join. When each list goes out, which items it carries and who approves it are the site's `lists` document, set with
-        // `papyrus announcements lists update` by an admin who is a person (weekly Monday 04:00 and daily 07:00, both America/New_York; Ryan, 2026-12-12). A roundup list is never sent each story.
+        // `papyrus announcements lists update` by an admin who is a person (weekly Monday 04:00 and daily 07:00, both America/New_York; Ryan, 2026-12-12). A roundup list is never sent each story. The weekly and the daily start On in the subscribe form, the new-articles list Off (Ryan, 2026-12-14).
         lists: [
           { id: "stories", name: "New articles and posts", description: "An email each time Machines on Machines publishes a new article or post.", rule: { types: ["article", "post"] }, approval: "admin" },
-          { id: "weekly", name: "The weekly", description: "One email on Monday with the week's best articles and posts.", kind: "roundup" },
-          { id: "daily", name: "The daily", description: "One email each morning with the best new articles and posts.", kind: "roundup" },
+          { id: "weekly", name: "The weekly", description: "One email on Monday with the week's best articles and posts.", kind: "roundup", selected: true },
+          { id: "daily", name: "The daily", description: "One email each morning with the best new articles and posts.", kind: "roundup", selected: true },
         ],
         // The exact words the subscribe form shows; the consent record keeps their hash. Required by Papyrus 5.109.0.
         consent: "I agree to get the emails I choose from Machines on Machines and can unsubscribe at any time.",
