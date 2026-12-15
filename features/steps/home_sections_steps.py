@@ -147,8 +147,8 @@ def step_worth_watching_width(context, path):
 @then('the stylesheet "{path}" lays the Worth Watching row out in as many columns as it has videos from 960px designed, and keeps two columns and the third video left out below that')
 def step_worth_watching_columns(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    three = '.mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }'
-    two = '.mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }'
+    three = '.mom-page .mom-worth-watching-row[data-count="3"], .mom-page .mom-worth-watching-row[data-count="1"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }'
+    two = '.mom-page .mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }'
     hidden = '.mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }'
     assert _media_before(text, text.index(three)) == "@media (min-width: 960px)"
     assert _media_before(text, text.index(two)) == "@media (min-width: 640px)"

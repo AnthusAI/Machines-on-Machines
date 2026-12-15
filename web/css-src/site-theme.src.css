@@ -1185,19 +1185,19 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .rh-group > .mom-worth-watching { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--panel); color: var(--ink); }
 /* The card holds up to three videos, and its cards share the row's full width: a section with three shows three columns, a section with two shows two, so there is no
    empty slot (Ryan, 2026-12-15, on an iPad Pro in portrait). Under 960px designed (720 real) three columns would be cramped, so the third video is left out as before:
-   two columns from 640px designed, stacked on phones. From 2400px designed (1800 real) a section with only two videos keeps the lead's two thirds, so its two cards
+   two columns from 640px designed, stacked on phones. A lone video takes one column's width, left-aligned, the width a card has in a full row (Ryan, 2026-12-15). From 2400px designed (1800 real) a section with only two videos keeps the lead's two thirds, so its two cards
    stay laptop-sized. */
 @media (max-width: 959px) {
   .mom-worth-watching-row[data-count="3"] > li:nth-child(3) { display: none; }
 }
 @media (min-width: 640px) and (max-width: 959px) {
-  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .mom-worth-watching-row[data-count="3"], .mom-page .mom-worth-watching-row[data-count="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 640px) {
-  .mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mom-page .mom-worth-watching-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 960px) {
-  .mom-worth-watching-row[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mom-page .mom-worth-watching-row[data-count="3"], .mom-page .mom-worth-watching-row[data-count="1"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 2400px) {
   .rh-group > .mom-worth-watching:not(:has(> .mom-worth-watching-row[data-count="3"])) { width: calc((100% - var(--space-8)) * 2 / 3); box-sizing: border-box; justify-self: start; }
