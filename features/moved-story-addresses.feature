@@ -30,6 +30,8 @@ Feature: A Story whose address changed keeps its old addresses working
       | /posts/a-blackout-gave-waymos-remote-staff-a-queue/                   | /posts/b9a4e1ba/a-blackout-gave-waymos-remote-staff-a-queue/                    |
       | /articles/when-the-safest-move-is-to-shut-it-off/                     | /articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/                      |
       | /articles/when-the-safest-move-is-to-shut-it-off/index.md             | /articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/                      |
+      | /articles/how-could-a-superintelligent-ai-actually-kill-everyone/ | /articles/6479d2be/how-could-a-superintelligent-ai-actually-kill-everyone/ |
+      | /articles/how-could-a-superintelligent-ai-actually-kill-everyone/index.md | /articles/6479d2be/how-could-a-superintelligent-ai-actually-kill-everyone/ |
 
   Scenario: The id address itself is served, not redirected
     When the edge is asked for "/articles/7869e4fb/when-driverless-vehicles-ask-humans-for-help/"

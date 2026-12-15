@@ -923,6 +923,10 @@
       {
         "pattern": "^/articles/when-the-safest-move-is-to-shut-it-off/(index\\.(html|md))?$",
         "to": "/articles/e79f5f71/when-the-safest-move-is-to-shut-it-off/"
+      },
+      {
+        "pattern": "^/articles/how-could-a-superintelligent-ai-actually-kill-everyone/(index\\.(html|md))?$",
+        "to": "/articles/6479d2be/how-could-a-superintelligent-ai-actually-kill-everyone/"
       }
     ]
   }
