@@ -154,6 +154,8 @@
   "chrome.on": "On:",
   "chrome.lastActivity": "Last activity",
   "chrome.play": "Play",
+  "links.newTab": "(opens in a new tab)",
+  "citations.references": "References",
   "chrome.latestFrom": "Latest from {name}",
   "chrome.stars": "{n} of 5 stars",
   "chrome.reply.one": "{n} reply",

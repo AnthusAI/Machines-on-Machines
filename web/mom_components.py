@@ -16,6 +16,8 @@ from typing import NamedTuple
 from pathlib import Path
 from urllib.parse import urlencode
 
+from papyrus_content.markus_renderer.external_links import attach, external_link_icon, leaves_site, new_tab_note, own_hosts
+
 KNOWN_ROLES = ("brand", "machine", "human")
 PLACEHOLDER_SHAPE_COUNTS = {"sun-slab": 2, "rising": 1, "eclipse": 1, "moon": 1, "horizon": 1, "pages": 3}
 GENERAL_PLACEHOLDER_COMPOSITIONS = ("sun-slab", "rising", "eclipse", "moon", "horizon")
@@ -354,6 +356,20 @@ def reference_status(status: str | None) -> tuple[str | None, str]:
     return RECOMMENDED_STATUS if status == "recommended" else (None, "accepted")
 
 
+#: This site's own hosts: a link to any other address leaves it, and ends with Papyrus's external-link icon (the one drawing every Papyrus site shares).
+OWN_HOSTS = own_hosts("https://machines-on-machines.anth.us")
+
+
+def external_ending(*, new_tab: bool) -> str:
+    """What ends a link that leaves the site: the spoken "opens in a new tab" note (only for a link that does) and the icon, in this site's icon class so its size and tone are ours."""
+    return (new_tab_note() if new_tab else "") + external_link_icon("mom-icon")
+
+
+def with_external_ending(text_html: str, *, new_tab: bool) -> str:
+    """The text of a link followed by the ending, joined so the icon never wraps alone (Papyrus's `attach`)."""
+    return attach(text_html, external_ending(new_tab=new_tab))
+
+
 def reference_card(title: str, href: str = "#", status: str | None = None, summary: str | None = None,
                    image: str | None = None, image_seed=None, image_tone: str | None = None, site_name: str | None = None,
                    host: str | None = None, meta_date: str | None = None, confidence=None, kind: str | None = None,
@@ -367,7 +383,8 @@ def reference_card(title: str, href: str = "#", status: str | None = None, summa
     meta = " · ".join(part for part in (host, section, meta_date) if part)
     status_html = f'<span class="mom-reference-status mom-reference-status-{role}">{_text(label)}</span>' if label else ""
     summary_html = f'<span class="mom-reference-card-summary">{_text(summary)}</span>' if summary else ""
-    date_html = f'<span class="mom-card-date">{_text(meta)}</span>'
+    leaves = leaves_site(href, OWN_HOSTS)   # a card that opens one of our own pages carries no icon
+    date_html = f'<span class="mom-card-date">{with_external_ending(_text(meta), new_tab=False) if leaves and not player else _text(meta)}</span>'
     if player:
         poster = _card_image_content(image, "", seed, chosen_kind, image_tone, None, None, None)
         play_button = (
@@ -379,7 +396,7 @@ def reference_card(title: str, href: str = "#", status: str | None = None, summa
             f'<div class="{join_class_names("mom-reference-card mom-reference-card-video", class_name)}">'
             f'<span class="mom-reference-card-media">{media_frame(play_button, "mom-video-frame")}</span>'
             + status_html
-            + f'<a class="mom-reference-card-title" href="{_text(href)}">{_text(title)}</a>'
+            + f'<a class="mom-reference-card-title" href="{_text(href)}">{with_external_ending(_text(title), new_tab=False) if leaves else _text(title)}</a>'
             + summary_html + meter + date_html + "</div>"
         )
     return (

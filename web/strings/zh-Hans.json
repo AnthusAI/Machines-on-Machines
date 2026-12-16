@@ -134,6 +134,8 @@
   "chrome.on": "关于：",
   "chrome.lastActivity": "最近活动",
   "chrome.play": "播放",
+  "links.newTab": "（在新标签页中打开）",
+  "citations.references": "参考资料",
   "chrome.latestFrom": "{name} 的最新发言",
   "chrome.stars": "5 星中的 {n} 星",
   "chrome.reply.one": "{n} 条回复",
