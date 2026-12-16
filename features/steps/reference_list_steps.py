@@ -16,7 +16,7 @@ from html import unescape
 from behave import given, then, when
 
 from image_ratio_steps import served_directory_origin  # noqa: E402
-from projection_support import REPOSITORY_ROOT, project_reference_case  # noqa: E402
+from projection_support import REPOSITORY_ROOT, project_reference_case, without_tails  # noqa: E402
 
 MEASURE_SCRIPT = REPOSITORY_ROOT / "tools" / "measure_reference_lists.cjs"
 # a card is a link, or, when it plays a video, a box whose headline is the link; on a newspaper front a lead or feature card carries its tier class and a brief is a row
@@ -46,7 +46,7 @@ def _case(context, case, declares_sections=True):
 def _read(context, route):
     target = context.case_directory / route.strip("/") / "index.html"
     assert target.exists(), f"{route} was not projected"
-    return target.read_text(encoding="utf-8")
+    return without_tails(target.read_text(encoding="utf-8"))
 
 
 def _main(page):
@@ -475,3 +475,36 @@ def step_empty_visible(context):
 def step_no_redirect(context, path):
     projection = json.loads((REPOSITORY_ROOT / "web" / "projection.json").read_text(encoding="utf-8"))
     assert path not in json.dumps(projection.get("redirects", {}))
+
+
+FINDING_CARD = re.compile(r'<a class="mom-reference-card(?P<tier>[^"]*)"[^>]*>.*?</a>', re.S)
+
+
+@then("the page shows a feature card")
+def step_feature_card(context):
+    assert 'class="mom-reference-card mom-tier-feature"' in context.page, "no feature card on the page"
+
+
+@then("every finding card on the page ends its date line with the external-link icon")
+def step_every_card_icon(context):
+    cards = list(FINDING_CARD.finditer(context.page))
+    assert cards, "no finding card"
+    for found in cards:
+        date = re.search(r'<span class="mom-card-date">(.*?)</span></a>$', found.group(0), re.S)
+        assert date and 'data-icon="external-link"' in date.group(1), found.group(0)[:400]
+
+
+@then("no finding card has its icon anywhere but at the end of its date line")
+def step_icon_only_in_date(context):
+    for found in FINDING_CARD.finditer(context.page):
+        outside = re.sub(r'<span class="mom-card-date">.*?</span></a>$', "", found.group(0), flags=re.S)
+        assert "<svg" not in outside, found.group(0)[:400]
+
+
+@then("the icon of every finding card shares an unbreakable group with the last character of its date line")
+def step_tail(context):
+    raw = (context.case_directory / context.route.strip("/") / "index.html").read_text(encoding="utf-8")
+    cards = list(FINDING_CARD.finditer(raw))
+    assert cards, "no finding card"
+    for found in cards:
+        assert re.search(r'<span class="papyrus-external-tail">[^<]<svg[^>]*data-icon="external-link"', found.group(0)) or re.search(r'<span class="papyrus-external-tail">[^<]<span', found.group(0)), found.group(0)[:500]

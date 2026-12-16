@@ -989,7 +989,7 @@ def _source_tile(source) -> str:
     label = " · ".join(part for part in (host, kind) if part)
     summary = f'<span class="mom-source-summary">{_e(source["summary"])}</span>' if source.get("summary") else ""
     return (f'<a class="mom-source" href="{_e(source["url"])}" target="_blank" rel="noopener noreferrer">'
-            f'<span class="mom-source-host">{_e(label)}{mom.external_ending(new_tab=True)}</span>'
+            f'<span class="mom-source-host">{mom.with_external_ending(_e(label), new_tab=True)}</span>'
             f'<span class="mom-source-title">{_e(source["title"])}</span>{summary}</a>')
 
 
@@ -1598,7 +1598,7 @@ def _finding_row(tile: str) -> str:
     meta = " · ".join(part for part in (_plain(host) if host else "", _date_text(dated.group(1)) if dated else "") if part)
     picture = mom.card_image(unescape(image) if image else None, "", href or title, square=True)
     return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
-            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{_e(meta)}{mom.external_ending(new_tab=True)}</span></span></a>')
+            f'<span class="rh-brief-title">{_e(title)}</span><span class="mom-card-date">{mom.with_external_ending(_e(meta), new_tab=True)}</span></span></a>')
 
 
 def _home_findings(html: str) -> str:
@@ -1995,7 +1995,7 @@ def _finding_brief(record: dict) -> str:
     blurb = f'<span class="rh-brief-blurb papyrus-brief-blurb mom-finding-summary">{_e(summary)}</span>' if summary else ""
     return (f'<a class="rh-brief rh-finding" href="{_e(href)}" target="_blank" rel="noopener noreferrer">{picture}<span class="rh-brief-text">'
             f'<span class="rh-brief-title mom-finding-title">{_e(title)}</span>'
-            f'<span class="mom-card-date">{_e(meta)}{mom.external_ending(new_tab=True)}</span>{blurb}</span></a>')
+            f'<span class="mom-card-date">{mom.with_external_ending(_e(meta), new_tab=True)}</span>{blurb}</span></a>')
 
 
 def _finding_featured(record: dict, tier: str, section: str | None) -> str:

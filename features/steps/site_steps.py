@@ -7,7 +7,7 @@ from behave import given, then, when
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tests"))
 
-from projection_support import REPOSITORY_ROOT, page_text  # noqa: E402
+from projection_support import REPOSITORY_ROOT, page_text, without_tails  # noqa: E402
 
 
 def _english_strings():
@@ -1382,7 +1382,7 @@ def step_related_findings(context):
         {"title": "A paper", "url": "https://example.org/paper", "host": "example.org", "summary": "What it found.", "medium": None},
         {"title": "A talk", "url": "https://example.org/talk", "host": "example.org", "summary": None, "medium": "video"},
     )
-    html = hooks._article_rail(SimpleNamespace(related_stories=(), related_references=sources))
+    html = without_tails(hooks._article_rail(SimpleNamespace(related_stories=(), related_references=sources)))
     assert html.count('class="mom-source"') == 2 and 'id="mom-sources-h"' in html and ">Related findings<" in html, html
     assert html.count('target="_blank" rel="noopener noreferrer"') == 2 and html.count('data-icon="external-link"') == 2, html
     assert "What it found." in html and html.count("mom-source-summary") == 1 and "Video" in html, html

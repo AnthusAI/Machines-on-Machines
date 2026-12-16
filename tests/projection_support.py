@@ -1,3 +1,4 @@
+import re
 import shutil
 import sys
 import tempfile
@@ -36,12 +37,20 @@ def story_address(output_directory: Path, base: str, slug: str) -> str:
     raise AssertionError(f"{slug} was not projected under {base}")
 
 
+_TAIL = re.compile(r'<span class="papyrus-external-tail">(.*?)((?:<span class="papyrus-external-note">.*?</span>)?<svg.*?</svg>)</span>', re.S)
+
+
+def without_tails(html: str) -> str:
+    """The page with the unbreakable group that keeps the external-link icon on its link's last character taken apart, so a step reads a link's or a date's words whole."""
+    return _TAIL.sub(r"\1\2", html)
+
+
 def page_text(output_directory: Path, route: str) -> str:
     relative = stored_path(route).strip("/")
     target = output_directory / relative / "index.html" if relative else output_directory / "index.html"
     if not target.exists():
         raise AssertionError(f"{route} was not projected")
-    return target.read_text(encoding="utf-8")
+    return without_tails(target.read_text(encoding="utf-8"))
 
 
 LINKING_ARTICLE_PATH = "security/an-article-that-links-a-video-rated-two-stars.md"

@@ -16,7 +16,7 @@ from typing import NamedTuple
 from pathlib import Path
 from urllib.parse import urlencode
 
-from papyrus_content.markus_renderer.external_links import external_link_icon, leaves_site, new_tab_note, own_hosts
+from papyrus_content.markus_renderer.external_links import attach, external_link_icon, leaves_site, new_tab_note, own_hosts
 
 KNOWN_ROLES = ("brand", "machine", "human")
 PLACEHOLDER_SHAPE_COUNTS = {"sun-slab": 2, "rising": 1, "eclipse": 1, "moon": 1, "horizon": 1, "pages": 3}
@@ -365,6 +365,11 @@ def external_ending(*, new_tab: bool) -> str:
     return (new_tab_note() if new_tab else "") + external_link_icon("mom-icon")
 
 
+def with_external_ending(text_html: str, *, new_tab: bool) -> str:
+    """The text of a link followed by the ending, joined so the icon never wraps alone (Papyrus's `attach`)."""
+    return attach(text_html, external_ending(new_tab=new_tab))
+
+
 def reference_card(title: str, href: str = "#", status: str | None = None, summary: str | None = None,
                    image: str | None = None, image_seed=None, image_tone: str | None = None, site_name: str | None = None,
                    host: str | None = None, meta_date: str | None = None, confidence=None, kind: str | None = None,
@@ -379,7 +384,7 @@ def reference_card(title: str, href: str = "#", status: str | None = None, summa
     status_html = f'<span class="mom-reference-status mom-reference-status-{role}">{_text(label)}</span>' if label else ""
     summary_html = f'<span class="mom-reference-card-summary">{_text(summary)}</span>' if summary else ""
     leaves = leaves_site(href, OWN_HOSTS)   # a card that opens one of our own pages carries no icon
-    date_html = f'<span class="mom-card-date">{_text(meta)}{external_ending(new_tab=False) if leaves and not player else ""}</span>'
+    date_html = f'<span class="mom-card-date">{with_external_ending(_text(meta), new_tab=False) if leaves and not player else _text(meta)}</span>'
     if player:
         poster = _card_image_content(image, "", seed, chosen_kind, image_tone, None, None, None)
         play_button = (
@@ -391,7 +396,7 @@ def reference_card(title: str, href: str = "#", status: str | None = None, summa
             f'<div class="{join_class_names("mom-reference-card mom-reference-card-video", class_name)}">'
             f'<span class="mom-reference-card-media">{media_frame(play_button, "mom-video-frame")}</span>'
             + status_html
-            + f'<a class="mom-reference-card-title" href="{_text(href)}">{_text(title)}{external_ending(new_tab=False) if leaves else ""}</a>'
+            + f'<a class="mom-reference-card-title" href="{_text(href)}">{with_external_ending(_text(title), new_tab=False) if leaves else _text(title)}</a>'
             + summary_html + meter + date_html + "</div>"
         )
     return (

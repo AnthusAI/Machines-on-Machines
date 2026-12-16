@@ -258,9 +258,16 @@ Feature: An article page fits its content
       | 1440  | light |
       | 375   | dark  |
 
-  Scenario: Every finding card that goes to its source ends with the external-link icon
-    Ryan, 2026-12-15: "Anytime we link to a third-party site, we need to show the icon." The Findings page, Related findings and See also use the same card, and the icon is Papyrus's (one drawing, aria-hidden), sized here to the card's small text.
+  Scenario: Every finding card that goes to its source, of every size, ends its date line with the external-link icon
+    Ryan, 2026-12-15: "Anytime we link to a third-party site, we need to show the icon." The Findings page draws a feature card (four stars) and plain cards beside its briefs, and the lead (five stars) is the largest. Each is a link to somebody else's page, so each ends its date line (the site and the date) with Papyrus's one icon, in the same place as on the small source tiles.
     Given the "some" Reference case is projected
     When I open the case page "/findings/"
-    Then the page contains "papyrus-external-icon"
-    And the page contains "mom-reference-card"
+    Then the page shows a feature card
+    And every finding card on the page ends its date line with the external-link icon
+    And no finding card has its icon anywhere but at the end of its date line
+
+  Scenario: The icon never wraps onto a line of its own
+    The icon sits in an unbreakable group with the last character before it (Papyrus's `papyrus-external-tail`), so a long address or a narrow phone cannot leave it alone on the next line.
+    Given the "some" Reference case is projected
+    When I open the case page "/findings/"
+    Then the icon of every finding card shares an unbreakable group with the last character of its date line
