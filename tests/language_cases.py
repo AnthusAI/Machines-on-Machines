@@ -41,6 +41,7 @@ TRANSLATED_PAGES = {
     ("field-notes", "dirigir-una-historia"): ("Cómo dirigir una historia", "Añade una fuente, señala una afirmación o pide otro enfoque, y mira cómo cambia el borrador.", "es-419", "steer-a-story", "es", "article"),
     ("field-notes", CHINESE_SLUG): ("如何引导一篇报道", "添加来源、标记一项说法，或要求换个角度，然后看草稿如何变化。", "zh-Hans", "steer-a-story", "zh", "article"),
     ("field-notes", "ejecutar-un-monitor"): ("Cómo ejecutar un monitor", "Un monitor vigila una fuente y avisa a la redacción cuando cambia.", "es-419", "run-a-monitor", "es", "article"),
+    ("gaming", "nota-de-juegos"): ("Nota de juegos", "Una nota de prueba.", "es-419", "synthetic-gaming-post-3", "es", "post"),
 }
 # The translations a person reviewed: Papyrus records the reviewer at publish (`reviewedBy`), and a file-based site writes it in the front matter.
 REVIEWED_TRANSLATIONS = {("field-notes", "ejecutar-un-monitor"): "Lucía Reviewer"}
@@ -54,7 +55,7 @@ def write_content(directory: Path) -> Path:
         reviewer = REVIEWED_TRANSLATIONS.get((folder, slug))
         reviewed_by = f"reviewedBy: {{name: {reviewer}, at: '2026-10-27T09:00:00Z'}}\n" if reviewer else ""
         (content / folder / f"{slug}.md").write_text(
-            f"---\ntitle: {json.dumps(title, ensure_ascii=False)}\ndek: {json.dumps(dek, ensure_ascii=False)}\ndate: 2026-10-27\ntags: [Steering]\nlanguage: {tag}\nlanguageGroup: {group}\n"
+            f"---\ntype: {kind}\ntitle: {json.dumps(title, ensure_ascii=False)}\ndek: {json.dumps(dek, ensure_ascii=False)}\ndate: 2026-10-27\ntags: [Steering]\nlanguage: {tag}\nlanguageGroup: {group}\n"
             f"drafting: {{by: agent, at: 2026-10-26}}\napproval: {{status: approved, by: Ada Reader, at: 2026-10-27}}\n{reviewed_by}---\n\n{LINKS[links]}\n",
             encoding="utf-8",
         )

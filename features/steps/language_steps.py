@@ -847,7 +847,7 @@ def step_translation_line(context, sentence, words, original, tag):
 
 @then("the page has no translation line")
 def step_no_translation_line(context):
-    assert "markus-translation" not in context.language_page
+    assert 'class="markus-translation"' not in context.language_page, context.language_route
 
 
 @then('the page has an x-default hreflang that is the English page "{route}"')
@@ -869,3 +869,18 @@ def step_not_indexed(context):
 def step_links_index(context, addresses):
     found = [href for href, _lang in re.findall(r'<a class="markus-language-option" href="([^"]*)" lang="([^"]*)"', context.language_page.split('<ul class="markus-language-list">', 1)[1].split("</ul>", 1)[0])]
     assert found == addresses.split(", "), found
+
+
+@then("the localized content has no translation notice")
+def step_no_translation_notice(context):
+    assert 'class="markus-translation"' not in context.language_page, context.language_route
+
+
+@then('the HTML still reports language "{language}" and the original path "{path}"')
+def step_localization_metadata_preserved(context, language, path):
+    head = head_of(context.language_page)
+    assert f'<html lang="{language}"' in head
+    assert 'hreflang="en"' in head
+    original = re.search(r'"translationOfWork"\s*:\s*(\{[^}]+\})', head)
+    assert original, "missing structured translation provenance"
+    assert json.loads(original.group(1))["url"] == f"https://machines-on-machines.anth.us{path}"
