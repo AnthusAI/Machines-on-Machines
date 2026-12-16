@@ -48,10 +48,12 @@ REVIEWED_TRANSLATIONS = {("field-notes", "ejecutar-un-monitor"): "Lucía Reviewe
 CONCEPT = {"en": "/wiki/agent-evals/", "es-419": "/es/conceptos/evaluaciones-de-agentes/"}
 
 
-def write_content(directory: Path) -> Path:
+def write_content(directory: Path, include_translated_post: bool = False) -> Path:
     content = directory / "content"
     shutil.copytree(CONTENT, content)
     for (folder, slug), (title, dek, tag, group, links, kind) in TRANSLATED_PAGES.items():
+        if kind == "post" and not include_translated_post:
+            continue
         reviewer = REVIEWED_TRANSLATIONS.get((folder, slug))
         reviewed_by = f"reviewedBy: {{name: {reviewer}, at: '2026-10-27T09:00:00Z'}}\n" if reviewer else ""
         (content / folder / f"{slug}.md").write_text(
@@ -71,12 +73,12 @@ def write_content(directory: Path) -> Path:
 NOT_PUBLIC = {"primary": "en", "enabled": ["en", "es-419", "zh-Hans"]}  # the three languages are enabled and none is public: Papyrus serves the primary alone
 
 
-def project_language_case(languages: dict = LANGUAGES) -> Path:
+def project_language_case(languages: dict = LANGUAGES, *, include_translated_post: bool = False) -> Path:
     from preview_local import project_fixture_site
 
     scratch = Path(tempfile.mkdtemp(prefix="mom-language-case-"))
     output_directory = scratch / "out"
-    result = project_fixture_site(output_directory, content_directory=write_content(scratch), languages=languages)
+    result = project_fixture_site(output_directory, content_directory=write_content(scratch, include_translated_post=include_translated_post), languages=languages)
     if result.returncode != 0:
         raise AssertionError(result.stdout + result.stderr)
     return output_directory

@@ -7,7 +7,7 @@ Feature: Localized content uses the same header as the English edition
 
   Scenario Outline: Previously published translations are rendered without a notice
     When I open the language page "<route>"
-    Then the localized content has no translation notice
+    Then the page has no translation line
     And the HTML still reports language "<language>" and the original path "<original>"
 
     Examples:
@@ -17,6 +17,7 @@ Feature: Localized content uses the same header as the English edition
       | /es/conceptos/evaluaciones-de-agentes/                | es-419   | /wiki/agent-evals/                             |
 
   Scenario: The existing Spanish translation of a post shows no notice
+    Given the language case is projected with a translated post
     When I open the language page "/es/publicaciones/83b091d7/nota-de-juegos/"
-    Then the localized content has no translation notice
+    Then the page has no translation line
     And the HTML still reports language "es-419" and the original path "/posts/83b091d7/synthetic-gaming-post-3/"
