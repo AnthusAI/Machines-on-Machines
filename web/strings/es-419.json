@@ -134,6 +134,8 @@
   "chrome.on": "Sobre:",
   "chrome.lastActivity": "Última actividad",
   "chrome.play": "Reproducir",
+  "links.newTab": "(se abre en una pestaña nueva)",
+  "citations.references": "Referencias",
   "chrome.latestFrom": "Lo último de {name}",
   "chrome.stars": "{n} de 5 estrellas",
   "chrome.reply.one": "{n} respuesta",

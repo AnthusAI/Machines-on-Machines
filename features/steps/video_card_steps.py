@@ -14,7 +14,7 @@ from projection_support import REPOSITORY_ROOT  # noqa: E402
 
 MEASURE_SCRIPT = REPOSITORY_ROOT / "tools" / "measure_video_cards.cjs"
 PLAY_BUTTON = re.compile(r'<button type="button" class="mom-video-poster" aria-label="Play: ([^"]*)"')
-CARD_TITLE = re.compile(r'<button type="button" class="mom-video-poster" aria-label="Play: ([^"]*)".*?<a class="mom-reference-card-title" href="[^"]*">([^<]*)</a>', re.S)
+CARD_TITLE = re.compile(r'<button type="button" class="mom-video-poster" aria-label="Play: ([^"]*)".*?<a class="mom-reference-card-title" href="[^"]*">([^<]*)(?:<svg.*?</svg>)?</a>', re.S)   # a headline that leaves the site ends with the external-link icon
 SIZE_TOLERANCE = 1.5
 
 

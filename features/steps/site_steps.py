@@ -7,7 +7,7 @@ from behave import given, then, when
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tests"))
 
-from projection_support import REPOSITORY_ROOT, page_text  # noqa: E402
+from projection_support import REPOSITORY_ROOT, page_text, without_tails  # noqa: E402
 
 
 def _english_strings():
@@ -198,7 +198,13 @@ def step_hide_kicker_in_groups(context, path):
 @then('the stylesheet "{path}" draws a citation number as a superscript pulled against the text')
 def step_citation_superscript(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".mom-article-body .citation { font-size: 0.7em; line-height: 0; vertical-align: baseline; position: relative; top: -0.55em; margin-left: -0.3em; }" in text
+    assert ".citation { font-size: .7em; line-height: 0; vertical-align: baseline; position: relative; top: -.55em; margin-left: -.3em; }" in text
+
+
+@then('the site stylesheet "{path}" has no rule of its own for the citation number')
+def step_no_own_citation_rule(context, path):
+    text = (REPOSITORY_ROOT / "web" / path).read_text()
+    assert not re.search(r"\.citation\s*\{", text) and "papyrus-external-icon" not in text and ".citationslist li, .mom-article-body .citationslist a" not in text
 
 
 @then("the side of the lead has no story cards")
@@ -418,10 +424,10 @@ def step_rail_css(context, path):
     assert "body:has(.mom-article-rail) .mom-footer-content" in text
 
 
-@then("a body with citations gets a References heading after the concepts")
+@then("a body with citations keeps the concepts above Papyrus's References heading")
 def step_references_heading(context):
-    html = _hooks()._with_end_matter('<article><p>Text.</p><ol class="citationslist"><li>One</li></ol></article>', "<section>SEE</section>")
-    assert html.index("SEE") < html.index(">References<") < html.index("citationslist"), html
+    html = _hooks()._with_end_matter('<article><p>Text.</p><h2 id="references">References</h2><ol class="citationslist"><li>One</li></ol></article>', "<section>SEE</section>")
+    assert html.count("References</h2>") == 1 and html.index("SEE") < html.index(">References<") < html.index("citationslist"), html
 
 
 @then("a body with no citations gets no References heading")
@@ -466,7 +472,7 @@ def step_table_tones(context, path):
 @then('the stylesheet "{path}" wraps long URLs in the references list')
 def step_long_urls(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
-    assert re.search(r"\.citationslist a \{[^}]*overflow-wrap: anywhere", text)
+    assert re.search(r"\.citationslist li, \.citationslist a \{[^}]*overflow-wrap: anywhere", text)
 
 
 @then("the home page has {count:d} bands")
@@ -1362,11 +1368,11 @@ def step_post_no_byline(context):
     assert "By " not in articles
 
 
-@then("the site settings turn on the external-link icon for citations and keep outside links opening in a new tab")
+@then("the site settings leave the citation look and the external-link icon to Papyrus")
 def step_citation_icon_setting(context):
     settings = json.loads((REPOSITORY_ROOT / "web" / "projection.json").read_text())
     citations = settings["citations"]
-    assert isinstance(citations, dict) and citations.get("externalIcon") is True and citations.get("links") == "external", citations
+    assert citations is True or (isinstance(citations, dict) and not {"inline", "externalIcon"} & set(citations)), citations
 
 
 @then("the article rail shows Related findings as text tiles with the external-link icon, and none when there are none")
@@ -1376,7 +1382,7 @@ def step_related_findings(context):
         {"title": "A paper", "url": "https://example.org/paper", "host": "example.org", "summary": "What it found.", "medium": None},
         {"title": "A talk", "url": "https://example.org/talk", "host": "example.org", "summary": None, "medium": "video"},
     )
-    html = hooks._article_rail(SimpleNamespace(related_stories=(), related_references=sources))
+    html = without_tails(hooks._article_rail(SimpleNamespace(related_stories=(), related_references=sources)))
     assert html.count('class="mom-source"') == 2 and 'id="mom-sources-h"' in html and ">Related findings<" in html, html
     assert html.count('target="_blank" rel="noopener noreferrer"') == 2 and html.count('data-icon="external-link"') == 2, html
     assert "What it found." in html and html.count("mom-source-summary") == 1 and "Video" in html, html

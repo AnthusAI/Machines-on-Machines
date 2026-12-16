@@ -625,12 +625,7 @@ body.mom { --home-page-card-bg: var(--panel); --home-page-ink: var(--ink); --hom
 @media (min-width: 1512px) { .mom-footer-index { max-width: none; } }
 /* Where stories are grouped under their section's heading, or the page is one section's own, the label above each headline repeats what the heading says */
 .papyrus-group .mom-kicker, .mom-stories-section .mom-kicker, .mom-section-front .mom-kicker, .mom-section-page .mom-kicker { display: none; }
-/* A citation number is a superscript beside the claim, not a full-size underlined digit in the line */
-.mom-article-body .citation { font-size: 0.7em; line-height: 0; vertical-align: baseline; position: relative; top: -0.55em; margin-left: -0.3em; }
-.mom-article-body .citation a { font-weight: 700; text-decoration: none; }
-.mom-article-body .citation a:hover, .mom-article-body .citation a:focus-visible { text-decoration: underline; }
-/* Citation numbers that follow each other ("3 4 5 1") have a small gap between them, about one space at the number's own size, instead of touching; a single number, or the first of a run, still tucks against the text */
-.mom-article-body .citation + .citation { margin-left: 0.15em; }
+/* A citation number is a superscript beside the claim, a run of them keeps a small gap, and the References list and the external-link icon look the same on every Papyrus site: all of it is Papyrus's css/papyrus-links.css, not drawn here */
 /* A highlight (==phrase== in the source) is a phrase an editor chose for a skimming reader: the "human" fill (chosen by people) and its text colour, rounded, no outline. The heavier weight (600, between the 400 body and the 800 of bold and links) is the cue that does not depend on colour. Padding is in em so it follows the type; clone repeats the fill and corners on every line of a wrapped phrase. */
 body.mom mark { padding: 0.06em 0.3em; border-radius: var(--radius-sm); background: var(--human); color: var(--on-human); font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 body.mom mark a, body.mom mark .citation a { color: inherit; }
@@ -1147,7 +1142,7 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .rh-findings .home-page-grid > li { margin: 0; min-width: 0; list-style: none; }
 .rh-findings .home-page-heading { margin: 0; font: 400 40px / 1 var(--font-display); text-transform: uppercase; }
 .rh-findings .home-page-references { padding: 0; background: none; }
-.rh-finding .mom-icon { width: 13px; height: 13px; margin-left: var(--space-2); vertical-align: -2px; opacity: 0.7; }
+.rh-finding .mom-icon, .mom-reference-card .mom-card-date .mom-icon, .mom-reference-card-title .mom-icon { width: 13px; height: 13px; margin-left: var(--space-2); vertical-align: -2px; opacity: 0.7; }
 @media (min-width: 900px) { .rh-findings .home-page-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1512px) { .rh-findings .home-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1840px) { .rh-findings .home-page-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -1179,7 +1174,6 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .mom-source-summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 400 15px / 21px var(--font-text); color: var(--ink-muted); }
 .mom-source:hover .mom-source-title, .mom-source:focus-visible .mom-source-title { text-decoration: underline; }
 
-.mom-article-body .citationslist li, .mom-article-body .citationslist a { overflow-wrap: anywhere; }
 
 /* Home: a Worth Watching card inside a topic section (a flat panel across the section's columns, holding one or two video cards). It is the quiet panel
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that
@@ -1868,12 +1862,7 @@ body.mom { --home-page-card-bg: var(--panel); --home-page-ink: var(--ink); --hom
 @media (min-width: 1134px) { .mom-footer-index { max-width: none; } }
 /* Where stories are grouped under their section's heading, or the page is one section's own, the label above each headline repeats what the heading says */
 .papyrus-group .mom-kicker, .mom-stories-section .mom-kicker, .mom-section-front .mom-kicker, .mom-section-page .mom-kicker { display: none; }
-/* A citation number is a superscript beside the claim, not a full-size underlined digit in the line */
-.mom-article-body .citation { font-size: 0.7em; line-height: 0; vertical-align: baseline; position: relative; top: -0.55em; margin-left: -0.3em; }
-.mom-article-body .citation a { font-weight: 700; text-decoration: none; }
-.mom-article-body .citation a:hover, .mom-article-body .citation a:focus-visible { text-decoration: underline; }
-/* Citation numbers that follow each other ("3 4 5 1") have a small gap between them, about one space at the number's own size, instead of touching; a single number, or the first of a run, still tucks against the text */
-.mom-article-body .citation + .citation { margin-left: 0.15em; }
+/* A citation number is a superscript beside the claim, a run of them keeps a small gap, and the References list and the external-link icon look the same on every Papyrus site: all of it is Papyrus's css/papyrus-links.css, not drawn here */
 /* A highlight (==phrase== in the source) is a phrase an editor chose for a skimming reader: the "human" fill (chosen by people) and its text colour, rounded, no outline. The heavier weight (600, between the 400 body and the 800 of bold and links) is the cue that does not depend on colour. Padding is in em so it follows the type; clone repeats the fill and corners on every line of a wrapped phrase. */
 body.mom mark { padding: 0.06em 0.3em; border-radius: var(--radius-sm); background: var(--human); color: var(--on-human); font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 body.mom mark a, body.mom mark .citation a { color: inherit; }
@@ -2390,7 +2379,7 @@ body.mom .home-page-excerpt { font-size: 14px; }
 .rh-findings .home-page-grid > li { margin: 0; min-width: 0; list-style: none; }
 .rh-findings .home-page-heading { margin: 0; font: 400 30px / 1 var(--font-display); text-transform: uppercase; }
 .rh-findings .home-page-references { padding: 0; background: none; }
-.rh-finding .mom-icon { width: 9.75px; height: 9.75px; margin-left: var(--space-2); vertical-align: -1.5px; opacity: 0.7; }
+.rh-finding .mom-icon, .mom-reference-card .mom-card-date .mom-icon, .mom-reference-card-title .mom-icon { width: 9.75px; height: 9.75px; margin-left: var(--space-2); vertical-align: -1.5px; opacity: 0.7; }
 @media (min-width: 675px) { .rh-findings .home-page-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1134px) { .rh-findings .home-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1380px) { .rh-findings .home-page-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -2422,7 +2411,6 @@ body.mom .home-page-excerpt { font-size: 14px; }
 .mom-source-summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 400 14px/21px var(--font-text); color: var(--ink-muted); }
 .mom-source:hover .mom-source-title, .mom-source:focus-visible .mom-source-title { text-decoration: underline; }
 
-.mom-article-body .citationslist li, .mom-article-body .citationslist a { overflow-wrap: anywhere; }
 
 /* Home: a Worth Watching card inside a topic section (a flat panel across the section's columns, holding one or two video cards). It is the quiet panel
    tone, one step off the page like Latest Posts and Findings, not the dark brand colour: a dark frame round light cards read as a heavy outline that

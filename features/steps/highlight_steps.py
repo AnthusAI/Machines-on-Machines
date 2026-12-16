@@ -28,8 +28,8 @@ def _stylesheet(context, path):
 @then('the stylesheet "{path}" keeps the space between citation numbers that follow each other')
 def step_citation_gap_rule(context, path):
     text = _stylesheet(context, path)
-    assert ".mom-article-body .citation + .citation { margin-left: 0.15em; }" in text
-    assert ".mom-article-body .citation { font-size: 0.7em;" in text and "margin-left: -0.3em; }" in text
+    assert ".citation + .citation { margin-left: .15em; }" in text
+    assert ".citation { font-size: .7em;" in text and "margin-left: -.3em; }" in text
 
 
 @then('the stylesheet "{path}" draws a highlight as a flat rounded fill with heavier text and no outline')
@@ -114,7 +114,8 @@ def step_citation_single(context):
 
 @then("the highlight that holds a link and emphasis keeps both inside the mark")
 def step_nested_highlight(context):
-    assert '<mark>the phrase an editor chose, with a <a href="https://example.com/source">link to the source</a> and some <em>emphasis</em> inside it</mark>' in context.page
+    # the link leaves the site, so it ends with the external-link icon; the mark still holds the link and the emphasis
+    assert re.search(r'<mark>the phrase an editor chose, with a <a href="https://example.com/source">link to the source(?:<svg[^>]*>.*?</svg>)?</a> and some <em>emphasis</em> inside it</mark>', context.page, re.S)
 
 
 @then('the stylesheet "{path}" lets concept cards keep their own height')
