@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "event_id": "5b44ff06-6515-463c-bc8c-2bceb4a72c27",
+  "issue_id": "MOM-e5d0acb3-d393-41ec-8a3c-23c1392510a3",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-16T19:47:02.861Z",
+  "actor_id": "home",
+  "payload": {
+    "comment_id": "559d1a03-3599-4a85-baa2-02a12ac7f3de",
+    "comment_author": "home",
+    "agent": {
+      "platform": "openai",
+      "model": "GPT",
+      "name": "dot"
+    }
+  }
+}

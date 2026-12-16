@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "43729fe1-3ac1-49e3-88e1-ee2e94ac31c8",
+  "issue_id": "MOM-e5d0acb3-d393-41ec-8a3c-23c1392510a3",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-16T19:45:37.047Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Remove translation notices from public localized pages",
+    "description": "The MoM page header puts a machine translation disclaimer below the localized byline. Remove the reader-facing notice from translated articles, posts and concept pages without modifying stored content, review attribution, language navigation or structured language metadata. Reproject existing translations through the normal production rollout and verify Spanish and Simplified Chinese URLs.",
+    "issue_type": "bug",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "openai",
+      "model": "GPT",
+      "name": "dot"
+    }
+  }
+}

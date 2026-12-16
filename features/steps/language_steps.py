@@ -459,7 +459,6 @@ CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)">')
 
 
 def without_switcher(page):
-    page = re.sub(r'<p class="markus-translation">.*?</p>', "", page, flags=re.S)  # Papyrus's line that names the original and its language
     page = re.sub(r'<div class="markus-language-switcher" data-language-switcher>.*?</details></div>', "", page, flags=re.S)
     return re.sub(r'<section class="mom-menu-languages".*?</section>', "", page, flags=re.S)
 
@@ -831,23 +830,9 @@ def step_english_unchanged(context, route, tag):
     assert f'<html lang="{tag}">' in page.split("\n", 2)[1]
 
 
-@then('under the byline the page says "{sentence}" and links "{words}" to "{original}" with hreflang "{tag}"')
-def step_translation_line(context, sentence, words, original, tag):
-    page = context.language_page
-    found = re.search(r'<p class="markus-translation">(.*?)</p>', page, re.S)
-    assert found, "no translation line"
-    line = html.unescape(re.sub(r"<[^>]+>", "", found.group(1)))
-    assert line == sentence, line
-    assert f'<a href="{original}" hreflang="{tag}">{words}</a>' in found.group(1), found.group(1)
-    meta = page.find('class="mom-meta"')
-    if meta < 0:  # a Concept has no byline: the line follows its title
-        meta = page.find('class="mom-term"')
-    assert 0 <= meta < page.find('class="markus-translation"'), "the line is not after the byline"
-
-
 @then("the page has no translation line")
 def step_no_translation_line(context):
-    assert "markus-translation" not in context.language_page
+    assert 'class="markus-translation"' not in context.language_page, context.language_route
 
 
 @then('the page has an x-default hreflang that is the English page "{route}"')
@@ -869,3 +854,20 @@ def step_not_indexed(context):
 def step_links_index(context, addresses):
     found = [href for href, _lang in re.findall(r'<a class="markus-language-option" href="([^"]*)" lang="([^"]*)"', context.language_page.split('<ul class="markus-language-list">', 1)[1].split("</ul>", 1)[0])]
     assert found == addresses.split(", "), found
+
+
+@given("the language case is projected with a translated post")
+def step_projected_with_post(context):
+    if "with-post" not in PROJECTED:
+        PROJECTED["with-post"] = project_language_case(include_translated_post=True)
+    context.language_directory = PROJECTED["with-post"]
+
+
+@then('the HTML still reports language "{language}" and the original path "{path}"')
+def step_localization_metadata_preserved(context, language, path):
+    head = head_of(context.language_page)
+    assert f'<html lang="{language}"' in head
+    assert 'hreflang="en"' in head
+    original = re.search(r'"translationOfWork"\s*:\s*(\{[^}]+\})', head)
+    assert original, "missing structured translation provenance"
+    assert json.loads(original.group(1))["url"] == f"https://machines-on-machines.anth.us{path}"
