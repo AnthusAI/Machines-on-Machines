@@ -20,6 +20,7 @@ name: Release PR
 on:
   push:
     branches: [develop]
+    paths: [infra/site.json]
   schedule:
     - cron: "41 */6 * * *"
   workflow_dispatch:
@@ -35,8 +36,6 @@ permissions:
 
 jobs:
   release-pr:
-    # A push counts only when it is the Papyrus bump; the schedule and a manual run look at everything develop has over main.
-    if: "github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: bump Papyrus')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -47,16 +46,30 @@ jobs:
     steps:
       - id: plan
         run: |
+          set -euo pipefail
           ahead="$(gh api "repos/$REPO/compare/main...develop" --jq .ahead_by)"
-          bumps="$(gh api "repos/$REPO/compare/main...develop" --jq '[.commits[].commit.message | split("\n")[0] | select(startswith("chore: bump Papyrus"))] | length')"
-          if [ "$ahead" = "0" ] || [ "$bumps" = "0" ]; then
-            echo "develop has no Papyrus bump that main lacks (ahead $ahead, bumps $bumps); nothing to release."
+          if [ "$ahead" = "0" ]; then
+            echo "develop has no commits that main lacks; nothing to release."
+            echo "open=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          read_pin() {
+            gh api "repos/$REPO/contents/infra/site.json?ref=$1" --jq .content | base64 -d \
+              | jq -er '.papyrusVersion | select(type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))'
+          }
+          main_pin="$(read_pin main)"
+          develop_pin="$(read_pin develop)"
+          # A mixed squash commit can carry a real engine upgrade without a bump title.
+          advances="$(jq -n --arg main "$main_pin" --arg develop "$develop_pin" \
+            'def version: split(".") | map(tonumber); ($develop | version) > ($main | version)')"
+          if [ "$advances" != "true" ]; then
+            echo "develop has no newer Papyrus pin (main $main_pin, develop $develop_pin); nothing to release."
             echo "open=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "open=true" >> "$GITHUB_OUTPUT"
           echo "ahead=$ahead" >> "$GITHUB_OUTPUT"
-          echo "pin=$(gh api "repos/$REPO/contents/infra/site.json?ref=develop" --jq .content | base64 -d | jq -r .papyrusVersion)" >> "$GITHUB_OUTPUT"
+          echo "pin=$develop_pin" >> "$GITHUB_OUTPUT"
       - id: pr
         if: steps.plan.outputs.open == 'true'
         run: |

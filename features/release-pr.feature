@@ -4,10 +4,23 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
   checks main requires pass. Nothing waits on an environment approval. Auto-merge waits only for required checks, so where main requires none the
   workflow leaves the pull request for a person instead of merging it before CI.
 
-  Scenario: Only a Papyrus bump opens a release
+  Scenario: A push can carry a Papyrus upgrade in a mixed change
     Given the Release PR workflow
-    Then a push to develop is handled only when its message starts with "chore: bump Papyrus"
+    Then a push to develop can start release planning when infra/site.json changes, regardless of its commit message
     And the schedule and a manual run look at what develop has over main
+
+  Scenario Outline: Only a newer Papyrus pin on develop opens a release
+    Given the Release PR workflow
+    When the workflow plans with <ahead> commits ahead and Papyrus pins "<main>" on main and "<develop>" on develop
+    Then the workflow plans to <decision> the release
+
+    Examples:
+      | ahead | main   | develop | decision |
+      | 1     | 6.36.0 | 6.36.2  | open     |
+      | 1     | 6.9.9  | 6.10.0  | open     |
+      | 2     | 6.36.2 | 6.36.2  | skip     |
+      | 1     | 6.36.2 | 6.36.0  | skip     |
+      | 0     | 6.36.0 | 6.36.2  | skip     |
 
   Scenario: The release pull request merges itself with a merge commit
     Given the Release PR workflow
