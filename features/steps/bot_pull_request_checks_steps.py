@@ -1,6 +1,9 @@
 """Steps for features/bot-pull-request-checks.feature: approving the held pull_request runs of pull requests the automation opened."""
 
 import importlib.util
+import json
+import re
+import subprocess
 
 import yaml
 from behave import given, then, when
@@ -127,7 +130,19 @@ def step_bump_job(context):
     assert job["needs"] == "bump"
     script = next(step["run"] for step in job["steps"] if "run" in step)
     assert "--base develop" in script and "--state open" in script and "--author app/github-actions" in script
-    assert 'startswith("chore/bump-papyrus-")' in script
+    selector = re.search(r"--jq '([^']+)'", script)
+    assert selector, script
+    candidates = [
+        {"number": 41, "headRefName": "chore/bump-papyrus-6.36.3", "isCrossRepository": False},
+        {"number": 42, "headRefName": "chore/bump-papyrus-6.36.3", "isCrossRepository": True},
+        {"number": 43, "headRefName": "chore/bump-papyrus-6.36.3-rc.1", "isCrossRepository": False},
+        {"number": 44, "headRefName": "chore/bump-another-tool-6.36.3", "isCrossRepository": False},
+    ]
+    selection = subprocess.run(
+        ["jq", "-r", selector[1]], input=json.dumps(candidates), capture_output=True,
+        text=True, check=True, timeout=5,
+    )
+    assert selection.stdout.strip() == "41", selection.stdout
     assert "python3 tools/approve_held_bot_runs.py" in script
     assert any(str(step.get("uses", "")).startswith("actions/checkout") for step in job["steps"])
 
