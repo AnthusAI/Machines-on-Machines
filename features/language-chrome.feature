@@ -27,16 +27,6 @@ Feature: The site's chrome is in the reader's language only, and a language with
     And the footer reads "Hallazgos, Conversaciones, Acerca de en inglés, Correcciones en inglés, Boletines en inglés, RSS, Para agentes en inglés, Privacidad, Configuración de cookies" with the feed of the language
     And the engine's chrome is in the language: "Saltar al contenido principal", "Compartir", "Cookies y análisis", "Aceptar todo"
 
-  Scenario Outline: A translated page says it was translated by AI, under the byline, with a link to the original
-    When I open the language page "<page>"
-    Then under the byline the page says "<sentence>" and links "<words>" to "<original>" with hreflang "en"
-
-    Examples:
-      | page                                  | sentence                           | words              | original                    |
-      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | Traducido por IA del original en inglés | original en inglés | /field-notes/0b7fb74e/steer-a-story/ |
-      | /zh/field-notes/0b7fb74e/如何引导一篇报道/     | 由 AI 翻译自英文原文                | 英文原文           | /field-notes/0b7fb74e/steer-a-story/ |
-      | /es/conceptos/evaluaciones-de-agentes/ | Traducido por IA del original en inglés | original en inglés | /wiki/agent-evals/          |
-
   Scenario: The original and a page that is not a translation carry no such line
     When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
     Then the page has no translation line

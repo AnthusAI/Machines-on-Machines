@@ -1,9 +1,14 @@
 """Steps for features/backend-synth-ci.feature: the Backend synth workflow is wired to Papyrus's check, runs only when it can matter, and keeps its cache."""
 
+import json
+import os
+from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 
 import yaml
-from behave import given, then
+from behave import given, then, when
 
 from projection_support import REPOSITORY_ROOT
 
@@ -104,17 +109,63 @@ def step_release(context):
     context.source, context.workflow = load("release-pr.yml")
 
 
-@then('a push to develop is handled only when its message starts with "{prefix}"')
-def step_push(context, prefix):
-    condition = context.workflow["jobs"]["release-pr"]["if"]
-    assert "github.event_name != 'push'" in condition and f"startsWith(github.event.head_commit.message, '{prefix}')" in condition
-    assert triggers(context.workflow)["push"]["branches"] == ["develop"]
+@then("a push to develop can start release planning when infra/site.json changes, regardless of its commit message")
+def step_push(context):
+    push = triggers(context.workflow)["push"]
+    assert push["branches"] == ["develop"]
+    assert push["paths"] == ["infra/site.json"]
+    assert "if" not in context.workflow["jobs"]["release-pr"]
+    assert "head_commit.message" not in context.source
 
 
 @then("the schedule and a manual run look at what develop has over main")
 def step_schedule(context):
     assert "schedule" in triggers(context.workflow) and "workflow_dispatch" in triggers(context.workflow)
     assert "compare/main...develop" in context.source
+
+
+@when('the workflow plans with {ahead:d} commits ahead and Papyrus pins "{main}" on main and "{develop}" on develop')
+def step_plan(context, ahead, main, develop):
+    plan = next(step["run"] for step in context.workflow["jobs"]["release-pr"]["steps"] if step.get("id") == "plan")
+    with TemporaryDirectory() as directory:
+        fake_gh = Path(directory) / "gh"
+        fake_gh.write_text(
+            "#!/usr/bin/env python3\n"
+            "import base64, json, os, sys\n"
+            "fixture = json.loads(os.environ['PLAN_FIXTURE'])\n"
+            "match sys.argv[1:]:\n"
+            "    case ['api', 'repos/example/site/compare/main...develop', '--jq', '.ahead_by']:\n"
+            "        print(fixture['ahead'])\n"
+            "    case ['api', path, '--jq', '.content'] if path.startswith('repos/example/site/contents/infra/site.json?ref='):\n"
+            "        data = json.dumps({'papyrusVersion': fixture[path.split('=')[1]]})\n"
+            "        print(base64.b64encode(data.encode()).decode())\n"
+            "    case _:\n"
+            "        sys.exit(f'Unexpected gh command: {sys.argv[1:]}')\n"
+        )
+        fake_gh.chmod(0o755)
+        output = Path(directory) / "result"
+        result = subprocess.run(
+            ["bash", "-c", plan],
+            env={
+                "PATH": directory + os.pathsep + os.environ["PATH"],
+                "REPO": "example/site",
+                "PLAN_FIXTURE": json.dumps({"ahead": ahead, "main": main, "develop": develop}),
+                "GITHUB_OUTPUT": str(output),
+            },
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        context.plan_output = output.read_text().splitlines()
+    context.release_pin = develop
+    context.release_ahead = ahead
+
+
+@then("the workflow plans to {decision} the release")
+def step_plan_decision(context, decision):
+    expected = ["open=true", f"ahead={context.release_ahead}", f"pin={context.release_pin}"] if decision == "open" else ["open=false"]
+    assert context.plan_output == expected, (context.plan_output, expected)
 
 
 @then("it opens one pull request from develop to main and reuses an open one")

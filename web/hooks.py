@@ -874,13 +874,6 @@ def _article_hero(entry, body: str) -> str:
     return f'<div class="mom-article-hero mom-article-hero-band">{mom.card_image(None, "", entry.url or entry.title)}</div>'
 
 
-def _translation_line(page) -> str:
-    """The line under the byline of a translated page: who translated it, and a link to the original. Papyrus hands it as `page.translation` (the original's `{tag, name, url}`,
-    None on every other page) and its words as `translation.label` / `translation.original` in the page's strings; core places it only when it draws the body, and this site does."""
-    translation = getattr(page, "translation", None)
-    return page.components.translation_notice(page.strings, translation) if translation else ""
-
-
 def _article_main(page) -> str:
     entry = page.entry
     section = entry.section
@@ -914,7 +907,6 @@ def _article_main(page) -> str:
         f'<h1 class="mom-headline">{_e(entry.title)}</h1>'
         + (f'<p class="mom-dek">{_e(subtitle)}</p>' if subtitle else "")
         + (f'<p class="mom-meta">{meta}</p>' if meta else "")
-        + _translation_line(page)
         + _narration_mount(page)
         + "</header>"
         f'{_article_hero(entry, body)}'
@@ -1008,7 +1000,7 @@ def _wiki_main(page) -> str:
         f'<div class="mom-article-layout mom-wiki-layout{" mom-has-rail" if rail_ad else ""}">'
         '<article class="mom-article mom-wiki-term">'
         f'<header class="mom-article-header"><a class="mom-kicker" href="{_e(page.link_in_language(f"/{WIKI_SECTION}/")[0])}">{_e(_brand(page).phrase(page.strings["wiki.subject"]))}</a>{_chips_html(_wiki_chips(entry))}'
-        f'<h1 class="mom-term"><span class="mom-term-hash" aria-hidden="true">#</span>{_e(entry.title)}</h1>{_translation_line(page)}</header>'
+        f'<h1 class="mom-term"><span class="mom-term-hash" aria-hidden="true">#</span>{_e(entry.title)}</h1></header>'
         + (superseded.group(0) if superseded else "")
         + f'<div class="mom-article-body mom-wiki-body">{body}</div>'
         f"{in_flow_ad}{closing_band}{page.wiki_footer}</article>{rail}"
