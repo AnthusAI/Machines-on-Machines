@@ -5,7 +5,7 @@
 # The pull request is opened with GITHUB_TOKEN, so GitHub holds its own `pull_request` runs at action_required, and only those runs can
 # satisfy the required `ci` check: a workflow_dispatch run on the bump branch is not tied to the pull request and never counts. The
 # approve-checks job approves the held runs of the open bump pull request (tools/approve_held_bot_runs.py), so its checks run and
-# auto-merge can merge it. Nothing is dispatched.
+# auto-merge can merge it. Only after the bump merges do we dispatch release planning on main.
 # Needs the repository settings "Allow GitHub Actions to create and approve pull requests" and "Allow auto-merge" (both on).
 name: Bump Papyrus
 
@@ -26,17 +26,35 @@ jobs:
     needs: bump
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      numbers: ${{ steps.approve.outputs.numbers }}
     permissions: { contents: read, pull-requests: read, actions: write }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Approve the held checks of the open bump pull request
+      - id: approve
+        name: Approve the held checks of the open bump pull request
         run: |
-          numbers="$(gh pr list --repo "$GITHUB_REPOSITORY" --base develop --state open --author app/github-actions --json number,headRefName \
-            --jq '[.[] | select(.headRefName | startswith("chore/bump-papyrus-")) | .number] | join(" ")')"
+          numbers="$(gh pr list --repo "$GITHUB_REPOSITORY" --base develop --state open --author app/github-actions --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository == false and (.headRefName | test("^chore/bump-papyrus-[0-9]+[.][0-9]+[.][0-9]+$"))) | .number] | join(" ")')"
           if [ -z "$numbers" ]; then
             echo "No open Papyrus bump pull request."
             exit 0
           fi
           python3 tools/approve_held_bot_runs.py $numbers
+          echo "numbers=$numbers" >> "$GITHUB_OUTPUT"
+
+  release-after-bump:
+    needs: approve-checks
+    if: needs.approve-checks.outputs.numbers != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, pull-requests: read, actions: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUMP_PRS: ${{ needs.approve-checks.outputs.numbers }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hand the merged engine bump to release planning on main
+        run: python3 tools/release_after_papyrus_bump.py $BUMP_PRS

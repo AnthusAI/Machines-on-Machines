@@ -47,3 +47,21 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
   Scenario: No workflow waits on an environment approval
     Given every workflow in this repository
     Then none of them declares an environment
+
+  Scenario Outline: The bump workflow hands only a landed stable upgrade to release planning
+    Given the Bump Papyrus handoff runs after held-check approval
+    When the handoff observes a "<case>" Papyrus bump
+    Then the handoff makes <dispatches> release dispatches on main
+
+    Examples:
+      | case                   | dispatches |
+      | landed                 | 1          |
+      | pending-then-landed    | 1          |
+      | still-pending          | 0          |
+      | closed-failed          | 0          |
+      | merge-not-on-develop   | 0          |
+      | already-released       | 0          |
+      | version-rolled-back    | 0          |
+      | prerelease             | 0          |
+      | fork                   | 0          |
+      | wrong-author           | 0          |

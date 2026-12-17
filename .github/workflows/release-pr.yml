@@ -10,7 +10,7 @@
 # whenever develop's head is a commit made by the automation too (the squash of a bump). Only those runs can satisfy main's required `ci` and
 # `synth` checks; a workflow_dispatch run on develop is not tied to the pull request and never counts. So this approves the held runs
 # (tools/approve_held_bot_runs.py) instead of dispatching anything. The schedule is a backstop for a bump that landed without a push event
-# (a merge made by a token starts none), and approves the runs of a head that moved since.
+# (a merge made by a token starts none). The bump workflow dispatches this workflow after the merge, and the schedule recovers missed handoffs.
 #
 # Auto-merge merges with GITHUB_TOKEN too, so the push to main starts no deploy. The deploy-main job waits for the release pull request to
 # merge and then dispatches deploy.yml on main, which deploys like a push. On every run (the schedule included) it also deploys main's head
