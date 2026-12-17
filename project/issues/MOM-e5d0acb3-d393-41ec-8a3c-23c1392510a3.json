@@ -3,7 +3,7 @@
   "title": "Remove translation notices from public localized pages",
   "description": "The MoM page header puts a machine translation disclaimer below the localized byline. Remove the reader-facing notice from translated articles, posts and concept pages without modifying stored content, review attribution, language navigation or structured language metadata. Reproject existing translations through the normal production rollout and verify Spanish and Simplified Chinese URLs.",
   "type": "bug",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -22,11 +22,23 @@
         "model": "GPT",
         "name": "dot"
       }
+    },
+    {
+      "id": "854f6237-7bd1-41f1-bfb1-6f9a15801784",
+      "author": "home",
+      "text": "Production rollout verified 2026-12-17. MoM #609 deployed exact a4253d1df54d (Amplify 274); the same native sitewide job resumed its saved cursor and completed at 12:51:05Z without a cache purge. All eight previously stale Spanish/Chinese detail pages (Tow Truck, Arthur Samuel, Who Can Stop, Popper) now omit the notice and preserve language switching, canonical and alternates. Recruiting and Cybercab also passed and the localized Cybercab maps remain. The ES/ZH Concept indexes load with the proper locale; localized Concept detail behavior is covered by the site fixture. No story text was changed.",
+      "created_at": "2026-12-17T13:06:52.204206Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "chatgpt",
+        "model": "gpt-6-luna",
+        "name": "Papyrus overnight release"
+      }
     }
   ],
   "created_at": "2026-12-16T19:45:37.047460Z",
-  "updated_at": "2026-12-16T19:47:02.861960Z",
-  "closed_at": null,
+  "updated_at": "2026-12-17T13:06:57.427438Z",
+  "closed_at": "2026-12-17T13:06:57.427401Z",
   "agent": {
     "platform": "openai",
     "model": "GPT",
