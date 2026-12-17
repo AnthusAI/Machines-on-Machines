@@ -13,7 +13,7 @@ from projection_support import REPOSITORY_ROOT, page_text, project_to_temporary_
 ARTICLE = "/field-notes/e67d8fe8/the-agents-are-writing-the-benchmarks-now/"
 NO_IMAGE_ARTICLE = "/field-notes/d13abb31/a-team-byline-and-no-picture/"
 HUMAN_ARTICLE = "/field-notes/22751557/who-owns-an-agents-mistakes/"
-PAPYRUS_VERSION = "6.36.3"
+PAPYRUS_VERSION = "6.36.4"
 
 
 def npm_version(pin):
