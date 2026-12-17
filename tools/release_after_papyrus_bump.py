@@ -23,7 +23,19 @@ def read_pin(repo, ref):
     return tuple(map(int, pin.split(".")))
 
 
-def bump_state(repo, number):
+def just_landed_bump_numbers(repo, before_sha):
+    observed_pin = read_pin(repo, "develop")
+    if observed_pin <= read_pin(repo, before_sha) or observed_pin <= read_pin(repo, "main"):
+        return []
+    version = ".".join(map(str, observed_pin))
+    # GitHub's head and base filters narrow the lookup to this exact stable pin.
+    candidates = gh_json(
+        f"repos/{repo}/pulls?state=closed&base=develop&head={repo.split('/')[0]}:chore/bump-papyrus-{version}"
+    )
+    return [pull["number"] for pull in candidates if pull["merged_at"]]
+
+
+def bump_state(repo, number, before_sha):
     pull = gh_json(f"repos/{repo}/pulls/{number}")
     head = pull["head"]
     match = re.fullmatch(f"chore/bump-papyrus-({VERSION})", head["ref"])
@@ -40,6 +52,8 @@ def bump_state(repo, number):
         return "skip"
     merge_sha = pull["merge_commit_sha"]
     # Compare the exact merge commit, not the feature branch SHA (a bump is squash-merged).
+    if gh_json(f"repos/{repo}/compare/{before_sha}...{merge_sha}")["status"] != "ahead":
+        return "skip"
     ancestry = gh_json(f"repos/{repo}/compare/{merge_sha}...develop")["status"]
     if ancestry not in ("identical", "ahead"):
         return "wait"
@@ -49,11 +63,11 @@ def bump_state(repo, number):
     return "release" if develop_pin > read_pin(repo, "main") else "skip"
 
 
-def handoff(repo, numbers, wait_seconds=WAIT_SECONDS, sleep=time.sleep):
-    pending = list(numbers)
+def handoff(repo, numbers, before_sha, wait_seconds=WAIT_SECONDS, sleep=time.sleep):
+    pending = list(dict.fromkeys([*numbers, *just_landed_bump_numbers(repo, before_sha)]))
     for attempt in range(wait_seconds // POLL_SECONDS + 1):
         for number in pending[:]:
-            state = bump_state(repo, number)
+            state = bump_state(repo, number, before_sha)
             if state == "release":
                 subprocess.run(
                     ["gh", "workflow", "run", "release-pr.yml", "--repo", repo, "--ref", "main"],
@@ -72,10 +86,11 @@ def handoff(repo, numbers, wait_seconds=WAIT_SECONDS, sleep=time.sleep):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("numbers", nargs="+", type=int)
+    parser.add_argument("--before", required=True)
+    parser.add_argument("numbers", nargs="*", type=int)
     parser.add_argument("--wait-seconds", type=int, default=WAIT_SECONDS)
     args = parser.parse_args()
-    handoff(os.environ["GITHUB_REPOSITORY"], args.numbers, args.wait_seconds)
+    handoff(os.environ["GITHUB_REPOSITORY"], args.numbers, args.before, args.wait_seconds)
 
 
 if __name__ == "__main__":

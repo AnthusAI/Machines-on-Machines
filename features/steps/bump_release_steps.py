@@ -41,10 +41,18 @@ FAKE_GH = dedent("""\
             },
             "user": {"login": "someone" if case == "wrong-author" else "github-actions[bot]"},
         }))
+    elif path == f"repos/{repo}/compare/before-sha...merged-sha":
+        print(json.dumps({"status": "behind" if case == "historical-unreleased" else "ahead"}))
+    elif path == f"repos/{repo}/pulls?state=closed&base=develop&head=example:chore/bump-papyrus-6.10.0":
+        print(json.dumps([{"number": 42, "merged_at": "2026-12-17T11:00:00Z"}] if case in {
+            "already-landed", "duplicate-candidate", "historical-unreleased"
+        } else []))
     elif path == f"repos/{repo}/compare/merged-sha...develop":
         print(json.dumps({"status": "diverged" if case == "merge-not-on-develop" else "ahead"}))
     elif path.startswith(f"repos/{repo}/contents/infra/site.json?ref="):
-        if path.endswith("main"):
+        if path.endswith("before-sha"):
+            pin = "6.10.0" if case == "unchanged-before-run" else "6.9.9"
+        elif path.endswith("main"):
             pin = "6.10.0" if case == "already-released" else "6.9.9"
         else:
             pin = "6.9.8" if case == "version-rolled-back" else "6.10.0"
@@ -58,11 +66,13 @@ FAKE_GH = dedent("""\
 def step_workflow(context):
     workflow = yaml.safe_load((ROOT / ".github/workflows/bump-papyrus.yml").read_text())
     handoff = workflow["jobs"]["release-after-bump"]
-    assert handoff["needs"] == "approve-checks"
-    assert handoff["if"] == "needs.approve-checks.outputs.numbers != ''"
+    assert handoff["needs"] == ["capture-develop", "approve-checks"]
+    assert "if" not in handoff
+    assert workflow["jobs"]["bump"]["needs"] == "capture-develop"
+    assert workflow["concurrency"] == {"group": "bump-papyrus", "cancel-in-progress": False}
     assert handoff["permissions"] == {"contents": "read", "pull-requests": "read", "actions": "write"}
     assert handoff["env"]["GH_TOKEN"] == "${{ github.token }}"
-    assert handoff["steps"][-1]["run"] == "python3 tools/release_after_papyrus_bump.py $BUMP_PRS"
+    assert handoff["steps"][-1]["run"] == 'python3 tools/release_after_papyrus_bump.py --before "$BEFORE_SHA" $BUMP_PRS'
 
 
 @when('the handoff observes a "{case}" Papyrus bump')
@@ -82,8 +92,10 @@ def step_handoff(context, case):
         # Eliminate the polling sleep without replacing the script or its command-line main.
         (Path(directory) / "sitecustomize.py").write_text("import time\ntime.sleep = lambda _: None\n")
         env["PYTHONPATH"] = directory
+        observed_open = [] if case in {"already-landed", "historical-unreleased", "unchanged-before-run", "no-bump"} else ["42"]
         result = subprocess.run(
-            [sys.executable, "tools/release_after_papyrus_bump.py", "--wait-seconds", "20", "42"],
+            [sys.executable, "tools/release_after_papyrus_bump.py", "--before", "before-sha",
+             "--wait-seconds", "20", *observed_open],
             cwd=ROOT, env=env, capture_output=True, text=True, timeout=10,
         )
         assert result.returncode == 0, (result.stdout, result.stderr)

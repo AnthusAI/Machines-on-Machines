@@ -13,10 +13,30 @@ on:
   schedule: [{ cron: "*/30 * * * *" }]
   workflow_dispatch:
 
+concurrency:
+  group: bump-papyrus
+  cancel-in-progress: false
+
 permissions: { contents: write, pull-requests: write, actions: write }
 
 jobs:
+  capture-develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: { contents: read }
+    outputs:
+      sha: ${{ steps.snapshot.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: snapshot
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/develop" --jq .sha)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   bump:
+    needs: capture-develop
     # @main until the Papyrus release that carries the build-spec regeneration (PR #2299) is out; then pin that release tag.
     uses: AnthusAI/Papyrus/.github/workflows/bump-consumer.yml@main
     with:
@@ -46,15 +66,15 @@ jobs:
           echo "numbers=$numbers" >> "$GITHUB_OUTPUT"
 
   release-after-bump:
-    needs: approve-checks
-    if: needs.approve-checks.outputs.numbers != ''
+    needs: [capture-develop, approve-checks]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read, pull-requests: read, actions: write }
     env:
       GH_TOKEN: ${{ github.token }}
+      BEFORE_SHA: ${{ needs.capture-develop.outputs.sha }}
       BUMP_PRS: ${{ needs.approve-checks.outputs.numbers }}
     steps:
       - uses: actions/checkout@v4
       - name: Hand the merged engine bump to release planning on main
-        run: python3 tools/release_after_papyrus_bump.py $BUMP_PRS
+        run: python3 tools/release_after_papyrus_bump.py --before "$BEFORE_SHA" $BUMP_PRS

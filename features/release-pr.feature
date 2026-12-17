@@ -65,3 +65,8 @@ Feature: A Papyrus release reaches this site without anyone waiting on each step
       | prerelease             | 0          |
       | fork                   | 0          |
       | wrong-author           | 0          |
+      | already-landed         | 1          |
+      | duplicate-candidate    | 1          |
+      | historical-unreleased  | 0          |
+      | unchanged-before-run   | 0          |
+      | no-bump                | 0          |
