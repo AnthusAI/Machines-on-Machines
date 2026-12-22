@@ -37,7 +37,7 @@ def _behaviors(resources):
 
 @then("it creates the same resources as the template before the consent change")
 def step_same(context):
-    assert context.resources == edge.render(edge.TEMPLATE_BEFORE_CONSENT_PATH)
+    assert edge.without_access_logging(context.resources) == edge.render(edge.TEMPLATE_BEFORE_CONSENT_PATH)
 
 
 @then("it has no behavior for the consent path")

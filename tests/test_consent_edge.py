@@ -19,6 +19,16 @@ CONSENT_PATH = "/_papyrus/consent"
 CACHING_DISABLED_POLICY_ID = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
 NO_VALUE = object()
 CONSENT_RESOURCES = {"ConsentRegionFunction", "ConsentOriginRequestPolicy", "ConsentCachePolicy"}
+# Added after the consent change by the access logging change (PPY-9994bf); they are not part of what the consent tests compare.
+ACCESS_LOG_RESOURCES = {
+    "AccessLogGroup",
+    "AccessLogDeliverySource",
+    "AccessLogDeliveryDestination",
+    "AccessLogDelivery",
+    "NotFoundReportQuery",
+    "NotFoundMetricFilter",
+    "NotFoundJumpAlarm",
+}
 
 
 class CloudFormationLoader(yaml.SafeLoader):
@@ -97,6 +107,10 @@ def render(path, **overrides):
     return resources
 
 
+def without_access_logging(resources):
+    return {name: resource for name, resource in resources.items() if name not in ACCESS_LOG_RESOURCES}
+
+
 def behavior_for(resources, path_pattern):
     behaviors = resources["SiteDistribution"]["Properties"]["DistributionConfig"].get("CacheBehaviors", [])
     return [behavior for behavior in behaviors if behavior["PathPattern"] == path_pattern]
@@ -115,12 +129,12 @@ class DefaultTemplateIsUnchangedTest(unittest.TestCase):
         for name in CONSENT_RESOURCES:
             self.assertIn("Condition", template["Resources"][name], name)
         self.assertEqual(
-            {name for name in template["Resources"] if name not in load_template(TEMPLATE_BEFORE_CONSENT_PATH)["Resources"]},
+            {name for name in template["Resources"] if name not in load_template(TEMPLATE_BEFORE_CONSENT_PATH)["Resources"]} - ACCESS_LOG_RESOURCES,
             CONSENT_RESOURCES,
         )
 
     def test_with_the_defaults_the_rendered_resources_equal_the_template_before_this_change(self):
-        self.assertEqual(render(TEMPLATE_PATH), render(TEMPLATE_BEFORE_CONSENT_PATH))
+        self.assertEqual(without_access_logging(render(TEMPLATE_PATH)), render(TEMPLATE_BEFORE_CONSENT_PATH))
 
     def test_with_the_defaults_there_is_no_consent_resource_and_no_consent_behavior(self):
         resources = render(TEMPLATE_PATH)
@@ -138,7 +152,7 @@ class DefaultTemplateIsUnchangedTest(unittest.TestCase):
 class LookupOnTest(unittest.TestCase):
     def setUp(self):
         self.before = render(TEMPLATE_BEFORE_CONSENT_PATH)
-        self.on = render(TEMPLATE_PATH, ConsentRegionLookup="true")
+        self.on = without_access_logging(render(TEMPLATE_PATH, ConsentRegionLookup="true"))
 
     def test_exactly_one_behavior_is_added_for_the_consent_path(self):
         before = self.before["SiteDistribution"]["Properties"]["DistributionConfig"]["CacheBehaviors"]
