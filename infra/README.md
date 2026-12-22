@@ -30,6 +30,16 @@ Fill these in, in one change, merge it to `develop`, then release it (the deploy
 4. Point the DNS record at the distribution.
 5. Copy the data from read.p.apyr.us with the separate migration tool.
 
+## Edge stack: access logs and the 404 report
+
+`edge/machines-on-machines.yaml` also writes CloudFront standard access logs (v2) to a CloudWatch Logs group, `/aws/vendedlogs/<stack name>-access`, kept 30 days (PPY-9994bf). It adds only new resources: the log group, a delivery source (the distribution), a JSON delivery destination, the delivery, a saved Logs Insights query, a metric filter and an alarm. The distribution itself is not touched.
+
+- **No reader identity.** The delivery names its fields one by one: `date`, `time`, `cs-method`, `cs(Host)`, `cs-uri-stem`, `sc-status`, `cs(Referer)`, `cs(User-Agent)`, `x-edge-result-type`. The address (`c-ip`, `x-forwarded-for`, `c-port`), cookies (`cs(Cookie)`) and the query string (`cs-uri-query`) are left out. Leaving `RecordFields` empty would log all of them, so never empty it. `features/access-logging-edge.feature` checks the list. A `cs(Referer)` from another site can carry that site's own query string; it is logged as sent.
+- **The 404 report.** In CloudWatch Logs Insights (us-east-1), open Saved queries, "Machines on Machines/404s by path, referrer and user agent", pick a time range. Obvious bots are filtered by user agent.
+- **The alarm.** `<stack name>-404-jump` fires when one hour holds `NotFoundAlarmThreshold` (default 500) or more 404s. It has no SNS action: the account's operator alert listener emails every alarm state change, and the shared `papyrus-monitoring-alarms` topic is not exported. Set the threshold from the first weeks of logs.
+- **Cost.** About 0.5 GB of logs a month at today's traffic: under a dollar a month, and inside the CloudWatch free tier. See the pull request for the arithmetic.
+- **Deploying.** Standard logging must be created in `us-east-1`, which is where this stack lives. A distribution can have only one delivery source. Whoever applies the change set needs `logs:PutDeliverySource`, `PutDeliveryDestination`, `CreateDelivery`, `PutResourcePolicy`, `DescribeResourcePolicies`, `DescribeLogGroups` and `cloudfront:AllowVendedLogDeliveryForResource` besides the usual log group, query, metric filter and alarm actions. The change set must show only Adds.
+
 ## Edge stack: region-aware cookie notice (`/_papyrus/consent`)
 
 `edge/machines-on-machines.yaml` can answer the Papyrus region-aware cookie notice request at the edge. It is off by default: with `ConsentRegionLookup=false` (the default) the rendered stack is identical to the one before this change (no new resources, no new behavior). With `true` it adds only:
