@@ -133,9 +133,9 @@ def step_bump_job(context):
     selector = re.search(r"--jq '([^']+)'", script)
     assert selector, script
     candidates = [
-        {"number": 41, "headRefName": "chore/bump-papyrus-6.38.2", "isCrossRepository": False},
-        {"number": 42, "headRefName": "chore/bump-papyrus-6.38.2", "isCrossRepository": True},
-        {"number": 43, "headRefName": "chore/bump-papyrus-6.38.2-rc.1", "isCrossRepository": False},
+        {"number": 41, "headRefName": "chore/bump-papyrus-6.39.0", "isCrossRepository": False},
+        {"number": 42, "headRefName": "chore/bump-papyrus-6.39.0", "isCrossRepository": True},
+        {"number": 43, "headRefName": "chore/bump-papyrus-6.39.0-rc.1", "isCrossRepository": False},
         {"number": 44, "headRefName": "chore/bump-another-tool-6.36.3", "isCrossRepository": False},
     ]
     selection = subprocess.run(
