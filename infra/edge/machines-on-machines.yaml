@@ -39,6 +39,11 @@ Parameters:
     Default: origin-request-policy
     AllowedValues: [origin-request-policy, cache-policy]
     Description: How the consent path receives the CloudFront-Viewer-Country header. Only used when ConsentRegionLookup is 'true'. Try origin-request-policy first; switch to cache-policy if the staging answer has an empty country.
+  NotFoundAlarmThreshold:
+    Type: Number
+    Default: 500
+    MinValue: 1
+    Description: 404 responses in one hour that raise the NotFoundJumpAlarm. The first weeks of access logs give the real baseline; set it a few times above the busiest ordinary hour.
 Conditions:
   HasCertificate: !Not [!Equals [!Ref CertificateArn, '']]
   ConsentLookupOn: !Equals [!Ref ConsentRegionLookup, 'true']
@@ -450,6 +455,90 @@ Resources:
             LambdaFunctionAssociations:
               - EventType: origin-response
                 LambdaFunctionARN: !Ref NotFoundPageVersion
+
+  # ===== Access logs (standard logging v2 to CloudWatch Logs, PPY-9994bf) =====
+  # Every request, delivered as one JSON line to a log group kept for 30 days. The fields are listed one by one in the delivery, so the viewer's
+  # address (c-ip, x-forwarded-for, c-port), cookies (cs(Cookie)) and the query string (cs-uri-query, which may hold personal data) are never
+  # logged. Only additions: nothing here changes the distribution. CloudFront delivery sources must be created in us-east-1, which is this stack's Region.
+  # A distribution can have one delivery source; the 404 report and the alarm below read this one group.
+  AccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/vendedlogs/${AWS::StackName}-access'
+      RetentionInDays: 30
+
+  AccessLogDeliverySource:
+    Type: AWS::Logs::DeliverySource
+    Properties:
+      Name: !Sub '${AWS::StackName}-access'
+      LogType: ACCESS_LOGS
+      ResourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}'
+
+  AccessLogDeliveryDestination:
+    Type: AWS::Logs::DeliveryDestination
+    Properties:
+      Name: !Sub '${AWS::StackName}-access'
+      OutputFormat: json
+      DestinationResourceArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${AccessLogGroup}'
+
+  AccessLogDelivery:
+    Type: AWS::Logs::Delivery
+    Properties:
+      DeliverySourceName: !Ref AccessLogDeliverySource
+      DeliveryDestinationArn: !GetAtt AccessLogDeliveryDestination.Arn
+      RecordFields:
+        - date
+        - time
+        - cs-method
+        - cs(Host)
+        - cs-uri-stem
+        - sc-status
+        - cs(Referer)
+        - cs(User-Agent)
+        - x-edge-result-type
+
+  # The saved Logs Insights query for the 404 report: which missing addresses people ask for, from where, with what. Obvious bots are left out by
+  # user agent. Run it over the days since the switch.
+  NotFoundReportQuery:
+    Type: AWS::Logs::QueryDefinition
+    Properties:
+      Name: Machines on Machines/404s by path, referrer and user agent
+      LogGroupNames:
+        - !Ref AccessLogGroup
+      QueryString: |-
+        filter `sc-status` = "404"
+        | filter `cs(User-Agent)` not like /(?i)(bot|crawl|spider|slurp|scrape|curl|wget|python|java|go-http|okhttp|axios|node-fetch|headless|monitor|preview|facebookexternalhit|embedly|ahrefs|semrush|mj12)/
+        | stats count(*) as hits by `cs-uri-stem` as path, `cs(Referer)` as referrer, `cs(User-Agent)` as userAgent
+        | sort hits desc
+
+  NotFoundMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref AccessLogGroup
+      FilterName: !Sub '${AWS::StackName}-404'
+      FilterPattern: '{ $.sc-status = "404" }'
+      MetricTransformations:
+        - MetricNamespace: MachinesOnMachines/Edge
+          MetricName: NotFoundResponses
+          MetricValue: '1'
+          DefaultValue: 0
+          Unit: Count
+
+  # No AlarmActions: the account's operator alert listener (Caducus, docs/operator-alerts.md in Papyrus) turns every CloudWatch alarm state change
+  # into an email, and the shared SNS topic papyrus-monitoring-alarms is not exported for another stack to import.
+  NotFoundJumpAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-404-jump'
+      AlarmDescription: Machines on Machines answered 404 an unusual number of times in one hour. Run the saved Logs Insights query "Machines on Machines/404s by path, referrer and user agent" to see which addresses.
+      Namespace: MachinesOnMachines/Edge
+      MetricName: NotFoundResponses
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: !Ref NotFoundAlarmThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
 
 Outputs:
   DistributionId:
