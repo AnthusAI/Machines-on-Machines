@@ -24,7 +24,7 @@
 <div class="rh-features">
 ::endraw
 
-::include{kind="listing" type="article|post" sections="10" per="17" prominence="group" streamRows="4" card="large" heading="true" class="rh-group" unique="true"}
+::include{kind="listing" type="article|post" sections="12" per="17" prominence="group" streamRows="4" card="large" heading="true" class="rh-group" unique="true"}
 
 ::raw
 </div>
