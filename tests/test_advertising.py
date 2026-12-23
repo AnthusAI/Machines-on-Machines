@@ -244,9 +244,9 @@ class ProjectedPlacementTest(unittest.TestCase):
     def placements(self, route):
         return sorted(set(re.findall(r'data-ad-placement="([a-z-]+)"', page_text(self.out, route))))
 
-    def test_the_home_page_has_one_band_after_the_topic_sections_and_before_the_videos(self):
+    def test_the_home_page_has_a_card_in_a_section_of_two_cards_and_one_band_before_the_videos(self):
         home = page_text(self.out, "/")
-        self.assertEqual(self.placements("/"), ["home-band"])
+        self.assertEqual(sorted(self.placements("/")), ["home-band", "home-card"])
         self.assertGreater(home.index('data-ad-placement="home-band"'), home.index("rh-features"))
         self.assertLess(home.index('data-ad-placement="home-band"'), home.index("mom-home-videos"))
 

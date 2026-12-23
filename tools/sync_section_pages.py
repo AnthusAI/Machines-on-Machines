@@ -5,7 +5,7 @@ section page shares. This tool writes, for each section:
 
 - `web/pages/sections/<id>.md`, the template with that section filled in;
 - a `pages` entry (`section-<id>`, at `/<id>/`) and two `collections` (`<id>-articles` at `/<id>/articles/` and `<id>-posts`
-  at `/<id>/posts/`, the full paginated lists the page's "More articles…" and "More posts…" links go to) in `web/projection.json`.
+  at `/<id>/posts/`, the full paginated lists the page's "More articles…" and "More posts…" links go to) in `web/projection.json`, and the section's link in the navigation there, before the other destinations.
 
 - `web/pages/sections/<id>-conversations.md`, the section's board of the forum (at `/<id>/conversations/`), from `web/pages/section-conversations.template.md`;
 - `web/pages/videos.md`, `web/pages/findings.md`, `web/pages/sections/<id>-videos.md` and `web/pages/sections/<id>-findings.md` (a section's own lists, at
@@ -174,6 +174,9 @@ def generated_projection(settings: dict, web: Path = WEB) -> dict:
     owned = {entry["id"] for section in settings["sections"] for entry in collection_entries(section)}
     kept = [entry for entry in projection.get("collections", []) if entry["id"] not in owned and not entry["id"].endswith(("-articles", "-posts"))]
     projection["collections"] = kept + [entry for section in settings["sections"] for entry in collection_entries(section)]
+    section_addresses = {f"/{section['id']}/" for section in settings["sections"]}
+    other_links = [link for link in projection["nav"]["links"] if link["href"] not in section_addresses]
+    projection["nav"]["links"] = [{"label": section["label"], "href": f"/{section['id']}/"} for section in settings["sections"]] + other_links
     projection.setdefault("homePage", {}).setdefault("references", {})["paging"] = {"pageSize": 24}
     return projection
 

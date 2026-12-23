@@ -276,7 +276,7 @@ class ProjectedSiteTest(unittest.TestCase):
     def test_the_home_page_fills_its_slots_in_order(self):
         home = page_text(self.out, "/")
         main = home[home.index("<main"):]
-        markers = ['class="mom-section-title">Top Articles', "mom-story-card-lead", "mom-sticker", 'class="mom-band mom-band-machine"', 'class="mom-band mom-band-machine"', 'id="mom-home-videos"', 'id="mom-top-posts"', 'class="rh-brief-list"', 'aria-label="Findings"', 'id="mom-home-conversations"', 'id="mom-home-concepts"']
+        markers = ['class="mom-section-title">Top Stories', "mom-story-card-lead", "mom-sticker", 'class="mom-band mom-band-machine"', 'class="mom-band mom-band-machine"', 'id="mom-home-videos"', 'mom-home-all-stories', 'aria-label="Findings"', 'id="mom-home-conversations"', 'id="mom-home-concepts"']
         position = 0
         for marker in markers:
             found = main.find(marker, position)
@@ -392,7 +392,7 @@ class ProjectedSiteTest(unittest.TestCase):
 
     def test_the_seed_sections_are_gone_from_the_navigation_and_their_addresses_are_not_projected(self):
         projection = json.loads((REPOSITORY_ROOT / "web" / "projection.json").read_text())
-        self.assertEqual([link["label"] for link in projection["nav"]["links"]], ["Articles", "Posts", "Findings", "Videos", "Conversations", "Concepts"])
+        self.assertEqual([link["label"] for link in projection["nav"]["links"]], ["Privacy & Security", "Safety & Alignment", "Agents", "Math & Science", "History", "Gaming", "Art", "Law & Policy", "Full Self Driving", "Music", "Findings", "Videos", "Conversations", "Concepts"])
         self.assertEqual(list(projection["urls"]["sections"]), ["wiki"])
         for route in ("/papyrus/", "/how-to/"):
             self.assertFalse((self.out / route.strip("/") / "index.html").exists(), route)

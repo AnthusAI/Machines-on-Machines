@@ -50,7 +50,7 @@ def in_language(prefix, original):
 def step_same_navigation(context):
     english = bar(page_text(context.language_directory, "/"))
     found = bar(context.language_page)
-    assert len(found) == len(english) == 6, (found, english)
+    assert len(found) == len(english) > 0, (found, english)
     assert [modulo_prefix(target) for target, _ in found] == [target for target, _ in english], found
 
 

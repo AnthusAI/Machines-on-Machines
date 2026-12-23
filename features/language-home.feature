@@ -1,6 +1,6 @@
 Feature: The home of a language edition is the site's home design built from that language's Stories
-  The home of `/es/` and `/zh/` is not the engine's plain list. It has the English home's shape: the site card with its purpose beside the lead article, the latest posts,
-  then each section that has a translated article as a group of its newest, then the top posts. It lists only Stories of its own language. Every word of it comes from the
+  The home of `/es/` and `/zh/` is not the engine's plain list. It has the English home's shape: the site card with its purpose beside the lead Story, then
+  each section that has a translated Story as a group of its best, articles and posts ranked together, then the Stories in no section. It lists only Stories of its own language. Every word of it comes from the
   language's strings (`web/strings/<tag>.json`), and a section the site has no name for in the language shows its English name, marked as English, never blank. A section
   has its English page one link away, marked as leaving the language. A language with no Story yet says so and links to the English home. The lead picture loads at once
   and a picture that has not arrived yet shows a flat tone, so the page is never blank below the heading. Chinese text uses Chinese faces, no italics, no capitals and no
@@ -19,12 +19,13 @@ Feature: The home of a language edition is the site's home design built from tha
 
     Examples:
       | page | prefix | heading | lead | tagline | purpose |
-      | /es/ | /es/ | Artículos destacados | Cómo ejecutar un monitor | Información sobre los sistemas de información | ¿Qué pasa cuando las máquinas dan forma al mundo y a otras máquinas? Las máquinas lo informan, las personas las guían y tú puedes verlo todo suceder. |
-      | /zh/ | /zh/ | 精选文章 | 如何引导一篇报道 | 关于信息系统的信息 | 当机器塑造世界，也塑造彼此，会发生什么？机器负责报道，人负责掌舵，而你可以亲眼看着这一切发生。 |
+      | /es/ | /es/ | Historias destacadas | Cómo ejecutar un monitor | Información sobre los sistemas de información | ¿Qué pasa cuando las máquinas dan forma al mundo y a otras máquinas? Las máquinas lo informan, las personas las guían y tú puedes verlo todo suceder. |
+      | /zh/ | /zh/ | 精选报道 | 如何引导一篇报道 | 关于信息系统的信息 | 当机器塑造世界，也塑造彼此，会发生什么？机器负责报道，人负责掌舵，而你可以亲眼看着这一切发生。 |
 
   Scenario: The home says where the rest of the site is and links to it in English
     When I open the language page "/es/"
-    Then the home links "Más artículos…" to "/es/articulos/"
+    Then the home links "Todos los artículos" to "/es/articulos/"
+    And the home links "Todas las publicaciones" to "/es/publicaciones/"
     And the home links "Leer todo el sitio en inglés" to "/" marked as English
 
   Scenario: The lead picture loads at once and every picture frame has a flat tone
@@ -51,10 +52,19 @@ Feature: The home of a language edition is the site's home design built from tha
     Then the named section's heading is the language's name and the other is its English name marked lang "en"
     And the count reads "30 historias" and the link at the end reads "Más de Agentes…"
 
-  Scenario: The latest posts are the newest, and the top posts follow the Story ranking
-    Given a language home with fourteen posts, newest first, that the ranking puts in the opposite order
-    Then the latest posts are the twelve newest, newest first
-    And the top posts are the other two, in the ranking's order
+  Scenario: A section ranks its articles and posts together, and no Story shows twice
+    Given a language home with two articles and four posts of one section, a post ranked first
+    Then the lead of the stub home is the best ranked Story, a post
+    And the section shows the next Stories in the ranking's order, whatever their type
+
+  Scenario: A section whose best Stories are all posts still shows its best article
+    A language's section can be a single row, which its newest posts would fill.
+    Given a language home whose section has five posts ranked above its two articles
+    Then the section's row of three holds the two best posts and then the best article
+
+  Scenario: Stories in no section are in More Stories, with the links to every article and post
+    Given a language home with a Story in no section
+    Then More Stories lists that Story under the language's words, with the links to all articles and posts
 
   Scenario: The lead is the best ranked translated article, not the newest
     Given a language home with two articles, the older one ranked first
@@ -123,10 +133,6 @@ Feature: The home of a language edition is the site's home design built from tha
       | feed | title |
       | es/feed.xml | Máquinas Sobre Máquinas |
       | zh/feed.xml | 机器论机器 |
-
-  Scenario: Posts of one date are ordered by their English pages, as the English home orders them
-    Given a language home with three posts of one date whose English pages order them the opposite way
-    Then the latest posts are in the English pages' order: Post 1, Post 2, Post 3
 
   Scenario: A section shows a row of its own Stories on a language home, whatever its rank
     Given a language home with five sections of five articles each, ranked in order
