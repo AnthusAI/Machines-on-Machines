@@ -199,24 +199,20 @@ def step_tablet_bar(context):
     assert 0 < len(shown) < len(ALL_DESTINATIONS) and shown == [name for name in ALL_DESTINATIONS if name in shown], shown
 
 
-@then("the bar buries the last sections before Findings, Videos, Conversations and Concepts")
+@then("the bar buries Findings, Videos, Conversations and Concepts before any section")
 def step_burying_order(context):
     if getattr(context, "nav", None) is None:
         return
-    shown = _bar_labels(context)
-    sections = [name for name in shown if name in SECTION_NAMES]
-    newsroom = [name for name in shown if name in NEWSROOM_DESTINATIONS]
-    assert sections == SECTION_NAMES[:len(sections)], shown
-    assert newsroom == NEWSROOM_DESTINATIONS[:len(newsroom)], shown
-    assert not sections or newsroom == NEWSROOM_DESTINATIONS, shown
+    shown = [name for name in _bar_labels(context) if name != "Home"]
+    in_burying_order = [*SECTION_NAMES, *NEWSROOM_DESTINATIONS]
+    assert shown == in_burying_order[:len(shown)], shown
 
 
-@then('the bar shows "{labels}" among its destinations')
-def step_bar_shows(context, labels):
+@then('the bar shows only "{labels}"')
+def step_bar_shows_only(context, labels):
     if getattr(context, "nav", None) is None:
         return
-    shown = _bar_labels(context)
-    assert set(labels.split(", ")) <= set(shown), shown
+    assert _bar_labels(context) == labels.split(", "), _bar_labels(context)
 
 
 @then("every destination the bar does not show is in the menu")

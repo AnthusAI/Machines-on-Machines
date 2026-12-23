@@ -2,8 +2,8 @@ Feature: The top navigation turns into a menu when it runs out of room
   A phone cannot hold a row of pills, and a row that scrolls sideways hides what is in it. So the bar shows only the destinations that fit after
   the Machines on Machines logo and buries the rest behind a menu button. On a phone that means the logo and the button and nothing else. The button opens
   a menu that covers the whole page under the bar and lists every destination with a line about what it is, taken from the site's own data. The bar lists the newsroom sections by
-  name, in the order of `web/sections.json`, then Findings, Videos, Conversations and Concepts. When it runs short of room it buries the last sections first,
-  so those four stay beside the first sections, and the menu always lists every section. Articles and Posts keep their pages and leave the navigation: the
+  name, in the order of `web/sections.json`, then Findings, Videos, Conversations and Concepts. When it runs short of room it buries the last destinations first,
+  so the sections come first at every width, and the menu always lists every destination. Articles and Posts keep their pages and leave the navigation: the
   home page links to both. The bar does its sorting in the browser; without JavaScript the same destinations show as a wrapped row, so every page stays reachable.
 
   Background:
@@ -68,10 +68,10 @@ Feature: The top navigation turns into a menu when it runs out of room
       | 599   |
 
   @browser
-  Scenario Outline: A window without room for every destination buries the last sections first
+  Scenario Outline: A window without room for every destination buries the last ones first
     When I view the navigation on "/videos/" in a browser <width> pixels wide
     Then the bar shows some destinations in order and the menu button
-    And the bar buries the last sections before Findings, Videos, Conversations and Concepts
+    And the bar buries Findings, Videos, Conversations and Concepts before any section
     And every destination the bar does not show is in the menu
     And the page does not scroll sideways
 
@@ -83,9 +83,10 @@ Feature: The top navigation turns into a menu when it runs out of room
       | 1920  |
 
   @browser
-  Scenario: A laptop shows the first sections beside Findings, Videos, Conversations and Concepts
+  Scenario: A laptop shows eight sections and leaves Findings, Videos, Conversations and Concepts to the menu
     When I view the navigation on "/videos/" in a browser 1440 pixels wide
-    Then the bar shows "Privacy & Security, Safety & Alignment, Findings, Videos, Conversations, Concepts" among its destinations
+    Then the bar shows only "Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy"
+    And every destination the bar does not show is in the menu
 
   @browser
   Scenario: The menu covers the page under the bar and locks the page

@@ -311,7 +311,7 @@
   document.querySelectorAll("[data-mom-share]").forEach(setUpShare);
 
   /* 3. The navigation bar and its menu. The head script has already set `mom-js` on <html>. The bar shows as many destinations as fit after the logo and
-     marks the rest data-buried, the last newsroom sections first so that Findings, Videos, Conversations and Concepts stay in the bar; the menu button appears when anything is buried (or on a phone, where the stylesheet hides the destinations). The menu is a
+     marks the rest data-buried, the last ones first, so the newsroom sections stay longest; the menu button appears when anything is buried (or on a phone, where the stylesheet hides the destinations). The menu is a
      full-page panel: it locks the page behind it, traps Tab, closes on Escape or on choosing a destination, and gives focus back to the button. */
   function setUpMenu(nav) {
     var header = nav.closest(".mom-masthead");
@@ -331,12 +331,8 @@
       }
       if (list.scrollWidth <= list.clientWidth + 1) return;
       nav.setAttribute("data-overflow", "some");
-      var newsroom = items.filter(function (item) { return item.querySelector(".mom-nav-pill-newsroom"); });
-      var home = items.filter(function (item) { return item.classList.contains("mom-nav-home"); });
-      var sections = items.filter(function (item) { return newsroom.indexOf(item) === -1 && home.indexOf(item) === -1; });
-      var lastToBuryFirst = home.concat(newsroom, sections);
-      while (lastToBuryFirst.length && list.scrollWidth > list.clientWidth + 1) {
-        lastToBuryFirst.pop().setAttribute("data-buried", "");
+      for (var index = items.length - 1; index >= 0 && list.scrollWidth > list.clientWidth + 1; index--) {
+        items[index].setAttribute("data-buried", "");
       }
     }
 
