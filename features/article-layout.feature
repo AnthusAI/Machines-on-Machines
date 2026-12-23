@@ -118,8 +118,8 @@ Feature: An article page fits its content
     And the spine's home link is the Lucide house icon
     And the stylesheet "/css/site-theme.css" hides the name and home pills exactly when the spine shows
 
-  Scenario: A tablet in portrait sets the home card beside the latest posts
-    Then the stylesheet "/css/site-theme.css" sets the home card and latest posts side by side on a tablet
+  Scenario: A tablet in portrait gives the home card's column two columns
+    Then the stylesheet "/css/site-theme.css" splits the home card's column in two on a tablet
 
   Scenario: Listing and index pages share one header with the site title card
     Then "/posts/" has the shared page header titled "Posts"

@@ -5,13 +5,12 @@
    4. On a phone the lead headline takes the largest size at which it fits the card, so its lines fill the width.
    5. Times on the forum pages read "2h ago" (the exact moment stays in the title), and each forum board shows its first rows with a Load more button for the rest.
    6. The halftone panel under the site card prints an abstract picture as dots on a fixed grid: a big sun in blue ink and a smaller moon in warm ink.
-      On the home page it reaches down beside the next section's heading, whose right side is empty (or, when the latest posts sit under the top row, to the
-      bottom of the card's column), and up to just under the sentence above, lined up with its text.
+      On the home page it reaches down beside the next section's heading, whose right side is empty,
+      and up to just under the sentence above, lined up with its text.
       On Articles, Posts, Findings and Videos it fills the last column beside the first row, under the page header's card.
       Scrolling slides the picture under the grid, the sun up and the moon down; when scrolling stops, it stops.
-   7. The latest posts sit beside the lead on very wide windows and under it, as a grid, on narrower ones; the Top Posts section further down leaves out the ones shown there.
-   8. House ads report to Google Analytics: view_promotion once when half of an ad is on screen, select_promotion when its link is opened.
-   9. A video card shows a Play button over its picture and loads no player until it is pressed: then the provider's own player takes the picture's place and starts,
+   7. House ads report to Google Analytics: view_promotion once when half of an ad is on screen, select_promotion when its link is opened.
+   8. A video card shows a Play button over its picture and loads no player until it is pressed: then the provider's own player takes the picture's place and starts,
       and any other player that was playing goes back to its picture, so one plays at a time.
    Under prefers-reduced-motion the bands and the halftone stay still. */
 (function () {
@@ -138,12 +137,6 @@
     var nextHeading = nextGroup && nextGroup.querySelector(":scope > .papyrus-group-head");
     var firstCardBelow = nextGroup && nextGroup.querySelector(":scope > .mom-story-card");
     var desiredBottom = nextHeading ? nextHeading.getBoundingClientRect().bottom : topRow.getBoundingClientRect().bottom;
-    /* Narrower than very wide, the latest posts are a panel under the lead and the card, so the halftone stops at the bottom of the card's column */
-    var side = panel.closest(".mom-home-side");
-    var postsPanel = topRow.querySelector(":scope > .mom-home-posts");
-    if (side && postsPanel && getComputedStyle(postsPanel).display !== "none" && postsPanel.getBoundingClientRect().top >= side.getBoundingClientRect().bottom - 1) {
-      desiredBottom = side.getBoundingClientRect().bottom;
-    }
     var gapAboveCardImages = nextHeading && firstCardBelow
       ? Math.max(0, firstCardBelow.getBoundingClientRect().top - nextHeading.getBoundingClientRect().bottom)
       : parseFloat(getComputedStyle(panel.parentElement).rowGap) || 0;
@@ -267,56 +260,6 @@
     drawHalftonesOnNextFrame();
   }
 
-  /* 7. The latest posts sit beside the home page's lead on very wide windows, showing only the whole ones that fit, and under it as a grid of whole rows on
-     narrower ones. The Top Posts section further down leaves out the ones shown there at the current window size and shows its first twelve of the rest. */
-  var POSTS_SECTION_LENGTH = 12;
-
-  function postsShownBesideTheLead() {
-    var shown = {};
-    var column = document.querySelector(".mom-home-posts");
-    var list = column && column.querySelector(".mom-home-posts-list");
-    if (!list || getComputedStyle(column).display === "none") return shown;
-    var listBox = list.getBoundingClientRect();
-    list.querySelectorAll(".rh-brief").forEach(function (post) {
-      var postBox = post.getBoundingClientRect();
-      var wholeAndInside = postBox.width > 0 && postBox.left >= listBox.left - 1 && postBox.right <= listBox.right + 1 && postBox.bottom <= listBox.bottom + 1;
-      if (wholeAndInside) shown[post.getAttribute("href")] = true;
-    });
-    return shown;
-  }
-
-  function leaveOutOfThePostsSectionWhatIsShownAbove() {
-    var section = document.querySelector(".rh-posts .rh-brief-list");
-    if (!section) return;
-    var shownAbove = postsShownBesideTheLead();
-    var keptCount = 0;
-    section.querySelectorAll(":scope > .rh-brief").forEach(function (post) {
-      var isShownAbove = shownAbove[post.getAttribute("href")] === true;
-      post.toggleAttribute("data-shown-above", isShownAbove);
-      if (!isShownAbove) keptCount++;
-      post.toggleAttribute("data-beyond-twelve", !isShownAbove && keptCount > POSTS_SECTION_LENGTH);
-    });
-    section.setAttribute("data-leaves-out-posts-above", "");
-  }
-
-  var postsFrameRequested = false;
-  function leaveOutPostsOnNextFrame() {
-    if (postsFrameRequested) return;
-    postsFrameRequested = true;
-    window.requestAnimationFrame(function () {
-      postsFrameRequested = false;
-      leaveOutOfThePostsSectionWhatIsShownAbove();
-    });
-  }
-
-  function setUpPostsBesideTheLead() {
-    var list = document.querySelector(".mom-home-posts-list");
-    if (list && window.ResizeObserver) new ResizeObserver(leaveOutPostsOnNextFrame).observe(list);
-    window.addEventListener("resize", leaveOutPostsOnNextFrame);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(leaveOutPostsOnNextFrame);
-    leaveOutOfThePostsSectionWhatIsShownAbove();
-  }
-
   function onScrollOrResize() {
     moveBands();
     drawHalftonesOnNextFrame();
@@ -368,7 +311,7 @@
   document.querySelectorAll("[data-mom-share]").forEach(setUpShare);
 
   /* 3. The navigation bar and its menu. The head script has already set `mom-js` on <html>. The bar shows as many destinations as fit after the logo and
-     marks the rest data-buried; the menu button appears when anything is buried (or on a phone, where the stylesheet hides the destinations). The menu is a
+     marks the rest data-buried, the last newsroom sections first so that Findings, Videos, Conversations and Concepts stay in the bar; the menu button appears when anything is buried (or on a phone, where the stylesheet hides the destinations). The menu is a
      full-page panel: it locks the page behind it, traps Tab, closes on Escape or on choosing a destination, and gives focus back to the button. */
   function setUpMenu(nav) {
     var header = nav.closest(".mom-masthead");
@@ -388,8 +331,12 @@
       }
       if (list.scrollWidth <= list.clientWidth + 1) return;
       nav.setAttribute("data-overflow", "some");
-      for (var index = items.length - 1; index >= 0 && list.scrollWidth > list.clientWidth + 1; index--) {
-        items[index].setAttribute("data-buried", "");
+      var newsroom = items.filter(function (item) { return item.querySelector(".mom-nav-pill-newsroom"); });
+      var home = items.filter(function (item) { return item.classList.contains("mom-nav-home"); });
+      var sections = items.filter(function (item) { return newsroom.indexOf(item) === -1 && home.indexOf(item) === -1; });
+      var lastToBuryFirst = home.concat(newsroom, sections);
+      while (lastToBuryFirst.length && list.scrollWidth > list.clientWidth + 1) {
+        lastToBuryFirst.pop().setAttribute("data-buried", "");
       }
     }
 
@@ -576,7 +523,6 @@
     showRelativeTimes();
     setUpForum();
     setUpHalftones();
-    setUpPostsBesideTheLead();
     onScrollOrResize();
   });
 })();

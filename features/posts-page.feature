@@ -54,9 +54,9 @@ Feature: The Posts page shows the posts, grouped by section
   Scenario: Every row of a section is full
     Then every row on the page is a whole row of one, two or three cards
 
-  Scenario: The page keeps its lead, its place in the navigation and one address for the whole list
+  Scenario: The page keeps its lead and one address for the whole list, and leaves the navigation
     Then the page contains "Quick pointers to the latest in information systems."
-    And the navigation links Posts to "/posts/"
+    And the navigation has no link to "/posts/"
     And the page "/posts/page/2/" was not projected
 
   Scenario: Posts keep their own pages, feed entries and sitemap entries

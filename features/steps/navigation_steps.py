@@ -16,7 +16,12 @@ from image_ratio_steps import served_origin
 from projection_support import REPOSITORY_ROOT
 
 CHECK_SCRIPT = REPOSITORY_ROOT / "tools" / "check_nav.cjs"
-ALL_DESTINATIONS = ["Home", "Articles", "Posts", "Findings", "Videos", "Conversations", "Concepts"]
+NEWSROOM_SECTIONS = json.loads((REPOSITORY_ROOT / "web" / "sections.json").read_text(encoding="utf-8"))["sections"]
+SECTION_NAMES = [section["label"] for section in NEWSROOM_SECTIONS]
+NEWSROOM_DESTINATIONS = ["Findings", "Videos", "Conversations", "Concepts"]
+ALL_DESTINATIONS = ["Home", *SECTION_NAMES, *NEWSROOM_DESTINATIONS]
+SPINE_CARRIES_THE_NAME_FROM = 1134   # pixels: the stylesheet's 1512 at the site's 75 percent scale
+DESTINATION_BY_CASELESS_NAME = {name.casefold(): name for name in ALL_DESTINATIONS}
 
 
 def menu_links(page):
@@ -25,7 +30,7 @@ def menu_links(page):
 
 
 def menu_by_name(page):
-    return {name: {"href": href, "attributes": attributes, "head": head, "subtitle": subtitle} for href, attributes, name, head, subtitle in menu_links(page)}
+    return {unescaped(name): {"href": href, "attributes": attributes, "head": head, "subtitle": subtitle} for href, attributes, name, head, subtitle in menu_links(page)}
 
 
 def unescaped(text):
@@ -61,7 +66,8 @@ def step_js_class(context):
 
 @then('the menu lists "{labels}" in that order')
 def step_menu_order(context, labels):
-    assert [name for _href, _attributes, name, _head, _sub in menu_links(context.page)] == labels.split(", ")
+    found = [unescaped(name) for _href, _attributes, name, _head, _sub in menu_links(context.page)]
+    assert found == labels.split(", "), found
 
 
 @then("every destination in the menu has a subtitle")
@@ -70,21 +76,15 @@ def step_every_subtitle(context):
         assert entry["subtitle"].strip(), f"{name} has no subtitle"
 
 
-def _hooks():
-    import sys
-    sys.path.insert(0, str(REPOSITORY_ROOT / "web"))
-    import hooks
-    return hooks
-
-
 def _projection():
     return json.loads((REPOSITORY_ROOT / "web" / "projection.json").read_text(encoding="utf-8"))
 
 
-@then('the subtitle of "{name}" is the {source} page lead')
-def step_lead_subtitle(context, name, source):
-    lead = getattr(_hooks(), f"{source.upper()}_LEAD")
-    assert unescaped(menu_by_name(context.page)[name]["subtitle"]) == lead
+@then('the subtitle of every newsroom section is its description in "web/sections.json"')
+def step_section_subtitles(context):
+    entries = menu_by_name(context.page)
+    for section in NEWSROOM_SECTIONS:
+        assert unescaped(entries[section["label"]]["subtitle"]) == section["description"], section["label"]
 
 
 @then('the subtitle of "Concepts" is the description of the Concepts section in the projection')
@@ -109,6 +109,12 @@ def step_current(context, name, words):
 def step_no_other_current(context):
     current = [name for name, entry in menu_by_name(context.page).items() if "aria-current" in entry["attributes"]]
     assert len(current) == 1, current
+
+
+@then("the menu marks no destination as the current page")
+def step_no_current(context):
+    current = [name for name, entry in menu_by_name(context.page).items() if "aria-current" in entry["attributes"]]
+    assert current == [], current
 
 
 @then('the menu button holds the Lucide "{first}" icon and the Lucide "{second}" icon')
@@ -164,7 +170,7 @@ def step_view_nojs(context, route, width):
 
 
 def _bar_labels(context):
-    return [item["text"].title() if item["text"] != "Home" else "Home" for item in context.nav["barItems"]]
+    return [DESTINATION_BY_CASELESS_NAME[item["text"].casefold()] for item in context.nav["barItems"]]
 
 
 @then("the bar shows the wordmark and the menu button and no destinations")
@@ -187,8 +193,30 @@ def step_tablet_bar(context):
     if getattr(context, "nav", None) is None:
         return
     shown = _bar_labels(context)
-    assert context.nav["buttonVisible"] and context.nav["brandVisible"], context.nav
-    assert 0 < len(shown) < len(ALL_DESTINATIONS) and shown == ALL_DESTINATIONS[:len(shown)], shown
+    _scroll, window_width = context.nav["pageWidth"]
+    assert context.nav["buttonVisible"], context.nav
+    assert context.nav["brandVisible"] == (window_width < SPINE_CARRIES_THE_NAME_FROM), context.nav
+    assert 0 < len(shown) < len(ALL_DESTINATIONS) and shown == [name for name in ALL_DESTINATIONS if name in shown], shown
+
+
+@then("the bar buries the last sections before Findings, Videos, Conversations and Concepts")
+def step_burying_order(context):
+    if getattr(context, "nav", None) is None:
+        return
+    shown = _bar_labels(context)
+    sections = [name for name in shown if name in SECTION_NAMES]
+    newsroom = [name for name in shown if name in NEWSROOM_DESTINATIONS]
+    assert sections == SECTION_NAMES[:len(sections)], shown
+    assert newsroom == NEWSROOM_DESTINATIONS[:len(newsroom)], shown
+    assert not sections or newsroom == NEWSROOM_DESTINATIONS, shown
+
+
+@then('the bar shows "{labels}" among its destinations')
+def step_bar_shows(context, labels):
+    if getattr(context, "nav", None) is None:
+        return
+    shown = _bar_labels(context)
+    assert set(labels.split(", ")) <= set(shown), shown
 
 
 @then("every destination the bar does not show is in the menu")

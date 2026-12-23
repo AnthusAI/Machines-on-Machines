@@ -10,7 +10,7 @@ import hooks  # noqa: E402
 
 
 class CardVariantTest(unittest.TestCase):
-    """The site's card hook draws the Latest Posts tile and the group cards; a group of one is a feature, and the first card is the largest."""
+    """The site's card hook draws the group cards and the cover tile; a group of one is a feature, and the first card is the largest."""
 
     def setUp(self):
         self.calls = []

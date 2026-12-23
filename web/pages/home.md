@@ -2,12 +2,12 @@
 
 ::raw
 <div class="mom-page mom-home rh-home">
-<div class="mom-section-head rh-label"><h2 class="mom-section-title">Top Articles</h2></div>
+<div class="mom-section-head rh-label"><h2 class="mom-section-title">Top Stories</h2></div>
 <div class="mom-home-top rh-top">
 <div class="mom-home-lead">
 ::endraw
 
-::include{kind="listing" type="article" fallback="post" count="1" card="lead" layout="bare" unique="true"}
+::include{kind="listing" type="article|post" count="1" card="lead" layout="bare" unique="true"}
 
 ::raw
 </div>
@@ -20,19 +20,11 @@
 
 ::raw
 </div>
-<section class="mom-home-posts" aria-labelledby="mom-latest-posts">
-<div class="mom-section-head"><h2 id="mom-latest-posts" class="mom-section-title">Latest Posts</h2><a class="mom-section-link" href="/posts/">All posts</a></div>
-::endraw
-
-::include{kind="listing" type="post" count="12" bucket="none" card="cover" layout="bare" tag="div" class="mom-home-posts-list"}
-
-::raw
-</section>
 </div>
 <div class="rh-features">
 ::endraw
 
-::include{kind="listing" type="article" sections="10" per="17" prominence="group" streamRows="4" card="large" heading="true" class="rh-group" unique="true"}
+::include{kind="listing" type="article|post" sections="10" per="17" prominence="group" streamRows="4" card="large" heading="true" class="rh-group" unique="true"}
 
 ::raw
 </div>
@@ -167,14 +159,11 @@
 
 ::raw
 <div class="mom-page mom-home rh-home">
-<section class="mom-section rh-posts" aria-labelledby="mom-top-posts">
-<div class="mom-section-head"><div><h2 id="mom-top-posts" class="mom-section-title">Top Posts</h2><p class="mom-section-note">The editors' best-rated posts this week, then earlier weeks.</p></div><a class="mom-section-link" href="/posts/">All posts</a></div>
 ::endraw
 
-::include{kind="listing" type="post" count="24" card="brief" layout="bare" tag="div" class="rh-brief-list" unique="true"}
+::include{kind="block" name="home-more-stories" depends="@root"}
 
 ::raw
-</section>
 </div>
 ::endraw
 

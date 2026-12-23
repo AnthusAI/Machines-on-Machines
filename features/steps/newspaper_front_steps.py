@@ -150,5 +150,5 @@ def step_color(context):
 
 @then("the home page's section include asks for {count:d} Stories per section in prominence rows of {rows:d} stream rows")
 def step_home_include(context, count, rows):
-    include = re.search(r'::include\{kind="listing" type="article" sections="\d+"[^}]*\}', HOME_PAGE).group(0)
+    include = re.search(r'::include\{kind="listing" type="article\|post" sections="\d+"[^}]*\}', HOME_PAGE).group(0)
     assert f'per="{count}"' in include and 'prominence="group"' in include and f'streamRows="{rows}"' in include, include

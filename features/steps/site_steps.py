@@ -305,67 +305,72 @@ def step_home_sentence_on_column_edge(context, path):
     assert ".rh-home:not(.mom-section-front) .mom-home-purpose { padding-left: var(--space-2); }" in text
 
 
-@then("the Top Posts section comes right after the Videos block")
-def step_posts_after_videos(context):
-    videos_at = context.page.index('id="mom-home-videos"')
-    posts_at = context.page.index('class="mom-section rh-posts"')
-    findings_at = context.page.index('class="mom-section rh-findings"')
-    assert videos_at < posts_at < findings_at
-    assert ">Top Posts</h2>" in context.page.split('class="mom-section rh-posts"')[1].split("</section>")[0]
+def _home_story_addresses(page):
+    main = page.split("<main", 1)[1].split("</main>", 1)[0]
+    return re.findall(r'<a class="(?:mom-story-card|rh-brief)(?! rh-finding)[^"]*" href="([^"]*)"', main)
 
 
-def _post_titles(markup):
-    return re.findall(r'class="rh-brief-title">([^<]*)', markup)
-
-
-@then("the top row holds a Latest Posts panel of posts with covers after the site card's column, linking to all posts")
-def step_top_row_posts_panel(context):
-    top_row = context.page.split('class="mom-home-top rh-top"')[1].split('class="rh-features"')[0]
-    side_ends = top_row.index("</div>", top_row.index('class="mom-halftone"') + len('class="mom-halftone"></canvas></div>'))
-    assert side_ends < top_row.index('class="mom-home-posts"')
-    posts = top_row.split('class="mom-home-posts"')[1].split("</section>")[0]
-    assert ">Latest Posts</h2>" in posts and 'href="/posts/"' in posts
-    assert posts.count('class="rh-brief rh-brief-cover"') >= 1
-    assert "mom-card-image-square" not in posts
-
-
-@then("the Latest Posts panel lists posts newest first and the Top Posts section lists them in the site's ranking")
-def step_latest_newest_top_ranked(context):
+@then("the home page asks for its lead and its sections from articles and posts together")
+def step_home_asks_for_both_types(context):
     home = (REPOSITORY_ROOT / "web" / "pages" / "home.md").read_text()
-    assert '::include{kind="listing" type="post" count="12" bucket="none" card="cover"' in home
-    assert '::include{kind="listing" type="post" count="24" card="brief" layout="bare" tag="div" class="rh-brief-list" unique="true"}' in home
+    listings = re.findall(r'::include\{kind="listing"[^}]*\}', home)
+    assert len(listings) == 2 and all('type="article|post"' in listing and 'unique="true"' in listing for listing in listings), listings
 
 
-@then("the Top Posts section further down holds the posts shown above too, with enough beyond them to show twelve")
-def step_lower_posts_cover_the_top(context):
-    top = _post_titles(context.page.split('class="mom-home-posts"')[1].split("</section>")[0])
-    lower = _post_titles(context.page.split('class="mom-section rh-posts"')[1].split("</section>")[0])
-    assert top and set(top) <= set(lower)
-    assert len(lower) >= min(len(top) + 12, len(set(lower)))
+def _home_topic_sections(page):
+    features = page[page.index('<div class="rh-features">'):page.index("mom-home-all-stories")]
+    return re.findall(r'<section class="papyrus-group rh-group.*?</section>', features, re.S)
 
 
-@then('the stylesheet "{path}" shows the latest posts as a full-width grid under the lead at every width, only with the script')
-def step_posts_panel_layout(context, path):
-    text = (context.output_directory / path.lstrip("/")).read_text()
-    assert ".mom-home-posts { display: none; }" in text
-    assert ".mom-js .mom-home-posts { display: flex; flex-direction: column; gap: var(--space-4); grid-column: 1 / -1;" in text
-    assert ".mom-js .mom-home-posts { grid-column: 3;" not in text, "the posts are never a column beside the lead"
-    assert ".mom-home-posts-list { display: grid; grid-template-columns: minmax(0, 1fr);" in text
-    assert ".rh-posts { display: none; }" not in text
+@then("a section of the home page links to both an article and a post")
+def step_section_mixes_types(context):
+    assert any('href="/articles/' in section and 'href="/posts/' in section for section in _home_topic_sections(context.page))
 
 
-@then('the script "{path}" leaves out of the Top Posts section the posts shown whole above')
-def step_posts_left_out_script(context, path):
-    script = (context.output_directory / path.lstrip("/")).read_text()
-    assert 'post.toggleAttribute("data-shown-above", isShownAbove);' in script
-    assert "var POSTS_SECTION_LENGTH = 12;" in script
+@then("no story is linked twice in the home page's lead, sections and More Stories")
+def step_no_story_twice(context):
+    addresses = _home_story_addresses(context.page)
+    assert addresses and len(addresses) == len(set(addresses)), addresses
 
 
-@then('the script "{path}" stops the home page\'s halftone at the bottom of the card\'s column when the latest posts sit under the top row')
-def step_halftone_stops_above_posts(context, path):
-    script = (context.output_directory / path.lstrip("/")).read_text()
-    assert 'var postsPanel = topRow.querySelector(":scope > .mom-home-posts");' in script
-    assert "desiredBottom = side.getBoundingClientRect().bottom;" in script
+@then('the home page links "{articles}" to "{articles_address}" and "{posts}" to "{posts_address}" after the Videos')
+def step_home_links_to_every_story(context, articles, articles_address, posts, posts_address):
+    after_the_videos = context.page[context.page.index('id="mom-home-videos"'):context.page.index('class="mom-section rh-findings"')]
+    for words, address in ((articles, articles_address), (posts, posts_address)):
+        assert f'<a class="mom-section-link" href="{address}">{words}</a>' in after_the_videos, words
+
+
+@then('no projected redirect leaves "{first}" or "{second}"')
+def step_listings_stay(context, first, second):
+    redirects = __import__("json").loads((REPOSITORY_ROOT / "web" / "projection.json").read_text()).get("redirects", {})
+    for address in (first, second):
+        assert address not in redirects and "http-equiv=\"refresh\"" not in _output_page(context, address), address
+
+
+def _ranked_story(address, topic):
+    return SimpleNamespace(type="post", url=address, topic=topic, title=address, summary_text="", date="2026-12-01", updated="2026-12-01", image=None, image_dark=None,
+                           summary=SimpleNamespace(front_matter={}), data={}, derived={}, link=None)
+
+
+@given("a home page whose ranking has {filed:d} stories in sections and {unfiled:d} in none, the best of all in {place}")
+def step_ranked_home(context, filed, unfiled, place):
+    in_sections = [_ranked_story(f"/posts/filed-{number}/", "agents") for number in range(filed)]
+    in_none = [_ranked_story(f"/posts/unfiled-{number}/", None) for number in range(unfiled)]
+    context.ranked_stories = in_none + in_sections if place == "none" else in_sections + in_none
+    page = SimpleNamespace(entries=list(reversed(context.ranked_stories)), ranked=lambda found: context.ranked_stories, strings=_english_strings(), language="en", primary_language="en")
+    context.more_stories = _hooks().block("home-more-stories", {}, page)
+
+
+@then("More Stories lists {count:d} stories, all of them in no section, best first and without the lead")
+def step_more_stories(context, count):
+    assert ">More Stories</h2>" in context.more_stories
+    expected = [story.url for story in context.ranked_stories[1:] if story.topic is None][:count]
+    assert re.findall(r'<a class="rh-brief[^"]*" href="([^"]*)"', context.more_stories) == expected and len(expected) == count, context.more_stories
+
+
+@then("there is no More Stories heading, only the links to all articles and all posts")
+def step_only_links(context):
+    assert "<h2" not in context.more_stories and re.findall(r'href="([^"]*)"', context.more_stories) == ["/articles/", "/posts/"], context.more_stories
 
 
 @then('the script "{path}" prints the halftone, moves it with scrolling and holds it still under reduced motion')
@@ -528,7 +533,7 @@ def step_home_pill_css(context, path):
     assert ".mom-brand-pill, .mom-home-pill { display: none; }" in room
 
 
-@then('the stylesheet "{path}" sets the home card and latest posts side by side on a tablet')
+@then('the stylesheet "{path}" splits the home card\'s column in two on a tablet')
 def step_home_tablet(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     assert "@media (min-width: 640px) and (max-width: 899px) {\n  .mom-home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));" in text
@@ -661,14 +666,15 @@ def step_bands_alternate_direction(context):
     assert "bandIndex % 2 === 0 ? -distance : distance - patternWidth" in script
     assert context.page.count('<div class="mom-band ') == 4
 
-@then("the nav marks Findings, Videos, Conversations and Concepts as the newsroom group, and not Articles or Posts")
+@then("the nav marks Findings, Videos, Conversations and Concepts as the newsroom group, and not the sections")
 def step_nav_groups(context):
     nav = context.page.split('class="mom-nav"', 1)[1].split("</nav>", 1)[0]
-    pills = dict((label, classes) for classes, label in re.findall(r'<a class="([^"]*mom-nav-pill[^"]*)"[^>]*>([A-Za-z]+)</a>', nav))
+    pills = dict((label, classes) for classes, label in re.findall(r'<a class="([^"]*mom-nav-pill[^"]*)"[^>]*>([^<]+)</a>', nav))
     for label in ("Findings", "Videos", "Conversations", "Concepts"):
         assert "mom-nav-pill-newsroom" in pills[label], pills
-    for label in ("Articles", "Posts"):
-        assert "mom-nav-pill-newsroom" not in pills[label], pills
+    sections = __import__("json").loads((REPOSITORY_ROOT / "web" / "sections.json").read_text())["sections"]
+    for section in sections:
+        assert "mom-nav-pill-newsroom" not in pills[section["label"].replace("&", "&amp;")], pills
 
 
 @then('the stylesheet "{path}" styles every nav pill the same')
@@ -677,7 +683,7 @@ def step_uniform_nav(context, path):
     assert ".mom-nav-pill-newsroom" not in text
 
 
-@then('the stylesheet "{path}" shows every item of the home page lists and lays out the Top Posts mosaic')
+@then('the stylesheet "{path}" shows every item of the home page lists and lays out the mosaic of cards')
 def step_home_rows(context, path):
     text = (context.output_directory / path.lstrip("/")).read_text()
     assert ".mom-home .home-page-grid > li:nth-child(n + 4) { display: none; }" not in text
@@ -754,16 +760,10 @@ def step_one_site_card(context):
     assert hooks.TAGLINE in hooks._site_card(_english_brand())
 
 
-@then('the navigation links Articles to "{href}"')
-def step_articles_nav(context, href):
+@then('the navigation has no link to "{href}"')
+def step_not_in_navigation(context, href):
     links = __import__("json").loads((REPOSITORY_ROOT / "web" / "projection.json").read_text())["nav"]["links"]
-    assert links[0] == {"label": "Articles", "href": href}
-
-
-@then('the navigation links Posts to "{href}"')
-def step_posts_nav(context, href):
-    links = __import__("json").loads((REPOSITORY_ROOT / "web" / "projection.json").read_text())["nav"]["links"]
-    assert {"label": "Posts", "href": href} in links
+    assert href not in [link["href"] for link in links], links
 
 
 @then("sections with newer updates come first on the Articles page")
@@ -1332,7 +1332,7 @@ def step_ad_sizes(context, path):
     assert ".mom-ad-slot img" in advertising and "mom-ad-creative" not in advertising, "the site styles only the slot"
 
 
-@then("the first branding band on the home page comes after half of the article sections and before the rest")
+@then("the first branding band on the home page comes after half of the topic sections and before the rest")
 def step_band_midway(context):
     html = context.page
     band = html.find('<div class="mom-band ')
@@ -1346,26 +1346,22 @@ def step_band_dividers(context):
     html = context.page
     bands = [found.start() for found in re.finditer('<div class="mom-band ', html)]
     last_group = max(found.start() for found in re.finditer('<section class="papyrus-group rh-group', html))
-    posts, concepts = html.find('id="mom-top-posts"'), html.find('mom-home-concepts')
+    posts, concepts = html.find('mom-home-all-stories'), html.find('mom-home-concepts')
     assert len(bands) == 4, bands
     assert last_group < bands[1] < bands[2] < posts < bands[3] < concepts, (bands, last_group, posts, concepts)
 
 
-@then("no article section of the home page links to a post")
-def step_articles_only(context):
-    html = context.page
-    start, end = html.find('<div class="rh-features">'), html.find('id="mom-top-posts"')
-    groups = re.findall(r'<section class="papyrus-group rh-group.*?</section>', html[start:end], re.S)
-    assert groups and not any('href="/posts/' in group for group in groups)
+@then("the home page draws the posts and the articles of a section with the same card")
+def step_same_card_for_both_types(context):
+    section = next(section for section in _home_topic_sections(context.page) if 'href="/articles/' in section and 'href="/posts/' in section)
+    cards = {address.split("/")[1]: classes.replace(" rh-first", "") for classes, address in re.findall(r'<a class="(mom-story-card[^"]*)" href="([^"]*)"', section)}
+    assert cards["articles"] == cards["posts"], cards
 
 
-@then("the Top Posts cards and the article cards show no by-line")
-def step_post_no_byline(context):
-    html = context.page
-    posts = html[html.find('id="mom-top-posts"'):html.find('aria-label="Findings"')]
-    articles = html[html.find('<div class="rh-features">'):html.find('id="mom-top-posts"')]
-    assert 'class="rh-brief"' in posts and "By " not in posts, posts[:400]
-    assert "By " not in articles
+@then("the cards of the topic sections show no by-line")
+def step_topic_sections_no_byline(context):
+    sections = _home_topic_sections(context.page)
+    assert sections and not any("By " in section for section in sections)
 
 
 @then("the site settings leave the citation look and the external-link icon to Papyrus")
