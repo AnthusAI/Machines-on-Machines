@@ -317,6 +317,13 @@ def step_home_asks_for_both_types(context):
     assert len(listings) == 2 and all('type="article|post"' in listing and 'unique="true"' in listing for listing in listings), listings
 
 
+@then('the home page has room for every section of "web/sections.json" and at least one more')
+def step_room_for_every_section(context):
+    home = (REPOSITORY_ROOT / "web" / "pages" / "home.md").read_text()
+    listed = __import__("json").loads((REPOSITORY_ROOT / "web" / "sections.json").read_text())["sections"]
+    assert int(re.search(r'::include\{kind="listing"[^}]* sections="(\d+)"', home).group(1)) > len(listed)
+
+
 def _home_topic_sections(page):
     features = page[page.index('<div class="rh-features">'):page.index("mom-home-all-stories")]
     return re.findall(r'<section class="papyrus-group rh-group.*?</section>', features, re.S)

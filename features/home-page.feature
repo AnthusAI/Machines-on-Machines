@@ -98,6 +98,10 @@ Feature: The home page puts stories first and weaves the newsroom in
     And the page does not contain "Latest Posts"
     And the page does not contain "Top Posts"
 
+  Scenario: A section with no page of its own does not push another section off the home page
+    Stories can be filed under a section that "web/sections.json" does not list yet, and its group would otherwise take the place of a listed one.
+    Then the home page has room for every section of "web/sections.json" and at least one more
+
   Scenario: Every article and post stays one link away from the home page
     When I open the page "/"
     Then the home page links "All articles" to "/articles/" and "All posts" to "/posts/" after the Videos
