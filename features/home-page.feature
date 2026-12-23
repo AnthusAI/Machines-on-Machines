@@ -9,8 +9,9 @@ Feature: The home page puts stories first and weaves the newsroom in
   Scenario: The slots appear in the order the design recipe gives
     When I open the page "/"
     Then "mom-story-card-lead" comes before "mom-sticker"
-    And "mom-sticker" comes before "mom-top-posts"
-    And "mom-top-posts" comes before the Findings grid
+    And "mom-sticker" comes before "rh-features"
+    And "mom-home-videos" comes before "mom-home-all-stories"
+    And "mom-home-all-stories" comes before the Findings grid
 
   Scenario: The home page ends with a Findings grid of accepted References, with a link to all of them
     The bottom of the home page used to show References no editor had accepted, under "Just Found". It now shows this week's best accepted References, never a video, in the order the Findings page uses, and "More Findings…" leads to /findings/. Public pages no longer show a Reference nobody has accepted.
@@ -32,8 +33,8 @@ Feature: The home page puts stories first and weaves the newsroom in
 
   Scenario: A band separates the blocks
     When I open the page "/"
-    Then "mom-story-card-lead" comes before "mom-top-posts"
-    And "mom-top-posts" comes before the Findings grid
+    Then "mom-story-card-lead" comes before "mom-home-all-stories"
+    And "mom-home-all-stories" comes before the Findings grid
     And the home page has 4 bands
 
   Scenario: The findings page lists accepted sources only
@@ -87,23 +88,32 @@ Feature: The home page puts stories first and weaves the newsroom in
     When I open the page "/articles/"
     Then the page has no halftone panel
 
-  Scenario: The Top Posts section always follows Videos
+  Scenario: Articles and posts share one ranking on the home page
+    The home page used to show articles in its sections and the posts together in panels of their own, which said nothing about their sections. Both types now
+    rank together: the best Story of either type leads, and every section shows its best recent Stories of either type.
     When I open the page "/"
-    Then the Top Posts section comes right after the Videos block
+    Then the home page asks for its lead and its sections from articles and posts together
+    And a section of the home page links to both an article and a post
+    And no story is linked twice in the home page's lead, sections and More Stories
+    And the page does not contain "Latest Posts"
+    And the page does not contain "Top Posts"
 
-  Scenario: The latest posts sit under the lead and Top Posts leaves them out
-    The latest posts are their own item in the top row, newest first. At every width they are a full-width grid of whole rows under the
-    lead and the card, above the first section, never a column beside the lead. The section further down is Top Posts: the site's ranking, the same as
-    Top Articles (this week first, the editors' best-rated first inside it). It leaves out whichever posts are shown above at the current
-    width, and shows twelve of the rest.
+  Scenario: Every article and post stays one link away from the home page
     When I open the page "/"
-    Then the top row holds a Latest Posts panel of posts with covers after the site card's column, linking to all posts
-    And the Latest Posts panel lists posts newest first and the Top Posts section lists them in the site's ranking
-    And the Top Posts section further down holds the posts shown above too, with enough beyond them to show twelve
-    And the stylesheet "/css/site-theme.css" shows the latest posts as a full-width grid under the lead at every width, only with the script
-    And the script "/assets/mom.js" leaves out of the Top Posts section the posts shown whole above
-    And the script "/assets/mom.js" stops the home page's halftone at the bottom of the card's column when the latest posts sit under the top row
-    And the script "/assets/mom.js" prints the halftone, moves it with scrolling and holds it still under reduced motion
+    Then the home page links "All articles" to "/articles/" and "All posts" to "/posts/" after the Videos
+    And no projected redirect leaves "/articles/" or "/posts/"
+
+  Scenario: Stories filed under no section are in More Stories, near the end
+    A section can only show what is filed under it. The best Stories of either type with no section get compact rows of their own, twelve at most.
+    Given a home page whose ranking has 3 stories in sections and 14 in none, the best of all in none
+    Then More Stories lists 12 stories, all of them in no section, best first and without the lead
+
+  Scenario: Without a story outside the sections, More Stories is only its links
+    Given a home page whose ranking has 3 stories in sections and 0 in none, the best of all in a section
+    Then there is no More Stories heading, only the links to all articles and all posts
+
+  Scenario: The halftone script follows the scroll
+    Then the script "/assets/mom.js" prints the halftone, moves it with scrolling and holds it still under reduced motion
 
   Scenario: Findings are quiet compact rows, like posts, and each says it leaves the site
     Findings lead to other people's pages, so they must not outweigh our own work. Each is a small picture, a headline, the site and the date, opens in a new tab and carries the external-link icon.
@@ -114,9 +124,9 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the home page shows 12 findings, accepted ones only
     And the stylesheet "/css/site-theme.css" splits a panel of cards into three, two and one columns
 
-  Scenario: The navigation offers articles, posts and findings
+  Scenario: The navigation offers the sections and findings
     When I open the page "/"
-    Then the page contains ">Posts</a>"
+    Then the page contains ">Safety &amp; Alignment</a>"
     And the page contains ">Findings</a>"
     And the page contains ">Concepts</a>"
     And the page does not contain "Reading list"
@@ -176,7 +186,6 @@ Feature: The home page puts stories first and weaves the newsroom in
     When I open the page "/articles/"
     Then the page contains "mom-section-title"
     And the page contains "Field Notes"
-    And the navigation links Articles to "/articles/"
 
   Scenario: The section with the most recent update comes first
     Then sections with newer updates come first on the Articles page
@@ -240,9 +249,9 @@ Feature: The home page puts stories first and weaves the newsroom in
 
   Scenario: The nav and home page lead with the journalism
     When I open the page "/"
-    Then the nav marks Findings, Videos, Conversations and Concepts as the newsroom group, and not Articles or Posts
+    Then the nav marks Findings, Videos, Conversations and Concepts as the newsroom group, and not the sections
     And the stylesheet "/css/site-theme.css" styles every nav pill the same
-    And the stylesheet "/css/site-theme.css" shows every item of the home page lists and lays out the Top Posts mosaic
+    And the stylesheet "/css/site-theme.css" shows every item of the home page lists and lays out the mosaic of cards
 
   Scenario: The Concepts page says it is a page per concept
     When I open the page "/wiki/"
@@ -284,14 +293,14 @@ Feature: The home page puts stories first and weaves the newsroom in
     Then the page does not contain "media/assets/"
 
   Scenario: On a very wide window the cards stay the size they are on a laptop
-    The Top Posts mosaic gains columns of the same width as every other grid instead of stretching three columns across the window, and the featured sections stay in one column however wide the window is.
+    The mosaic of cards gains columns of the same width as every other grid instead of stretching three columns across the window, and the featured sections stay in one column however wide the window is.
     Then the stylesheet "css/site-theme.css" gives the mosaic more columns and the featured sections one column on a very wide window
 
   Scenario: A story group's section name links to the section's page, and a group of more than one story ends with More
     When I open the page "/"
     Then the home page group "Privacy & Security" links to "/security/" and ends with "More Privacy & Security…"
     And the home page group "Law & Policy" links to "/law-policy/" and ends with "More Law & Policy…"
-    And the home page group "Math & Science" links to "/science/" and has no More link
+    And the home page group "Math & Science" links to "/science/" and ends with "More Math & Science…"
 
   Scenario: The More links under the video and finding blocks say what they lead to
     When I open the page "/"
@@ -316,28 +325,22 @@ Feature: The home page puts stories first and weaves the newsroom in
     The featured sections stack in one column in rank order, with no column break between them, so every block starts on the line the section above leaves.
     Then the stylesheet "css/site-theme.css" stacks the featured sections in rank order with no column break on a very wide window
 
-  Scenario: Articles get most of the page and posts are set apart as compact rows
-    The home page shows up to ten sections of articles, with large cards. Posts sit in their own quieter band below, each a small square picture beside the headline and by-line, so they read as lighter than an article. The Findings grid at the bottom is short.
+  Scenario: A post in a section is a card like the articles beside it
     When I open the page "/"
-    Then the page contains "Latest Posts"
-    And the page contains "class="rh-brief"
+    Then the home page draws the posts and the articles of a section with the same card
     And the page does not contain "rh-mosaic"
 
-  Scenario: The first branding band sits halfway through the articles
-    The band used to follow every article section, far down the page. It now divides the article sections into two halves, so a reader meets it early.
+  Scenario: The first branding band sits halfway through the sections
+    The band used to follow every section, far down the page. It now divides the sections into two halves, so a reader meets it early.
     When I open the page "/"
-    Then the first branding band on the home page comes after half of the article sections and before the rest
+    Then the first branding band on the home page comes after half of the topic sections and before the rest
 
   Scenario: The branding bands divide the page into sections
-    The first band sits halfway through the articles. The second follows the articles, the third follows the videos (or the articles when there are none), and the fourth sits above Concepts, so no two bands sit together.
+    The first band sits halfway through the topic sections. The second follows them, the third follows the videos (or the topic sections when there are none), and the fourth sits above Concepts, so no two bands sit together.
     When I open the page "/"
     Then the home page has four branding bands, each a divider between sections
-
-  Scenario: The article sections hold only articles, and a section without articles is left out
-    When I open the page "/"
-    Then no article section of the home page links to a post
 
   Scenario: Post cards and article cards carry a date and no by-line
     A post is not written by anyone, and a card in a list no longer names an author for articles either: the by-line belongs to the article page. See story-card-date.feature.
     When I open the page "/"
-    Then the Top Posts cards and the article cards show no by-line
+    Then the cards of the topic sections show no by-line

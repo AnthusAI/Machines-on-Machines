@@ -74,9 +74,9 @@ Feature: The Articles page shows the articles, grouped by section
     Then the page contains "The top articles in each section, with a link to the rest of each section."
     And the page contains "Articles</h1>"
 
-  Scenario: The navigation has Articles and Posts and no Stories
-    Then the navigation links Articles to "/articles/"
-    And the navigation lists "Articles, Posts, Findings, Videos, Conversations, Concepts" in that order
+  Scenario: The navigation has the sections by name, and no Articles, Posts or Stories
+    Then the navigation has no link to "/articles/"
+    And the navigation lists "Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy, Full Self Driving, Music, Findings, Videos, Conversations, Concepts" in that order
     And the page does not contain ">Stories</a>"
 
   Scenario: The Articles page has one address for the whole list, in the sitemap, the feeds and as Markdown

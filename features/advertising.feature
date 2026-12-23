@@ -11,10 +11,10 @@ Feature: Advertisements are assets the advertiser controls; the site draws only 
   Background:
     Given the Machines on Machines site is projected from the fixtures
 
-  Scenario: The home page has one band, after the topic sections and before the Videos
-    The Concepts section is the last section of the home page, so the band comes before the sections that end it. (The home page's topic sections may also carry an advertisement card; see home-sections.feature.)
+  Scenario: The home page has a card in a topic section of two cards, and one band after the topic sections and before the Videos
+    The Concepts section is the last section of the home page, so the band comes before the sections that end it. Math & Science, one of the sections that may carry an advertisement card, has two cards here (see home-sections.feature).
     When I open the page "/"
-    Then the page has the ad placements "home-band"
+    Then the page has the ad placements "home-card, home-band"
     And "rh-features" comes before "home-band"
     And "home-band" comes before "mom-home-videos"
 

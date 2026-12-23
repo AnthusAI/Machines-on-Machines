@@ -48,12 +48,44 @@
   "nav": {
     "links": [
       {
-        "label": "Articles",
-        "href": "/articles/"
+        "label": "Privacy & Security",
+        "href": "/security/"
       },
       {
-        "label": "Posts",
-        "href": "/posts/"
+        "label": "Safety & Alignment",
+        "href": "/ai-safety/"
+      },
+      {
+        "label": "Agents",
+        "href": "/agents/"
+      },
+      {
+        "label": "Math & Science",
+        "href": "/science/"
+      },
+      {
+        "label": "History",
+        "href": "/history/"
+      },
+      {
+        "label": "Gaming",
+        "href": "/gaming/"
+      },
+      {
+        "label": "Art",
+        "href": "/art/"
+      },
+      {
+        "label": "Law & Policy",
+        "href": "/law-policy/"
+      },
+      {
+        "label": "Full Self Driving",
+        "href": "/full-self-driving/"
+      },
+      {
+        "label": "Music",
+        "href": "/music/"
       },
       {
         "label": "Findings",

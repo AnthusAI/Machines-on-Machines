@@ -3,7 +3,7 @@ Feature: The site's chrome is in the reader's language only, and a language with
   and section names are words of the language, kept as data per language in `web/strings/<tag>.json` (one flat object of `key: text` per language; the primary language's
   file is the reference and holds every key). Papyrus reads them as `page.strings` and refuses to serve a language whose file lacks a key the engine or the site needs. The
   Spanish (`es-419`) and Chinese (`zh-Hans`) wording was drafted by a machine and has not been reviewed by a speaker of the language. A language edition has the destinations
-  that exist in the language: the home, the listings of articles, posts and Concepts (at `/<prefix>/concepts/`), and the language's own section lists. The pages that exist only
+  that exist in the language: the home, the newsroom sections, and Concepts (at `/<prefix>/concepts/`). The pages that exist only
   in the primary language (Findings, Videos, Conversations, About, Corrections, `llms.txt`) are not in an edition, so its navigation and footer leave them out: nothing links
   to an English page as if it were the language's own, and no label carries parentheses to mark it as lesser.
 
@@ -13,17 +13,17 @@ Feature: The site's chrome is in the reader's language only, and a language with
   Scenario Outline: The navigation is in the page's language only and every item stays under the language prefix
     When I open the language page "<page>"
     Then the navigation reads "<labels>" and nothing else
-    And the navigation links go to "<articles>", "<posts>", "<findings>", "<videos>", "<conversations>" and "<concepts>"
+    And the navigation links go to <targets>
     And no navigation label holds parentheses
 
     Examples:
-      | page                                  | prefix | articles                | posts                   | findings      | videos      | conversations      | concepts       | labels                                                          |
-      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | /es/   | /es/articulos/          | /es/publicaciones/      | /es/findings/ | /es/videos/ | /es/conversations/ | /es/conceptos/ | Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos |
-      | /zh/field-notes/0b7fb74e/如何引导一篇报道/     | /zh/   | /zh/%E6%96%87%E7%AB%A0/ | /zh/%E5%8A%A8%E6%80%81/ | /zh/findings/ | /zh/videos/ | /zh/conversations/ | /wiki/         | 文章, 动态, 发现, 视频, 对话, 概念 英文                              |
+      | page | targets | labels |
+      | /es/field-notes/0b7fb74e/dirigir-una-historia/ | "/es/security/", "/es/ai-safety/", "/es/agents/", "/es/science/", "/es/history/", "/es/gaming/", "/es/art/", "/es/law-policy/", "/es/full-self-driving/", "/es/music/", "/es/findings/", "/es/videos/", "/es/conversations/", "/es/conceptos/" | Privacidad y seguridad, Seguridad y alineación, Agentes, Matemáticas y ciencia, Historia, Videojuegos, Arte, Legislación y políticas, Conducción autónoma total, Música, Hallazgos, Videos, Conversaciones, Conceptos |
+      | /zh/field-notes/0b7fb74e/如何引导一篇报道/ | "/zh/security/", "/zh/ai-safety/", "/zh/agents/", "/zh/science/", "/zh/history/", "/zh/gaming/", "/zh/art/", "/zh/law-policy/", "/zh/full-self-driving/", "/zh/music/", "/zh/findings/", "/zh/videos/", "/zh/conversations/", "/wiki/" | 隐私与安全, 安全与对齐, 智能体, 数学与科学, 历史, 游戏, 艺术, 法律与政策, 完全自动驾驶, 音乐, 发现, 视频, 对话, 概念 英文 |
 
   Scenario: The menu and the footer are in the language and stay under its prefix
     When I open the language page "/es/field-notes/0b7fb74e/dirigir-una-historia/"
-    Then the menu names "Inicio, Artículos, Publicaciones, Hallazgos, Videos, Conversaciones, Conceptos" with lines in the language
+    Then the menu names "Inicio, Privacidad y seguridad, Seguridad y alineación, Agentes, Matemáticas y ciencia, Historia, Videojuegos, Arte, Legislación y políticas, Conducción autónoma total, Música, Hallazgos, Videos, Conversaciones, Conceptos" with lines in the language
     And the footer reads "Hallazgos, Conversaciones, Acerca de en inglés, Correcciones en inglés, Boletines en inglés, RSS, Para agentes en inglés, Privacidad, Configuración de cookies" with the feed of the language
     And the engine's chrome is in the language: "Saltar al contenido principal", "Compartir", "Cookies y análisis", "Aceptar todo"
 
@@ -85,15 +85,15 @@ Feature: The site's chrome is in the reader's language only, and a language with
 
   Scenario: The primary language's chrome and addresses do not change
     When I open the language page "/field-notes/0b7fb74e/steer-a-story/"
-    Then the navigation reads "Articles, Posts, Findings, Videos, Conversations, Concepts" and nothing else
-    And the navigation links go to "/articles/", "/posts/", "/findings/", "/videos/", "/conversations/" and "/wiki/"
+    Then the navigation reads "Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy, Full Self Driving, Music, Findings, Videos, Conversations, Concepts" and nothing else
+    And the navigation links go to "/security/", "/ai-safety/", "/agents/", "/science/", "/history/", "/gaming/", "/art/", "/law-policy/", "/full-self-driving/", "/music/", "/findings/", "/videos/", "/conversations/", "/wiki/"
     And the footer reads "Findings, Conversations, About, Corrections, Newsletters, RSS, For agents, Privacy, Cookie settings" with the feed of the language
 
   Scenario: The interface strings of every language hold every key of the primary language
     Then every language file is a flat object holding every key of English except the sections' names the label store holds, none empty, with twelve month names
 
   Scenario: Papyrus refuses to serve a language whose words are missing, and names the key
-    Then serving Spanish without the key "nav./posts/.label" is refused naming "es-419: nav./posts/.label"
+    Then serving Spanish without the key "nav./findings/.label" is refused naming "es-419: nav./findings/.label"
 
   @browser
   Scenario Outline: The navigation is in the language, has no parentheses and fits beside the switcher

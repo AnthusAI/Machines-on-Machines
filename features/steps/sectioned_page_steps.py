@@ -1,3 +1,4 @@
+import html
 import re
 from datetime import date
 from types import SimpleNamespace
@@ -156,7 +157,7 @@ def step_file_lacks(context, path, text):
 @then('the navigation lists "{labels}" in that order')
 def step_nav_order(context, labels):
     nav = context.page.split('class="mom-nav"', 1)[1].split("</nav>", 1)[0]
-    shown = re.findall(r'<a class="[^"]*mom-nav-pill[^"]*"[^>]*>([A-Za-z]+)</a>', nav)
+    shown = [html.unescape(label) for label in re.findall(r'<a class="[^"]*mom-nav-pill[^"]*"[^>]*>([^<]+)</a>', nav)]
     assert shown == labels.split(", "), shown
 
 

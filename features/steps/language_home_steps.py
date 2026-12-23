@@ -57,7 +57,7 @@ def step_links(context, prefix):
 
 @then('the home links "{words}" to "{address}"')
 def step_link(context, words, address):
-    assert re.search(rf'<a class="mom-more-link" href="{re.escape(address)}">{re.escape(words)}</a>', main_of(context.language_page)), words
+    assert re.search(rf'<a class="mom-section-link" href="{re.escape(address)}">{re.escape(words)}</a>', main_of(context.language_page)), words
 
 
 @then('the home links "{words}" to "{address}" marked as English')
@@ -188,22 +188,66 @@ def post(number):
     return entry
 
 
-@given("a language home with fourteen posts, newest first, that the ranking puts in the opposite order")
-def step_posts(context):
-    posts = [post(number) for number in range(1, 15)]   # Post 1 is the newest
-    context.edition_home = hooks._edition_home(ranked_page([stub_entry("agents", "Un artículo", "/es/articles/uno/"), *posts], {"Un artículo": -1, **{f"Post {n}": 15 - n for n in range(1, 15)}}))
+def stories_of(markup):
+    return re.findall(r'<a class="(?:mom-story-card|rh-brief)[^"]*" href="([^"]*)"', markup)
 
 
-@then("the latest posts are the twelve newest, newest first")
-def step_latest(context):
-    latest = context.edition_home.split('id="mom-latest-posts"', 1)[1].split("</section>", 1)[0]
-    assert re.findall(r"/es/publicaciones/post-(\d+)/", latest) == [str(n) for n in range(1, 13)], latest
+def edition_section(edition_home):
+    return re.search(r'<section class="mom-section rh-edition-group".*?</section>', edition_home, re.S).group(0)
 
 
-@then("the top posts are the other two, in the ranking's order")
-def step_top(context):
-    top = context.edition_home.split('id="mom-top-posts"', 1)[1].split("</section>", 1)[0]
-    assert re.findall(r"/es/publicaciones/post-(\d+)/", top) == ["14", "13"], top
+def edition_home_ranked(best_first):
+    return hooks._edition_home(ranked_page(list(reversed(best_first)), {entry.title: rank for rank, entry in enumerate(best_first)}))
+
+
+def article(number):
+    return stub_entry("agents", f"Artículo {number}", f"/es/articulos/articulo-{number}/")
+
+
+@given("a language home with two articles and four posts of one section, a post ranked first")
+def step_mixed_section(context):
+    context.best_first = [post(1), article(1), post(2), post(3), article(2), post(4)]
+    context.edition_home = edition_home_ranked(context.best_first)
+
+
+@then("the lead of the stub home is the best ranked Story, a post")
+def step_lead_is_a_post(context):
+    lead = context.edition_home.split('<div class="mom-home-lead">', 1)[1].split("</div>", 1)[0]
+    assert stories_of(lead) == [context.best_first[0].url], lead
+
+
+@then("the section shows the next Stories in the ranking's order, whatever their type")
+def step_section_in_ranking_order(context):
+    shown = stories_of(edition_section(context.edition_home))
+    assert len(shown) >= 3 and shown == [entry.url for entry in context.best_first[1:len(shown) + 1]], shown
+    everything = stories_of(context.edition_home)
+    assert len(everything) == len(set(everything)), everything
+
+
+@given("a language home whose section has five posts ranked above its two articles")
+def step_posts_above_articles(context):
+    lead = stub_entry("science", "Principal", "/es/articulos/principal/")
+    context.edition_home = edition_home_ranked([lead, *(post(number) for number in range(1, 6)), article(1), article(2)])
+
+
+@then("the section's row of three holds the two best posts and then the best article")
+def step_article_keeps_a_place(context):
+    shown = stories_of(edition_section(context.edition_home))
+    assert shown == [post(1).url, post(2).url, article(1).url], shown
+
+
+@given("a language home with a Story in no section")
+def step_story_without_section(context):
+    unfiled = stub_entry("agents", "Sin sección", "/es/publicaciones/sin-seccion/")
+    unfiled.topic = None
+    context.edition_home = edition_home_ranked([article(1), article(2), unfiled])
+
+
+@then("More Stories lists that Story under the language's words, with the links to all articles and posts")
+def step_edition_more_stories(context):
+    more = context.edition_home.split('aria-labelledby="mom-more-stories"', 1)[1].split("</section>", 1)[0]
+    assert f'>{SPANISH["home.moreStories"]}</h2>' in more and stories_of(more) == ["/es/publicaciones/sin-seccion/"], more
+    assert f'>{SPANISH["home.allArticles"]}</a>' in more and f'>{SPANISH["home.allPosts"]}</a>' in more, more
 
 
 @given("a language home with two articles, the older one ranked first")
@@ -243,24 +287,6 @@ def step_motion(context):
 def step_title(context, name, name2):
     assert re.search(rf"<title>[^<]*{re.escape(name)}</title>", context.language_page), re.search(r"<title>[^<]*", context.language_page)
     assert f'<meta property="og:site_name" content="{name2}">' in context.language_page
-
-
-@given("a language home with three posts of one date whose English pages order them the opposite way")
-def step_tie(context):
-    posts = [post(number) for number in (1, 2, 3)]
-    for entry in posts:
-        entry.date = entry.updated = "2026-11-12"
-    article = stub_entry("agents", "Un artículo", "/es/articles/uno/")
-    page = ranked_page([article, *posts], {"Un artículo": -1, **{entry.title: index for index, entry in enumerate(posts)}})
-    english = {"/posts/zeta/": {"es-419": "/es/publicaciones/post-1/"}, "/posts/mid/": {"es-419": "/es/publicaciones/post-2/"}, "/posts/alpha/": {"es-419": "/es/publicaciones/post-3/"}}
-    page.link_map = english
-    context.edition_home = hooks._edition_home(page)
-
-
-@then("the latest posts are in the English pages' order: Post 1, Post 2, Post 3")
-def step_tie_order(context):
-    latest = context.edition_home.split('id="mom-latest-posts"', 1)[1].split("</section>", 1)[0]
-    assert re.findall(r"/es/publicaciones/post-(\d+)/", latest) == ["1", "2", "3"], latest
 
 
 @given("a language home with five sections of five articles each, ranked in order")

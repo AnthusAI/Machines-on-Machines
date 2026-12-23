@@ -1,8 +1,10 @@
 Feature: The top navigation turns into a menu when it runs out of room
-  A phone cannot hold seven pills in a row, and a row that scrolls sideways hides what is in it. So the bar shows only the destinations that fit after
+  A phone cannot hold a row of pills, and a row that scrolls sideways hides what is in it. So the bar shows only the destinations that fit after
   the Machines on Machines logo and buries the rest behind a menu button. On a phone that means the logo and the button and nothing else. The button opens
-  a menu that covers the whole page under the bar and lists every destination with a line about what it is, taken from the site's own data. The bar does
-  its sorting in the browser; without JavaScript the same destinations show as a wrapped row, so every page stays reachable.
+  a menu that covers the whole page under the bar and lists every destination with a line about what it is, taken from the site's own data. The bar lists the newsroom sections by
+  name, in the order of `web/sections.json`, then Findings, Videos, Conversations and Concepts. When it runs short of room it buries the last destinations first,
+  so the sections come first at every width, and the menu always lists every destination. Articles and Posts keep their pages and leave the navigation: the
+  home page links to both. The bar does its sorting in the browser; without JavaScript the same destinations show as a wrapped row, so every page stays reachable.
 
   Background:
     Given the Machines on Machines site is projected from the fixtures
@@ -11,15 +13,14 @@ Feature: The top navigation turns into a menu when it runs out of room
     When I open the page "/articles/"
     Then the navigation has a button named "Menu" that controls the menu and starts collapsed
     And the menu is hidden until it is opened
-    And the navigation row lists "Home, Articles, Posts, Findings, Videos, Conversations, Concepts"
+    And the navigation row lists "Home, Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy, Full Self Driving, Music, Findings, Videos, Conversations, Concepts"
     And the page loads a script that marks it as having JavaScript before it is first drawn
 
   Scenario: The menu lists every destination with a subtitle from the site's data
     When I open the page "/articles/"
-    Then the menu lists "Home, Articles, Posts, Findings, Videos, Conversations, Concepts" in that order
+    Then the menu lists "Home, Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy, Full Self Driving, Music, Findings, Videos, Conversations, Concepts" in that order
     And every destination in the menu has a subtitle
-    And the subtitle of "Articles" is the Articles page lead
-    And the subtitle of "Posts" is the Posts page lead
+    And the subtitle of every newsroom section is its description in "web/sections.json"
     And the subtitle of "Concepts" is the description of the Concepts section in the projection
     And the subtitle of "Videos" is the description of the Videos page in the projection
 
@@ -27,6 +28,16 @@ Feature: The top navigation turns into a menu when it runs out of room
     When I open the page "/videos/"
     Then the menu marks "Videos" as the current page with "You are here"
     And the menu marks no other destination as the current page
+
+  Scenario: A story marks the section it is filed under
+    A story's address names its type, not its section, so the section is marked from the story itself.
+    When I open the page "/articles/600114f8/synthetic-security-article-5/"
+    Then the menu marks "Privacy & Security" as the current page with "You are here"
+    And the menu marks no other destination as the current page
+
+  Scenario: The Articles page is not taken for the Art section
+    When I open the page "/articles/"
+    Then the menu marks no destination as the current page
 
   Scenario: The home page marks Home
     When I open the page "/"
@@ -57,21 +68,25 @@ Feature: The top navigation turns into a menu when it runs out of room
       | 599   |
 
   @browser
-  Scenario: A tablet in portrait shows some destinations and buries the rest
-    When I view the navigation on "/videos/" in a browser 700 pixels wide
+  Scenario Outline: A window without room for every destination buries the last ones first
+    When I view the navigation on "/videos/" in a browser <width> pixels wide
     Then the bar shows some destinations in order and the menu button
+    And the bar buries Findings, Videos, Conversations and Concepts before any section
     And every destination the bar does not show is in the menu
     And the page does not scroll sideways
 
-  @browser
-  Scenario Outline: A wide screen shows every destination and no menu button
-    When I view the navigation on "/videos/" in a browser <width> pixels wide
-    Then the bar shows every destination and no menu button
-
     Examples:
       | width |
+      | 700   |
       | 1024  |
       | 1440  |
+      | 1920  |
+
+  @browser
+  Scenario: A laptop shows eight sections and leaves Findings, Videos, Conversations and Concepts to the menu
+    When I view the navigation on "/videos/" in a browser 1440 pixels wide
+    Then the bar shows only "Privacy & Security, Safety & Alignment, Agents, Math & Science, History, Gaming, Art, Law & Policy"
+    And every destination the bar does not show is in the menu
 
   @browser
   Scenario: The menu covers the page under the bar and locks the page

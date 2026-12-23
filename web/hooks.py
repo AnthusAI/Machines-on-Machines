@@ -460,7 +460,7 @@ def _large_card_classes(index: int, count: int | None) -> str:
 
 
 def _brief_markup(title, url, image, image_dark, date, with_cover=False, blurb=None, featured=False) -> str:
-    """A post as a compact row: a small square picture beside the headline and the date, no blurb and no by-line (nobody writes a post). The home page's Latest Posts and an article's Posts use it.
+    """A post as a compact row: a small square picture beside the headline and the date, no blurb and no by-line (nobody writes a post). The home page's More Stories and an article's Posts use it.
     With a cover, the picture is a 16:9 cover above the headline instead (the posts beside the home page's lead). Featured, it is a large 16:9 picture beside a large
     headline, so a four-star post stands clearly above the briefs and lines around it."""
     picture = mom.card_image(_card_image(image), "", url or title, image_dark=_card_image(image_dark), square=not (with_cover or featured))
@@ -626,7 +626,14 @@ def body_class(page):
 def _is_active(href: str, path: str) -> bool:
     if href == "/":
         return path == "/"
-    return path.rstrip("/").startswith(href.rstrip("/"))
+    return f"{path.rstrip('/')}/".startswith(f"{href.rstrip('/')}/")
+
+
+def _is_current(page, entry: dict, path: str) -> bool:
+    """A destination is current on its own pages, and a newsroom section also on every Story filed under it, whose address names its type and not its section."""
+    story = page.entry
+    story_section = f"/{story.topic}/" if story is not None and not _is_wiki(story) and story.topic else None
+    return _is_active(entry["href"], path) or entry["primary"] == story_section
 
 
 def _brand(page) -> mom.Brand:
@@ -667,7 +674,7 @@ def _page_actions_row(page) -> str:
 
 # The line under each destination in a translated menu, by the destination's address in the primary language. The destinations of a language edition are the ones Papyrus
 # keeps (the home and the listings that exist in the language); their labels are the engine's (`nav.<href>.label` in the strings), so only the lead is the site's.
-NAV_LEADS = {"/articles/": "leadArticles", "/posts/": "leadPosts", f"/{WIKI_SECTION}/": "section.wiki.description"}
+NAV_LEADS = {f"/{WIKI_SECTION}/": "section.wiki.description"}
 
 
 def _leaves(page, entry) -> tuple:
@@ -676,16 +683,13 @@ def _leaves(page, entry) -> tuple:
 
 
 def _nav_subtitle(settings, href: str, strings: dict | None = None) -> str:
-    """The line under a destination in the menu, from the site's own data. Home is the tagline, Articles and Posts have their listing leads, a
-    section (Concepts) has its configured description, and a page (Findings, Videos, Conversations) has its page description. Defined once: nothing here
+    """The line under a destination in the menu, from the site's own data. Home is the tagline, Concepts has its configured description, and a page (a
+    newsroom section's, Findings, Videos, Conversations) has its page description. Defined once: nothing here
     repeats a string that is written elsewhere."""
     if strings is not None:  # a page of a language edition: `href` is the destination's address in the primary language
-        return strings["site.tagline"] if href == "/" else strings[NAV_LEADS[href]] if href in NAV_LEADS else strings.get(f"nav.{href}.description", "")
+        return strings["site.tagline"] if href == "/" else strings[NAV_LEADS[href]] if href in NAV_LEADS else strings.get(f"nav.{href}.description") or strings.get(f"section.{href.strip('/')}.description", "")
     if href == "/":
         return TAGLINE
-    explicit = {"/articles/": ARTICLES_LEAD, "/posts/": POSTS_LEAD}
-    if href in explicit:
-        return explicit[href]
     section = next((candidate for candidate in settings.sections if f"/{candidate.base}/" == href and candidate.description), None)
     if section is not None:
         return section.description
@@ -718,17 +722,23 @@ def _destination(page, href: str) -> tuple[str, bool]:
     return target, False
 
 
+def _nav_label(strings: dict, href: str, primary_label: str) -> str:
+    """A destination's name in the language: a newsroom section has one name everywhere on the site (`section.<id>.label`), every other destination has `nav.<href>.label`.
+    A section nobody has named in the language yet keeps its name in the primary language, as it does on the home page."""
+    return strings.get(f"nav.{href}.label") or strings.get(f"section.{href.strip('/')}.label") or primary_label
+
+
 def _nav_entries(page) -> list[dict]:
     """Every destination of the primary navigation, in its order, for the bar and the menu of any page. On a page of the primary language that is `settings.nav`; on an edition
-    each destination keeps its place with the language's label and line (`nav.<href>.label`, `nav.<href>.description`), and the ones that exist only in the primary language
+    each destination keeps its place with the language's label and line (`_nav_label`, `_nav_subtitle`), and the ones that exist only in the primary language
     link there, marked. The navigation of every language therefore has the same items, in the same order, with the same targets modulo the language prefix."""
     settings, strings = page.settings, page.strings
     if not _translated(page):
         return [{"label": link.label, "href": link.href, "primary": link.href, "leaves": False} for link in settings.nav]
     entries = []
-    for href, _ in PRIMARY_NAV:
+    for href, primary_label in PRIMARY_NAV:
         address, leaves = _destination(page, href)
-        entries.append({"label": strings[f"nav.{href}.label"], "href": address, "primary": href, "leaves": leaves})
+        entries.append({"label": _nav_label(strings, href, primary_label), "href": address, "primary": href, "leaves": leaves})
     return entries
 
 
@@ -741,13 +751,13 @@ def masthead(page):
     lines = strings if translated else None
     entries = _nav_entries(page)
     pills = "".join(
-        f'<li>{mom.nav_pill(entry["label"], entry["href"], _is_active(entry["href"], path), "mom-nav-pill-newsroom" if entry["primary"] in NEWSROOM_NAV_PATHS else None, *_leaves(page, entry))}</li>'
+        f'<li>{mom.nav_pill(entry["label"], entry["href"], _is_current(page, entry, path), "mom-nav-pill-newsroom" if entry["primary"] in NEWSROOM_NAV_PATHS else None, *_leaves(page, entry))}</li>'
         for entry in entries
     )
     home_pill = f'<li class="mom-nav-home"><a class="mom-nav-pill mom-home-pill" href="/" aria-label="Home" title="Home">{mom.HOME_ICON}</a></li>'
     brand_pill = f'<a class="mom-brand-pill" href="/" aria-label="{_e(_brand(page).name)}, home">{mom.wordmark("inline", brand=_brand(page))}</a>'
     destinations = [(strings["home.label"], "/", _nav_subtitle(settings, "/", lines), path == home)] + [
-        (entry["label"], entry["href"], _nav_subtitle(settings, entry["primary"], lines), _is_active(entry["href"], path), tuple(_leaves(page, entry))) for entry in entries
+        (entry["label"], entry["href"], _nav_subtitle(settings, entry["primary"], lines), _is_current(page, entry, path), tuple(_leaves(page, entry))) for entry in entries
     ]
     actions = "" if page.entry is not None and not _is_wiki(page.entry) else _page_actions_row(page)
     switcher = menu_languages = banner = ""
@@ -1123,10 +1133,10 @@ def _untranslated_line(page) -> str:
 
 # ---------------------------------------------------------------------------------------------- the home of a language edition
 
-EDITION_LEAD_POSTS = 12   # the English home lists twelve latest posts (web/pages/home.md)
-EDITION_TOP_POSTS = 12
+HOME_MORE_STORIES_SHOWN = 12
 EDITION_GROUP_STREAM_ROWS = 1   # whole rows of minimum cards a section's group shows on an edition's home, after its featured Stories (the English home's `streamRows`)
 EDITION_ARTICLE_TYPES = ("article",)
+HOME_STORY_TYPES = ("article", "post")   # the home page ranks both types together (web/pages/home.md)
 
 
 def _section_name_in(page, entry) -> tuple[str, str, bool]:
@@ -1160,61 +1170,68 @@ def _edition_info_band(page, band_index: int) -> str:
     return _edition_band(page, [strings["band.information"], strings["band.about"]] * 2, (strings["band.about"],), band_index)
 
 
-def _english_slug(page, entry) -> str:
-    """The slug of the Story's page in the primary language, from the page's link map; its own slug when there is none. Equal dates are ordered by it as the English home orders them."""
-    for english, found in page.link_map.items():
-        if found.get(page.language) == entry.url:
-            return english.rstrip("/").rsplit("/", 1)[-1]
-    return entry.slug
+def _home_ranked_stories(page) -> list:
+    """Every Story a home page can show, articles and posts in one ranking, best first: the first is the page's lead."""
+    return [entry for entry in page.ranked(page.entries) if entry.type in HOME_STORY_TYPES and entry.url]
 
 
-def _newest_as_english(page, entries: list) -> list:
-    """`entries` newest first the way the English home orders its latest posts: by date, then update, then slug, the slug being the English page's."""
-    return sorted(entries, key=lambda entry: (entry.date, entry.updated, _english_slug(page, entry)), reverse=True)
+def _without_a_section(stories) -> list:
+    return [entry for entry in stories if not entry.topic]
+
+
+def _home_more_stories(page, stories) -> str:
+    """The end of the home page's Stories: the best ones filed under no section, which no section group can show, and the way to the complete list of each type."""
+    strings = page.strings
+    links = "".join(f'<a class="mom-section-link" href="{_e(page.link_in_language(path)[0] if _translated(page) else path)}">{_e(strings[words])}</a>'
+                    for path, words in (("/articles/", "home.allArticles"), ("/posts/", "home.allPosts")))
+    if not stories:
+        return f'<p class="mom-more mom-home-all-stories">{links}</p>'
+    return (
+        '<section class="mom-section rh-posts" aria-labelledby="mom-more-stories">'
+        f'<div class="mom-section-head"><h2 id="mom-more-stories" class="mom-section-title">{_e(strings["home.moreStories"])}</h2><span class="mom-home-all-stories">{links}</span></div>'
+        f'<div class="rh-brief-list">{"".join(_brief_card(entry) for entry in stories[:HOME_MORE_STORIES_SHOWN])}</div></section>'
+    )
+
+
+def _with_an_article_in_the_first_row(stories: list) -> list:
+    """The ranked Stories of a section with its best article no lower than the end of the first row. An edition's section shows as little as one row, and a section
+    whose newest Stories are all posts would otherwise show none of its articles."""
+    best_article = next((entry for entry in stories if entry.type in EDITION_ARTICLE_TYPES), None)
+    if best_article is None or best_article in stories[:STORIES_PER_ROW]:
+        return stories
+    others = [entry for entry in stories if entry is not best_article]
+    return [*others[:STORIES_PER_ROW - 1], best_article, *others[STORIES_PER_ROW - 1:]]
 
 
 def _edition_home(page) -> str:
-    """The home page of a language edition, in MoM's home design built from that language's Stories only: the site card and purpose beside the lead article,
-    the latest posts (the newest, as on the English home), then each section that has a translated article as a group of its newest, then the top posts (in the Story ranking, which gives a translation its original's stars and date, so the lead and the order are the English home's among the translated Stories). Every word comes from `page.strings`;
+    """The home page of a language edition, in MoM's home design built from that language's Stories only: the site card and purpose beside the lead Story, then each
+    section that has a translated Story as a group of its best, articles and posts ranked together (the Story ranking gives a translation its original's stars and date,
+    so the lead and the order are the English home's among the translated Stories), then the Stories filed under no section. Every word comes from `page.strings`;
     a section the site has no label for in the language shows its English name marked as English. A section with few translated Stories says where the
     rest is: a link to the section in English. With no translated Story at all the page says so and links to the English home."""
     strings = page.strings
-    articles = [entry for entry in page.ranked(page.entries) if entry.type in EDITION_ARTICLE_TYPES and entry.url]
-    newest = _newest_as_english(page, [entry for entry in page.entries if entry.type == "post" and entry.url])
-    posts = page.ranked(newest)
-    if not articles and posts:
-        articles, posts = posts[:1], posts[1:]
-        newest = [entry for entry in newest if entry is not articles[0]]
+    stories = _home_ranked_stories(page)
     tagline = strings["site.tagline"]
     card = f'<div class="mom-home-card mom-site-card-slot">{_site_card(_brand(page), 1, tagline)}<p class="mom-home-purpose">{_e(strings["home.purpose"])}</p></div>'
-    if not articles:
+    if not stories:
         return f'<div class="mom-page mom-home rh-home">{_untranslated_line(page)}<div class="mom-home-top"><div class="mom-home-lead"></div><div class="mom-home-side">{card}</div></div></div>'
-    lead, rest = articles[0], articles[1:]
-    latest = newest[:EDITION_LEAD_POSTS]
-    latest_html = ""
-    if latest:
-        latest_html = (
-            '<section class="mom-home-posts" aria-labelledby="mom-latest-posts">'
-            f'<div class="mom-section-head"><h2 id="mom-latest-posts" class="mom-section-title">{_e(strings["home.latestPosts"])}</h2>'
-            f'<a class="mom-section-link" href="{_e(page.link_in_language("/posts/")[0])}">{_e(strings["home.allPosts"])}</a></div>'
-            f'<div class="mom-home-posts-list">{"".join(_brief_markup(e.title, e.url, e.image, e.image_dark, e.date, with_cover=True) for e in latest)}</div></section>'
-        )
+    lead, rest = stories[0], stories[1:]
     top = (
         '<div class="mom-page mom-home rh-home">'
-        f'<div class="mom-section-head rh-label"><h2 class="mom-section-title">{_e(strings["home.topArticles"])}</h2></div>'
+        f'<div class="mom-section-head rh-label"><h2 class="mom-section-title">{_e(strings["home.topStories"])}</h2></div>'
         f'<div class="mom-home-top rh-top"><div class="mom-home-lead">{_story_card(lead, "large", "mom-story-card-lead", strings, eager=True)}</div>'
-        f'<div class="mom-home-side">{card}{HALFTONE_PANEL_HTML}</div>{latest_html}</div>'
+        f'<div class="mom-home-side">{card}{HALFTONE_PANEL_HTML}</div></div>'
     )
     groups: dict[str, list] = {}
     for entry in rest:
-        groups.setdefault(_section_name_in(page, entry)[0], []).append(entry)
-    articles_path = page.link_in_language("/articles/")[0]
+        if entry.topic:
+            groups.setdefault(entry.topic, []).append(entry)
     blocks = []
     for number, (identifier, entries) in enumerate(groups.items()):
         _, label, native = _section_name_in(page, entries[0])
-        rows, _ = _prominent_rows(page, entries, "group", None, EDITION_GROUP_STREAM_ROWS)   # a section's own Stories set its slot sizes, never its rank
+        rows, _ = _prominent_rows(page, _with_an_article_in_the_first_row(entries), "group", None, EDITION_GROUP_STREAM_ROWS)   # a section's own Stories set its slot sizes, never its rank
         links, section_href = "", None
-        if identifier and any(candidate.get("id") == identifier for candidate in SECTION_IDS):
+        if any(candidate.get("id") == identifier for candidate in SECTION_IDS):
             section_href, leaves = page.link_in_language(f"/{identifier}/")   # the section's page in the language once it has one; else it is English-only
             if leaves:
                 section_href, links = None, _edition_english_link(page, f"/{identifier}/", strings["home.sectionInEnglish"], label)
@@ -1224,22 +1241,11 @@ def _edition_home(page) -> str:
             f'{rows}</section>'
         )
     features = f'<div class="rh-edition-groups">{"".join(blocks)}</div>' if blocks else ""
-    more = f'<p class="mom-more"><a class="mom-more-link" href="{_e(articles_path)}">{_e(strings["home.moreArticles"])}{MORE_ELLIPSIS}</a></p>' if len(rest) > 0 else ""
-    shown = {id(entry) for entry in latest}
-    top_posts = [entry for entry in posts if id(entry) not in shown][:EDITION_TOP_POSTS]
-    top_posts_html = ""
-    if top_posts:
-        top_posts_html = (
-            '<section class="mom-section rh-posts" aria-labelledby="mom-top-posts">'
-            f'<div class="mom-section-head"><h2 id="mom-top-posts" class="mom-section-title">{_e(strings["home.topPosts"])}</h2>'
-            f'<a class="mom-section-link" href="{_e(page.link_in_language("/posts/")[0])}">{_e(strings["home.allPosts"])}</a></div>'
-            f'<div class="rh-brief-list">{"".join(_brief_card(e) for e in top_posts)}</div></section>'
-        )
     english = (f'<p class="mom-more mom-edition-original">{_edition_english_link(page, "/", strings["home.readEnglishHome"])}</p>')
     page_open = '<div class="mom-page mom-home rh-home">'
-    posts_block = f"{page_open}{top_posts_html}</div>" if top_posts_html else ""
     bands = _edition_band(page, band_index=0) + _edition_info_band(page, 1)
-    return top + features + more + "</div>" + bands + posts_block + f"{page_open}{english}</div>" + _edition_band(page, band_index=0)
+    return (top + features + "</div>" + bands + f"{page_open}{_home_more_stories(page, _without_a_section(rest))}</div>"
+            + f"{page_open}{english}</div>" + _edition_band(page, band_index=0))
 
 
 EDITION_SECTION_STREAM_ROWS = 4   # the same `streamRows` the English section front takes from web/sections.json
@@ -1542,7 +1548,7 @@ def _band_midway(html: str) -> str:
     """The first branding band of the home page sits halfway through the articles, not after them. The band is full width, so the page container closes before it
     and opens again after it; the article sections split into two halves (the second half the larger when the count is odd)."""
     features = html.find(HOME_FEATURES)
-    if features == -1 or ">Top Articles<" not in html:
+    if features == -1 or ">Top Stories<" not in html:
         return html
     band_start = html.find(HOME_BAND_OPENING, features)
     if band_start == -1:
@@ -1594,7 +1600,7 @@ def _finding_row(tile: str) -> str:
 
 
 def _home_findings(html: str) -> str:
-    """The home page's Findings: the best accepted References of the week, never a video, as the same compact rows as Latest Posts. The page asks for more than it shows, because the engine's
+    """The home page's Findings: the best accepted References of the week, never a video, as the same compact rows as More Stories. The page asks for more than it shows, because the engine's
     list cannot yet leave videos out (Papyrus 5.95.0 has no notMedium; it is in 5.96.0-next.1), and this keeps the first HOME_FINDINGS_SHOWN that are not videos."""
     def grid(found):
         opening, body, closing = found.groups()
@@ -2762,6 +2768,9 @@ def block(name, attributes, page):
         return _home_card(_brand(page), HOME_PURPOSE)
     if name == "halftone":
         return HALFTONE_PANEL_HTML
+    if name == "home-more-stories":
+        ranked = _home_ranked_stories(page)
+        return _home_more_stories(page, _without_a_section(ranked[1:]))
     if name == "home-concepts":
         return _home_concepts(page)
     if name == "page-top":

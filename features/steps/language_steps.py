@@ -17,6 +17,8 @@ from image_ratio_steps import served_directory_origin  # noqa: E402
 from projection_support import REPOSITORY_ROOT, page_text, project_language_case, stored_path  # noqa: E402
 
 CHECK_SCRIPT = REPOSITORY_ROOT / "tools" / "check_language_switcher.cjs"
+NEWSROOM_SECTIONS = [section["id"] for section in json.loads((REPOSITORY_ROOT / "web" / "sections.json").read_text(encoding="utf-8"))["sections"]]
+NAVIGATION_LABEL_KEYS = [*(f"section.{section}.label" for section in NEWSROOM_SECTIONS), *(f"nav./{page}/.label" for page in ("findings", "videos", "conversations", "wiki"))]
 LANGUAGE_SCRIPT = REPOSITORY_ROOT / "web" / "assets" / "mom-language.js"
 STYLESHEET_SOURCES = (REPOSITORY_ROOT / "design" / "system" / "components" / "bundle.css", REPOSITORY_ROOT / "web" / "css-src" / "site-theme.src.css")
 OPTION = re.compile(r'<a class="(?:mom|markus)-language-option[^"]*" href="([^"]*)" lang="([^"]*)" hreflang="([^"]*)" data-language="([^"]*)"( aria-current="true")?>'
@@ -636,6 +638,12 @@ def strings_of(tag):
     return languages.interface_strings()[tag]
 
 
+def strings_with_section_names_of(tag):
+    """The language's strings with the names and lines of the sections, which the live site's label store holds."""
+    filed_section_names = json.loads((REPOSITORY_ROOT / "tests" / "fixtures" / "section-labels.json").read_text(encoding="utf-8"))
+    return {**strings_of(tag), **filed_section_names.get(tag, {})}
+
+
 def tag_of_page(page):
     return re.search(r'<html lang="([^"]*)"', page).group(1)
 
@@ -668,12 +676,12 @@ def step_nav_no_parentheses(context):
 @then('the menu names "{names}" with lines in the language')
 def step_menu(context, names):
     tag = tag_of_page(context.language_page)
-    strings = strings_of(tag)
+    strings = strings_with_section_names_of(tag)
     menu = context.language_page.split('<nav class="mom-menu"', 1)[1].split("</nav>", 1)[0]
     found = [html.unescape(re.sub(r"<[^>]+>", "", name)).replace("  ", " ").strip() for name in re.findall(r'<span class="mom-menu-name">(.*?)</span></span>|<span class="mom-menu-name">([^<]*)</span>', menu) for name in [name[0] or name[1]]]
     assert found == names.split(", "), found
     lines = [html.unescape(line) for line in re.findall(r'<span class="mom-menu-sub">([^<]*)</span>', menu)]
-    assert lines == [strings[key] for key in ("site.tagline", "leadArticles", "leadPosts", "nav./findings/.description", "nav./videos/.description", "nav./conversations/.description", "section.wiki.description")], lines
+    assert lines == [strings[key] for key in ("site.tagline", *(f"section.{section}.description" for section in NEWSROOM_SECTIONS), "nav./findings/.description", "nav./videos/.description", "nav./conversations/.description", "section.wiki.description")], lines
 
 
 @then('the footer reads "{labels}" with the feed of the language')
@@ -707,7 +715,7 @@ def step_byline(context, text):
 @then('the page exists in the language "{tag}" and its navigation is intact')
 def step_page_in_language(context, tag):
     assert tag_of_page(context.language_page) == tag
-    assert len(nav_pills(context.language_page)) == 6 and '<title>' in context.language_page
+    assert len(nav_pills(context.language_page)) == len(NAVIGATION_LABEL_KEYS) and '<title>' in context.language_page
 
 
 @then('the page says "{sentence}"')
@@ -767,11 +775,12 @@ def step_check_chrome(context, width):
 def step_chrome_browser(context, first, second):
     for tag in (first, second):
         found = context.measured[tag]
-        strings = strings_of(tag)
+        strings = strings_with_section_names_of(tag)
         assert not found["overflowX"], found
         if found["navShown"]:
-            labels = [strings[key] for key in ("nav./articles/.label", "nav./posts/.label", "nav./wiki/.label")]
-            assert [pill["text"] for pill in found["pills"]] == labels, found["pills"]
+            shown = [pill["text"] for pill in found["pills"]]
+            labels = [strings[key] for key in NAVIGATION_LABEL_KEYS]
+            assert shown and all(any(text.startswith(label) for label in labels) for text in shown), shown
             assert not any(re.search(r"[()（）]", pill["text"]) for pill in found["pills"])
             assert not found["itemsClipped"] and all(pill["box"]["right"] <= found["switcherLeft"] + 1 for pill in found["pills"]), found
         else:
@@ -782,11 +791,11 @@ def step_chrome_browser(context, first, second):
 def step_menu_browser(context):
     for tag, home in (("es-419", "/es/"), ("zh-Hans", "/zh/")):
         found = context.measured[tag]
-        strings = strings_of(tag)
+        strings = strings_with_section_names_of(tag)
         if not found["menuShown"]:
             assert context.width >= 1000, "the menu button is shown on a phone"
             continue
-        assert found["menu"] == [strings[key] for key in ("home.label", "nav./articles/.label", "nav./posts/.label", "nav./wiki/.label")], found["menu"]
+        assert found["menu"] == [strings[key] for key in ("home.label", *NAVIGATION_LABEL_KEYS)], found["menu"]
         assert all(href.startswith(home) for href in found["menuHrefs"]), found["menuHrefs"]
 
 
