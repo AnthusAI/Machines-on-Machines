@@ -15,11 +15,13 @@ import json
 import re
 from datetime import date
 from html import escape, unescape
+from math import ceil
 from pathlib import Path
 from urllib.parse import urlsplit
 from types import SimpleNamespace
 from urllib.parse import urlsplit, urlunsplit
 from typing import NamedTuple
+from unicodedata import east_asian_width
 
 import languages
 import mom_components as mom
@@ -50,6 +52,12 @@ BAND_KINDS = (
 DEPENDS_ON = None
 ADS_PATH = Path(__file__).with_name("ads.json")
 IN_CONTENT_AD_AFTER_PARAGRAPH = {"story": 4, "pullquote": 3, "aside": 2}  # the aside goes early so the words that follow can flow around it
+# The aside is narrower than the column, so it needs an unbroken run of paragraphs as tall as itself beside it. With fewer it leaves a hole, and the page
+# carries a unit as wide as the column instead. Measured in a browser: the tallest house aside stands beside nine lines, at every width where it floats.
+TEXT_LINES_BESIDE_ASIDE_AD = 9
+CHARACTER_CELLS_PER_LINE_BESIDE_ASIDE_AD = 34
+FULL_WIDTH_UNITS_INSTEAD_OF_ASIDE = ("story", "pullquote", "band")  # the Story panel says as much as the aside does, so it comes first
+LEADING_PARAGRAPH = re.compile(r"\s*<p\b[^>]*>(.*?)</p>", re.S)
 IN_CONTENT_AD_MINIMUM_PARAGRAPHS = 7
 SECTION_AD_CARD_POSITION = 5
 # The home page's pre-programmed choices (named by the section's address): how many videos a topic section's "Worth Watching" card holds (web/pages/home.md asks
@@ -355,6 +363,11 @@ def _article_ad(page, body: str) -> tuple[str, str]:
     if not choices:
         return body, ""
     ad, unit = _choose_by_path(SimpleNamespace(path=page.path + "#unit"), choices)
+    if unit == "aside" and not _has_words_beside_aside(body):
+        units_offered = [offered_unit for _, offered_unit in choices]
+        unit = next((full_width_unit for full_width_unit in FULL_WIDTH_UNITS_INSTEAD_OF_ASIDE if full_width_unit in units_offered), None)
+        if unit is None:
+            return body, ""
     if unit in IN_CONTENT_AD_AFTER_PARAGRAPH:
         markup = mom.advertisement(unit, ad, placement=f"article-{unit}")
         with_ad, _ = _after_paragraph(body, IN_CONTENT_AD_AFTER_PARAGRAPH[unit], markup)
@@ -364,6 +377,24 @@ def _article_ad(page, body: str) -> tuple[str, str]:
         if ad is None:
             return body, ""
     return body, mom.advertisement("band", ad, placement="article-end", contained=True)
+
+
+def _text_lines_beside_aside(html: str) -> int:
+    """How many lines the paragraphs that open `html` fill in the narrow space beside an aside ad; a heading, picture or box ends the run. A Chinese character takes two cells."""
+    lines = 0
+    while paragraph := LEADING_PARAGRAPH.match(html):
+        words = unescape(HTML_TAG.sub("", paragraph.group(1))).strip()
+        character_cells = sum(2 if east_asian_width(character) in "WF" else 1 for character in words)
+        lines += ceil(character_cells / CHARACTER_CELLS_PER_LINE_BESIDE_ASIDE_AD)
+        html = html[paragraph.end():]
+    return lines
+
+
+def _has_words_beside_aside(body: str) -> bool:
+    aside_marker = "<!--aside-ad-->"
+    marked_body, _ = _after_paragraph(body, IN_CONTENT_AD_AFTER_PARAGRAPH["aside"], aside_marker)
+    _, _, words_after_aside = marked_body.partition(aside_marker)
+    return _text_lines_beside_aside(words_after_aside) >= TEXT_LINES_BESIDE_ASIDE_AD
 
 
 def _after_paragraph(html: str, paragraph_number: int, insertion: str) -> tuple[str, int]:

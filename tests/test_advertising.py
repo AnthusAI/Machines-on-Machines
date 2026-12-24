@@ -391,7 +391,7 @@ class InContentUnitTest(unittest.TestCase):
     def test_an_in_content_ad_lands_among_the_paragraphs_of_a_long_article(self):
         class Page:
             path = "article-with-eight-paragraphs"
-        body = "".join(f"<p>Paragraph {number}.</p>" for number in range(1, 9))
+        body = "".join(f"<p>Paragraph {number}. {'More words follow here. ' * 8}</p>" for number in range(1, 9))
         seen = set()
         for suffix in range(40):
             Page.path = f"article-{suffix}"
@@ -410,6 +410,17 @@ class InContentUnitTest(unittest.TestCase):
             with_ad, closing = hooks._article_ad(Page, body)
             self.assertEqual(with_ad, body)
             self.assertIn('data-ad-placement="article-end"', closing)
+
+    def test_the_aside_needs_an_unbroken_run_of_paragraphs_as_tall_as_itself(self):
+        opening = "<p>One.</p><p>Two.</p>"
+        long_paragraph = f"<p>{'More words follow here. ' * 14}</p>"
+        chinese_paragraph = f"<p>{'电力在插座里每秒跳动五十次。' * 12}</p>"
+        rest = "<p>Later words.</p>" * 6
+        for words in (long_paragraph, chinese_paragraph):
+            self.assertTrue(hooks._has_words_beside_aside(opening + words + rest))
+            for interruption in ("<figure></figure>", "<h2>Heading</h2>", '<aside class="markus-callout"><p>Note.</p></aside>'):
+                self.assertFalse(hooks._has_words_beside_aside(opening + interruption + words + rest), interruption)
+        self.assertFalse(hooks._has_words_beside_aside(opening + "<p>Short.</p><h2>Heading</h2>" + long_paragraph + rest))
 
     def test_the_component_gallery_shows_every_unit_of_every_ad(self):
         markup = "".join(hooks._gallery_advertisements())
