@@ -157,6 +157,29 @@ def step_slim_band(context):
     assert "mom-article-hero-band" in context.page and "mom-art" in hero and "mom-ratio-" not in hero
 
 
+@then("the page has no article picture block")
+def step_no_article_picture(context):
+    assert "mom-article-hero" not in context.page
+
+
+@then("the article body is marked as a newsletter issue's")
+def step_issue_body_marked(context):
+    assert 'class="mom-article-body mom-issue-body"' in context.page
+
+
+@then("the article body is not marked as a newsletter issue's")
+def step_issue_body_not_marked(context):
+    assert "mom-issue-body" not in context.page
+
+
+@then('the stylesheet "{path}" floats a newsletter issue\'s entry pictures right from tablet width and clears each headline')
+def step_issue_pictures_float(context, path):
+    text = (context.output_directory / path.lstrip("/")).read_text()
+    assert ".mom-issue-body h3 { clear: both;" in text
+    assert re.search(r"\.mom-issue-body h3 \+ \.papyrus-image \{ float: right; width: 40%;", text)
+    assert re.search(r"@media \(min-width: \d+px\) \{\s*\.mom-issue-body h3 \+ \.papyrus-image \{ float: right", text)
+
+
 @then("a body that opens with a figure has no separate picture above it")
 def step_figure_body_no_band(context):
     body = '<article class="markus-document"><style>.a{}</style><figure class="papyrus-image"></figure></article>'
