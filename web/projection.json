@@ -42,6 +42,11 @@
         "sort": "order",
         "pageSize": 48,
         "listEmpty": true
+      },
+      "issues": {
+        "label": "Issues",
+        "description": "Every issue of our newsletters, in full.",
+        "feed": false
       }
     }
   },
@@ -109,7 +114,8 @@
     "types": [
       "article",
       "post",
-      "wiki_page"
+      "wiki_page",
+      "newsletter_issue"
     ],
     "homeCount": 12
   },
