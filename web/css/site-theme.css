@@ -433,6 +433,20 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body .papyrus-tweet-link:hover, .mom-article-body .papyrus-tweet-link:focus-visible { color: var(--ink); text-decoration: underline; }
 .mom-article-body .papyrus-tweet-plain { margin: var(--space-8) 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
 .mom-article-body .papyrus-tweet-plain p { margin: 0; }
+/* The translated card, on top of the site's own papyrus-tweet rules (Machines on Machines theme). */
+.mom-article-body .papyrus-tweet-translated { margin: var(--space-3) 0 0; font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-translated::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: var(--radius-pill); background: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-original { margin: var(--space-3) 0 0; }
+.mom-article-body .papyrus-tweet-original > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font: 700 14px / 1.4 var(--font-text); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.mom-article-body .papyrus-tweet-original > summary::-webkit-details-marker { display: none; }
+.mom-article-body .papyrus-tweet-original > summary::before { content: "+"; display: inline-block; width: 1.2em; font-weight: 800; text-decoration: none; }
+.mom-article-body .papyrus-tweet-original[open] > summary::before { content: "−"; }
+.mom-article-body .papyrus-tweet-original-label { margin: var(--space-2) 0 var(--space-2); font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-original-text { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--paper); color: var(--ink); }
+.mom-article-body .papyrus-tweet-original-text p { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-original-text p:last-child { margin-bottom: 0; }
+.mom-article-body .papyrus-tweet-original > summary .papyrus-tweet-hide, .mom-article-body .papyrus-tweet-original[open] > summary .papyrus-tweet-show { display: none; }
+.mom-article-body .papyrus-tweet-original[open] > summary .papyrus-tweet-hide { display: inline; }
 .mom-hashtag { font-weight: 800; color: var(--machine-text); text-decoration: none; }
 a.mom-hashtag:hover { text-decoration: underline; }
 .mom-hashtags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -1636,6 +1650,20 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body .papyrus-tweet-link:hover, .mom-article-body .papyrus-tweet-link:focus-visible { color: var(--ink); text-decoration: underline; }
 .mom-article-body .papyrus-tweet-plain { margin: var(--space-8) 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
 .mom-article-body .papyrus-tweet-plain p { margin: 0; }
+/* The translated card, on top of the site's own papyrus-tweet rules (Machines on Machines theme). */
+.mom-article-body .papyrus-tweet-translated { margin: var(--space-3) 0 0; font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-translated::before { content: ""; display: inline-block; width: 4.5px; height: 4.5px; margin: 0 6px 0.75px 0; border-radius: var(--radius-pill); background: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-original { margin: var(--space-3) 0 0; }
+.mom-article-body .papyrus-tweet-original > summary { display: inline-flex; align-items: center; min-height: 33px; cursor: pointer; font: 700 14px/1.4 var(--font-text); color: var(--ink); text-decoration: underline; text-underline-offset: 2.25px; list-style: none; }
+.mom-article-body .papyrus-tweet-original > summary::-webkit-details-marker { display: none; }
+.mom-article-body .papyrus-tweet-original > summary::before { content: "+"; display: inline-block; width: 1.2em; font-weight: 800; text-decoration: none; }
+.mom-article-body .papyrus-tweet-original[open] > summary::before { content: "−"; }
+.mom-article-body .papyrus-tweet-original-label { margin: var(--space-2) 0 var(--space-2); font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+.mom-article-body .papyrus-tweet-original-text { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--paper); color: var(--ink); }
+.mom-article-body .papyrus-tweet-original-text p { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+.mom-article-body .papyrus-tweet-original-text p:last-child { margin-bottom: 0; }
+.mom-article-body .papyrus-tweet-original > summary .papyrus-tweet-hide, .mom-article-body .papyrus-tweet-original[open] > summary .papyrus-tweet-show { display: none; }
+.mom-article-body .papyrus-tweet-original[open] > summary .papyrus-tweet-hide { display: inline; }
 .mom-hashtag { font-weight: 800; color: var(--machine-text); text-decoration: none; }
 a.mom-hashtag:hover { text-decoration: underline; }
 .mom-hashtags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
