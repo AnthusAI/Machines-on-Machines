@@ -31,6 +31,11 @@ Feature: Advertisements are assets the advertiser controls; the site draws only 
     When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
     Then the page has the ad placements "article-end"
 
+  Scenario: The aside never leaves an empty space beside it
+    An aside is narrower than the column, so it needs words beside it. Where a picture, a heading or a box follows too soon, the article carries an ad as wide as the column.
+    Then over many articles whose second paragraph is followed by a picture, none carries the aside and each carries one ad as wide as the column
+    And over many articles whose second paragraph is followed by long paragraphs, some carry the aside
+
   Scenario: A wiki term has a half page in the rail on wide screens and a story panel as wide as the text in the flow below that
     When I open the page "/wiki/durable-execution/"
     Then the page has the ad placements "wiki-rail"

@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 from behave import given, then, when
 
@@ -381,3 +382,25 @@ def step_card_label_above(context):
         return
     for ad in [ad for ad in context.slot_measurements if ad["unit"] == "card"]:
         assert ad["labelTop"] < ad["pictureTop"] and 0 <= ad["gap"] <= MAXIMUM_LABEL_GAP, describe(ad)
+
+
+def article_ad_units_over_many_pages(second_paragraph_is_followed_by):
+    import hooks
+    paragraph = "<p>" + "The words of the article go on for a while here. " * 4 + "</p>"
+    body = paragraph * 2 + second_paragraph_is_followed_by + paragraph * 6
+    units = []
+    for number in range(200):
+        words, closing = hooks._article_ad(SimpleNamespace(path=f"/articles/case-{number}/"), body)
+        units.append(re.findall(r'data-ad-unit="([a-z-]+)"', words + closing))
+    return units
+
+
+@then("over many articles whose second paragraph is followed by a picture, none carries the aside and each carries one ad as wide as the column")
+def step_no_aside_before_a_picture(context):
+    for units in article_ad_units_over_many_pages("<figure><img></figure>"):
+        assert len(units) == 1 and units[0] in ("band", "story", "pullquote"), units
+
+
+@then("over many articles whose second paragraph is followed by long paragraphs, some carry the aside")
+def step_aside_beside_long_paragraphs(context):
+    assert ["aside"] in article_ad_units_over_many_pages("")
