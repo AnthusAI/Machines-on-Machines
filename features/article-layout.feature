@@ -54,6 +54,18 @@ Feature: An article page fits its content
     The body renderer sometimes puts the opening figure inside a paragraph. The article then shows that picture once, with no second cover picture above it.
     Then a body whose opening figure sits inside a paragraph has no separate picture above it, even with a stored card image
 
+  Scenario: A newsletter issue's landing page with no cover shows no empty picture block
+    When I open the page "/issues/8350acaa/"
+    Then the page has no article picture block
+    And the article body is marked as a newsletter issue's
+
+  Scenario: A regular article is not marked as a newsletter issue's
+    When I open the page "/field-notes/d13abb31/a-team-byline-and-no-picture/"
+    Then the article body is not marked as a newsletter issue's
+
+  Scenario: A newsletter issue's pictures float right from tablet width and each headline clears the one before
+    Then the stylesheet "/css/site-theme.css" floats a newsletter issue's entry pictures right from tablet width and clears each headline
+
   Scenario: An article is one centered column
     Then the stylesheet "/css/site-theme.css" centers everything in an article in one reading column
 
