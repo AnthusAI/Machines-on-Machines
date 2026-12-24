@@ -78,7 +78,7 @@ There is no text-only unit. The earlier `inline` unit (a sentence set in the art
 | --- | --- |
 | Home | `home-band`: a Band at the end of the page, after the findings (never beside the animated brand band) |
 | Section and tag pages | `listing-card`: a Card as the fifth card; `listing-end`: a Band after the grid |
-| Article | One ad, chosen by the page's path from every unit the ads offer: a Band after the last paragraph (`article-end`, which offers only its column-wide and phone pictures because the article column is narrower than the page), or an in-content unit inside the words: `article-story` (after paragraph 4), `article-pullquote` and `article-inline` (after 3), `article-aside` (after 2, so the words flow around it). A story with fewer than 7 paragraphs always gets the Band |
+| Article | One ad, chosen by the page's path from every unit the ads offer: a Band after the last paragraph (`article-end`, which offers only its column-wide and phone pictures because the article column is narrower than the page), or an in-content unit inside the words: `article-story` (after paragraph 4), `article-pullquote` and `article-inline` (after 3), `article-aside` (after 2, so the words flow around it, and only when at least nine lines of paragraphs follow it; when a heading, picture or box comes sooner, the page carries the same ad's Story panel after paragraph 4 instead, as wide as the column). A story with fewer than 7 paragraphs always gets the Band |
 | Wiki term | `wiki-rail`: a Half page in a 300px rail at 1100px and wider (below the first screen), a Story panel in the flow below that |
 | Findings, Conversations, wiki index, thread pages | none |
 
@@ -95,7 +95,7 @@ These sit inside an article's words. Each says "Advertisement" and the advertise
 | Unit | What it is |
 | --- | --- |
 | `pullquote` | The advertiser's creative in a wide, short shape, after paragraph 3 |
-| `aside` | A small poster floated right so the words flow around it with a gutter beside and below it (`--mom-ad-aside-gutter`); full width on a phone. After paragraph 2 |
+| `aside` | A small poster floated right so the words flow around it with a gutter beside and below it (`--mom-ad-aside-gutter`); full width on a phone. After paragraph 2, and only where enough words follow to fill the space beside it |
 | `story` | A panel in the reading column, after paragraph 4 |
 
 ## Known gaps
