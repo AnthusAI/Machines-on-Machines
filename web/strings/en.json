@@ -11,6 +11,8 @@
   "nav./wiki/.label": "Concepts",
   "section.wiki.label": "Concepts",
   "section.wiki.description": "Every concept our knowledge base tracks gets a page here, with what it means and where we've covered it.",
+  "section.issues.label": "Issues",
+  "section.issues.description": "Every issue of our newsletters, in full.",
   "section.security.label": "Privacy & Security",
   "section.security.description": "How machines are attacked, defended and watched, and who gets to know.",
   "section.ai-safety.label": "Safety & Alignment",
