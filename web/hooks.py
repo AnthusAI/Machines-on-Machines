@@ -33,6 +33,7 @@ SITE_HOST = "machines-on-machines.anth.us"
 TAGLINE = "Information About Information Systems"
 WIKI_SECTION = "wiki"
 WIKI_TYPE = "wiki_page"
+ISSUE_TYPE = "newsletter_issue"
 CONVERSATIONS_PATH = "/conversations/"
 FINDINGS_PATH = "/findings/"
 FEED_PATH = "/feed.xml"
@@ -910,6 +911,8 @@ def _article_hero(entry, body: str) -> str:
     """The article's picture. A body that opens with a figure already has one. Without one, the seeded placeholder art is a slim band: cards need the full-size art, a reading page does not."""
     if BODY_OPENS_WITH_FIGURE.match(body):
         return ""
+    if getattr(entry, "type", None) == ISSUE_TYPE and not entry.image:   # a newsletter issue's landing page has no cover unless it was given one: no empty picture block under the byline
+        return ""
     if entry.image:
         return f'<div class="mom-article-hero">{mom.card_image(_card_image(entry.image), "", entry.url or entry.title)}</div>'
     return f'<div class="mom-article-hero mom-article-hero-band">{mom.card_image(None, "", entry.url or entry.title)}</div>'
@@ -951,7 +954,7 @@ def _article_main(page) -> str:
         + _narration_mount(page)
         + "</header>"
         f'{_article_hero(entry, body)}'
-        f'<div class="mom-article-body">{_with_end_matter(body, _concepts_html(entry, page, terms))}</div>'
+        f'<div class="mom-article-body{" mom-issue-body" if entry.type == ISSUE_TYPE else ""}">{_with_end_matter(body, _concepts_html(entry, page, terms))}</div>'
         f'{page.story_spime(mode="detailed")}{closing_band}'
         f"</article>{rail}"
         "</div>"

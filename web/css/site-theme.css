@@ -415,6 +415,14 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body .papyrus-image { margin: var(--space-8) 0; }
 .mom-article-body .papyrus-image picture, .mom-article-body .papyrus-image img { display: block; width: 100%; height: auto; }
 .mom-article-body .papyrus-image figcaption { margin-top: var(--space-3); font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+/* A newsletter issue's landing page (type newsletter_issue only): a lead picture at the full width of the text, then entries that are a linked headline (h3), an optional picture and a paragraph.
+   From tablet width the picture floats right with the text wrapping beside and under it, as in the email; each headline clears the one before, so a short entry never lets the next one sit beside its picture. On a phone the picture is the full width. */
+.mom-issue-body h3 { clear: both; margin: var(--space-8) 0 var(--space-3); font: 400 26px / 1.2 var(--font-display); }
+.mom-issue-body .markus-document > .papyrus-image:first-child { margin: 0 0 var(--space-6); }
+.mom-issue-body h3 + .papyrus-image { margin: 0 0 var(--space-3); }
+@media (min-width: 900px) {
+  .mom-issue-body h3 + .papyrus-image { float: right; width: 40%; margin: var(--space-1) 0 var(--space-3) var(--space-5); }
+}
 /* An embedded X post (::tweet): a static card from the snapshot saved with the Story. A fill and space, no hairline; the copy is navy ink in both themes. */
 .mom-article-body .papyrus-tweet { margin: var(--space-8) 0; }
 .mom-article-body .papyrus-tweet-card { margin: 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); font: 400 18px / 1.5 var(--font-text); }
@@ -1632,6 +1640,14 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article-body .papyrus-image { margin: var(--space-8) 0; }
 .mom-article-body .papyrus-image picture, .mom-article-body .papyrus-image img { display: block; width: 100%; height: auto; }
 .mom-article-body .papyrus-image figcaption { margin-top: var(--space-3); font: 600 14px/1.4 var(--font-text); color: var(--ink-muted); }
+/* A newsletter issue's landing page (type newsletter_issue only): a lead picture at the full width of the text, then entries that are a linked headline (h3), an optional picture and a paragraph.
+   From tablet width the picture floats right with the text wrapping beside and under it, as in the email; each headline clears the one before, so a short entry never lets the next one sit beside its picture. On a phone the picture is the full width. */
+.mom-issue-body h3 { clear: both; margin: var(--space-8) 0 var(--space-3); font: 400 19.5px / 1.2 var(--font-display); }
+.mom-issue-body .markus-document > .papyrus-image:first-child { margin: 0 0 var(--space-6); }
+.mom-issue-body h3 + .papyrus-image { margin: 0 0 var(--space-3); }
+@media (min-width: 675px) {
+  .mom-issue-body h3 + .papyrus-image { float: right; width: 40%; margin: var(--space-1) 0 var(--space-3) var(--space-5); }
+}
 /* An embedded X post (::tweet): a static card from the snapshot saved with the Story. A fill and space, no hairline; the copy is navy ink in both themes. */
 .mom-article-body .papyrus-tweet { margin: var(--space-8) 0; }
 .mom-article-body .papyrus-tweet-card { margin: 0; padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); font: 400 14px/1.5 var(--font-text); }
