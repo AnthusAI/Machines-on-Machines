@@ -19,7 +19,7 @@ Feature: The home of a language edition is the site's home design built from tha
 
     Examples:
       | page | prefix | heading | lead | tagline | purpose |
-      | /es/ | /es/ | Historias destacadas | Cómo ejecutar un monitor | Información sobre los sistemas de información | ¿Qué pasa cuando las máquinas dan forma al mundo y a otras máquinas? Las máquinas lo informan, las personas las guían y tú puedes verlo todo suceder. |
+      | /es/ | /es/ | Historias destacadas | Cómo dirigir una historia | Información sobre los sistemas de información | ¿Qué pasa cuando las máquinas dan forma al mundo y a otras máquinas? Las máquinas lo informan, las personas las guían y tú puedes verlo todo suceder. |
       | /zh/ | /zh/ | 精选报道 | 如何引导一篇报道 | 关于信息系统的信息 | 当机器塑造世界，也塑造彼此，会发生什么？机器负责报道，人负责掌舵，而你可以亲眼看着这一切发生。 |
 
   Scenario: The home says where the rest of the site is and links to it in English
