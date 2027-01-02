@@ -348,7 +348,7 @@ body.mom > .mom-spine .mom-spine-section .mom-wordmark {
 .mom-article > * { box-sizing: border-box; width: 100%; max-width: var(--measure); margin-inline: auto; }
 .mom-article-hero .mom-card-image { border-radius: var(--radius-2xl); }
 .mom-article-hero-band .mom-card-image { aspect-ratio: auto; height: 96px; } /* 24 rhythm units; the one decorative strip, not a content image */
-.mom-article-body { max-width: var(--measure); font: 400 18px / 28px var(--font-text); }
+.mom-article-body { max-width: var(--measure); font: 400 var(--papyrus-text-body-size) / var(--papyrus-text-body-line) var(--font-text); }
 .mom-article-body > :first-child, .mom-article-body .markus-document > :first-child { margin-top: 0; }
 .mom-article-body h2 { margin: var(--space-10) 0 var(--space-3); font: 400 34px / 1.1 var(--font-display); }
 .mom-article-body h3 { margin: var(--space-8) 0 var(--space-2); font: 800 26px / 1.3 var(--font-text); }
@@ -605,7 +605,7 @@ body.mom { --home-page-card-bg: var(--panel); --home-page-ink: var(--ink); --hom
 .mom-post-main { min-width: 0; }
 .mom-post-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-2); font: 600 14px / 20px var(--font-text); color: var(--ink-muted); }
 .mom-post-head .home-page-edited { display: inline-flex; align-items: center; gap: var(--space-1); }
-.mom-post-text { font: 400 18px / 28px var(--font-text); overflow-wrap: anywhere; }
+.mom-post-text { font: 400 var(--papyrus-text-body-size) / var(--papyrus-text-body-line) var(--font-text); overflow-wrap: anywhere; }
 .mom-post-text p { margin: 0 0 var(--space-3); }
 .mom-post-text p:last-child { margin-bottom: 0; }
 @media (max-width: 639px) {
@@ -868,23 +868,19 @@ body.mom mark a, body.mom mark .citation a { color: inherit; }
   .mom-page .papyrus-row--feature > .papyrus-slot:nth-child(2) > .mom-story-card > .mom-media, .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card > .mom-media { grid-column: auto; grid-row: auto; }
   .mom-page .papyrus-row--stream[data-columns="3"] > .papyrus-slot:nth-child(3) > .mom-story-card .mom-story-card-headline { font-size: 24px; line-height: 28px; }
 }
-/* The blurb's size follows the card's prominence tier and nothing else (Ryan, 2026-12-15): quality sets prominence, so a lead's blurb is the largest, a feature's
-   the next and a minimum's the smallest, the same in every layout, column width and section, never larger on a lower tier. The sizes are tokens (blurb-*-size and -line).
-   Only a card with a tier takes them; a plain card keeps the design system's blurb. */
-.mom-story-card-lead .mom-blurb, .mom-tier-lead .mom-blurb, .papyrus-slot[data-tier="lead"] .mom-blurb,
-.papyrus-slot[data-tier="lead"] > .mom-reference-card .mom-reference-card-summary { font-size: var(--blurb-lead-size); line-height: var(--blurb-lead-line); }
-.mom-tier-feature .mom-blurb, .papyrus-slot[data-tier="feature"] .mom-blurb,
-.papyrus-slot[data-tier="feature"] > .mom-reference-card .mom-reference-card-summary { font-size: var(--blurb-feature-size); line-height: var(--blurb-feature-line); }
-.mom-tier-minimum .mom-blurb, .papyrus-slot[data-tier="minimum"] .mom-blurb { font-size: var(--blurb-minimum-size); line-height: var(--blurb-minimum-line); }
+/* On the home, section and list pages a blurb is body text, the size and line height of an article's own paragraphs, in every tier and layout (Ryan, 2027-01-02).
+   Quality sets prominence through the headline and the picture. Related cards on an article page keep the design system's smaller blurb. */
+:where(body.mom:not(.mom-item)) :is(.mom-blurb, .mom-reference-card-summary),
+body.mom .home-page-excerpt, .rh-brief-blurb.papyrus-brief-blurb { font-size: var(--papyrus-text-body-size); line-height: var(--papyrus-text-body-line); }
 /* A newspaper front (Ryan, 2026-12-10). Core draws it (`papyrus-front`, `-top`, `-main`, `-rail`, `-grid`): the main column two thirds wide, the side column as
    tall as the main one and clipped to the briefs that fit, the three-line blurb clamp and its fill script. This is only MoM's type, colour and picture rules. */
 .papyrus-front { --papyrus-rows-gap: var(--space-8); }
 .papyrus-front .papyrus-front-rail { gap: var(--space-5); }
 .papyrus-front .papyrus-front-grid { gap: var(--space-5) var(--space-8); }
-/* Type on a front: the lead's headline the largest, then a feature's, then a brief's; the reading text larger than a plain card's (Ryan, 2026-12-10) */
+/* Type on a front: the lead's headline the largest, then a feature's, then a brief's, never smaller than the body text of the blurb under it (Ryan, 2026-12-10) */
 .papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font: 800 34px / 38px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
 .papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font: 800 26px / 30px var(--font-text); letter-spacing: -0.01em; text-transform: none; }
-.papyrus-front .papyrus-slot[data-tier="minimum"] .rh-brief-title { font-size: 23px; line-height: 29px; }
+.papyrus-front .papyrus-slot[data-tier="minimum"] .rh-brief-title { font-size: 24px; line-height: 32px; }
 @media (min-width: 900px) {
   .papyrus-front .papyrus-slot[data-tier="lead"] .mom-story-card-headline { font-size: 46px; line-height: 50px; }
   .papyrus-front .papyrus-slot[data-tier="feature"] .mom-story-card-headline { font-size: 32px; line-height: 36px; }
@@ -1028,7 +1024,6 @@ body.mom .papyrus-consent { font-size: 18px; }
 body.mom .papyrus-consent h2 { font-size: 20px; }
 body.mom :is(.home-page-eyebrow, .home-page-chip, .home-page-dates, .home-page-actor, .home-page-confidence, .home-page-row time, .home-page-thread-meta, .home-page-author, .home-page-message-head, .home-page-load-more, .home-page-status) { font-size: 14px; }
 body.mom .home-page-title { font-size: 20px; }
-body.mom .home-page-excerpt { font-size: 17px; }
 
 /* Findings and Videos: the accepted References are grouped by section like the Articles page, each section a head and whole rows of cards. A row is its own grid whose data-count (one, two or three) is its number of cards, so every row is full at phone, tablet and wide widths. */
 .mom-refs-section { margin-top: var(--space-12); min-width: 0; }
@@ -1116,7 +1111,6 @@ body.mom .home-page-excerpt { font-size: 17px; }
 .rh-brief-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .rh-brief-title { font: 800 17px / 22px var(--font-text); }
 .rh-brief:has(.rh-brief-blurb) { align-items: start; }
-.rh-brief-blurb.papyrus-brief-blurb { font-size: var(--blurb-minimum-size); line-height: var(--blurb-minimum-line); }   /* core clamps it to three lines and its script shows it whole where there is room */
 .rh-brief:hover .rh-brief-title, .rh-brief:focus-visible .rh-brief-title { text-decoration: underline; }
 @media (min-width: 900px) { .rh-brief-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1512px) { .rh-brief-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

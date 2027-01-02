@@ -76,6 +76,12 @@ class MinimumTextSizeTest(unittest.TestCase):
         self.assertIn(".mom-article-body { font: 400 18px/1.65 X; }", scaled)
         self.assertIn(".mom-home-purpose { font: 600 18px/30px X; }", scaled)  # 30 = 10 units of 3px
 
+    def test_the_shared_body_text_property_keeps_the_reading_floor_where_it_is_defined(self):
+        css = scale_css.dual_stylesheet(":root { --papyrus-text-body-size: 18px; --papyrus-text-body-line: 28px; }", "a.css")
+        phone, wide = css.split("@media (min-width: 600px)")
+        self.assertIn("--papyrus-text-body-size: 18px; --papyrus-text-body-line: 28px;", phone)
+        self.assertIn("--papyrus-text-body-size: 18px; --papyrus-text-body-line: 30px;", wide)
+
     def test_text_already_above_its_floor_and_non_pixel_sizes_are_left_alone(self):
         css = ".a { font-size: 40px; }\n.b { font: 400 clamp(52px, 7vw, 92px) / 0.92 X; }\n.c { font-size: 1.2em; }"
         scaled = self.dual(css).split("@media (min-width: 600px) {")[1]

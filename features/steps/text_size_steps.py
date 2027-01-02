@@ -55,11 +55,11 @@ def step_no_small_text(context):
         assert not measured["offenders"], "text below its floor: " + json.dumps(measured["offenders"][:6])
 
 
-@then('the stylesheet "{path}" sets the article body to {phone_size:d} pixels on a line of {phone_line:d} pixels below 600 pixels and {scaled_size:d} pixels on a line of {scaled_line:d} pixels from 600 pixels up')
-def step_article_body(context, path, phone_size, phone_line, scaled_size, scaled_line):
+@then('the stylesheet "{path}" sets body text to {phone_size:d} pixels on a line of {phone_line:d} pixels below 600 pixels and {scaled_size:d} pixels on a line of {scaled_line:d} pixels from 600 pixels up')
+def step_body_text(context, path, phone_size, phone_line, scaled_size, scaled_line):
     phone, scaled = stylesheet_versions(context, path)
-    assert re.search(rf"\.mom-article-body \{{[^}}]*font: 400 {phone_size}px ?/ ?{phone_line}px", phone)
-    assert re.search(rf"\.mom-article-body \{{[^}}]*font: 400 {scaled_size}px ?/ ?{scaled_line}px", scaled)
+    for version, size, line in ((phone, phone_size, phone_line), (scaled, scaled_size, scaled_line)):
+        assert f"--papyrus-text-body-size: {size}px;" in version and f"--papyrus-text-body-line: {line}px;" in version
 
 
 @then('the stylesheet "{path}" sets the text measure to {phone_width:d} pixels below 600 pixels and {scaled_width:d} pixels from 600 pixels up')
