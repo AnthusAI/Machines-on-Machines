@@ -28,8 +28,8 @@ PHONE_MAX = 599
 
 # Minimum text sizes in RENDERED pixels, after the scale. They are the only place the policy's numbers live; see "Minimum text size"
 # in design/system/README.md. The scale shrinks every size, so a size written in the sources is raised to its floor in both versions.
-READING_FLOOR_PX = 18    # article, wiki and post body, and other long paragraphs
-INTERFACE_FLOOR_PX = 14  # dek, blurb, meta lines, chips, nav, captions, form labels, buttons: everything that is not reading text
+READING_FLOOR_PX = 18    # article, wiki and post body, index page blurbs, and other long paragraphs
+INTERFACE_FLOOR_PX = 14  # dek, related-card blurb, meta lines, chips, nav, captions, form labels, buttons: everything that is not reading text
 LABEL_FLOOR_PX = 13      # uppercase and letter-spaced micro-labels; the smallest text anywhere
 INTERFACE_SELECTORS = (".mom-nav-pill",)  # uppercase, but navigation: it gets the interface floor, not the label floor
 READING_SELECTORS = (".mom-article-body", ".mom-article-body h3", ".mom-home-purpose", ".home-page-explainer-body")
@@ -70,6 +70,8 @@ LEAF_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 PLAIN_PIXEL_SIZE = re.compile(r"^\s*(\d*\.?\d+)px\s*$")
 FONT_SHORTHAND = re.compile(r"^((?:\s*(?:italic|oblique|normal|bold|\d{3}))*)\s*(\d*\.?\d+)px(?:\s*/\s*(\d*\.?\d+px|[\d.]+))?\s+(.+)$", re.S)
 PIXEL_VALUE = re.compile(r"^\s*(\d*\.?\d+)px\s*$")
+BODY_TEXT_SIZE_TOKEN = re.compile(r"(--papyrus-text-body-size:\s*)(\d*\.?\d+)px")
+BODY_TEXT_LINE_TOKEN = re.compile(r"(--papyrus-text-body-line:\s*)(\d*\.?\d+)px")
 
 
 def text_role(selector: str, body: str) -> str:
@@ -130,7 +132,18 @@ def floor_rule_body(selector: str, body: str, rhythm: float) -> str:
     return ";".join(declarations)
 
 
+def floor_body_text_tokens(css: str, rhythm: float) -> str:
+    """The shared body text size is a custom property, so the reading floor applies where it is defined rather than in each rule that uses it."""
+    size = BODY_TEXT_SIZE_TOKEN.search(css)
+    if not size or float(size.group(2)) >= READING_FLOOR_PX:
+        return css
+    css = BODY_TEXT_SIZE_TOKEN.sub(lambda found: f"{found.group(1)}{compact_number(READING_FLOOR_PX)}px", css)
+    return BODY_TEXT_LINE_TOKEN.sub(
+        lambda found: f"{found.group(1)}{compact_number(raised_line_height(float(found.group(2)), READING_FLOOR_PX, 'reading', rhythm))}px", css)
+
+
 def floor_font_sizes(css: str, rhythm: float) -> str:
+    css = floor_body_text_tokens(css, rhythm)
     hidden = []
 
     def hide(found: re.Match) -> str:
