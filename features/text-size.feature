@@ -1,7 +1,7 @@
 Feature: No text on the site is too small to read
   The site is operated by an editor in his fifties who has trouble reading tiny text, especially on a phone. The minimum is a
-  policy about rendered sizes, the size a reader actually sees after the 75% scale: reading text (article, wiki and post bodies
-  and other long paragraphs) is at least 18 pixels, interface and card text (dek, blurb, meta lines, chips, navigation, captions,
+  policy about rendered sizes, the size a reader actually sees after the 75% scale: reading text (article, wiki and post bodies,
+  the blurbs on index pages and other long paragraphs) is at least 18 pixels, interface and card text (dek, related-card blurb, meta lines, chips, navigation, captions,
   form labels) at least 14 pixels, and nothing anywhere, uppercase micro-labels included, below 13 pixels. The scale tool owns the
   numbers and raises any size in the stylesheets that would fall below its floor, on phones as well as wider screens, so no future
   stylesheet can break the policy.
@@ -61,7 +61,7 @@ Feature: No text on the site is too small to read
 
   Scenario: Article, post and wiki body text is 18 pixels on every screen, on the rhythm, in a column of about 65 characters
     Given the Machines on Machines site is projected from the fixtures
-    Then the stylesheet "css/site-theme.css" sets the article body to 18 pixels on a line of 28 pixels below 600 pixels and 18 pixels on a line of 30 pixels from 600 pixels up
+    Then the stylesheet "assets/mom-tokens.css" sets body text to 18 pixels on a line of 28 pixels below 600 pixels and 18 pixels on a line of 30 pixels from 600 pixels up
     And the stylesheet "assets/mom-tokens.css" sets the text measure to 840 pixels below 600 pixels and 630 pixels from 600 pixels up
 
   Scenario: An article keeps a comfortable gutter on a phone
